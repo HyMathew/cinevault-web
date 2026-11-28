@@ -24,9 +24,9 @@
     <div class="nav wrap">
       <a class="brand" href="{{ url_for('pages.home') }}">{% if enterprise %}<span class="brand-aperture" aria-hidden="true"></span>{% endif %}CineVault</a>
       {% if enterprise %}
-        <a id="quick-search-fallback" class="quick-search-trigger" href="{{ url_for('pages.catalogue') }}#q">Rechercher</a>
+        <a id="quick-search-fallback" class="quick-search-trigger" href="{{ url_for('pages.catalogue') }}#q">Recherche</a>
         <button id="quick-search-trigger" class="quick-search-trigger" type="button" aria-haspopup="dialog" aria-controls="quick-search" aria-keyshortcuts="Control+K Meta+K" hidden>
-          Rechercher <kbd aria-hidden="true">Ctrl K</kbd>
+          Recherche <kbd aria-hidden="true">Ctrl K</kbd>
         </button>
       {% endif %}
       {% include '_navigation.html' %}

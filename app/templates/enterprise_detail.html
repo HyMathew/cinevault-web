@@ -5,7 +5,6 @@
   <header class="film-heading">
     <h1>{{ film.titre }}</h1>
     <p class="lead">Réalisé par {{ film.realisateur }} · {{ film.annee }}{% if film.genres %} · {{ film.genres|join(' · ') }}{% endif %}</p>
-    {% if not film.poster %}<p class="film-poster-note">Affiche non disponible</p>{% endif %}
   </header>
   <div class="film-overview">
     <div class="film-actions">
@@ -43,7 +42,10 @@
     <div class="detail-artwork"{% if not film.poster %} hidden{% endif %}>{% if film.poster %}{% set poster=film.poster %}{% set poster_title=film.titre %}{% include 'poster.html' %}{% endif %}</div>
   </div>
   <div class="film-information">
-    <dl><div><dt>Réalisateur</dt><dd>{{ film.realisateur }}</dd></div><div><dt>Année</dt><dd>{{ film.annee }}</dd></div><div><dt>Genres</dt><dd>{{ film.genres|join(' · ') or 'Non renseignés' }}</dd></div><div><dt>Acteurs</dt><dd>{{ film.acteurs|join(', ') if film.acteurs else 'Non renseignés' }}</dd></div></dl>
+    <dl>
+      <div><dt>Distribution</dt><dd>{{ film.acteurs|join(', ') if film.acteurs else 'Non renseignée' }}</dd></div>
+      {% if not film.poster %}<div><dt>Affiche</dt><dd>Non disponible</dd></div>{% endif %}
+    </dl>
     {% if film.external_source %}<p><a href="https://www.wikidata.org/wiki/{{ film.external_source.qid }}">Référence externe Wikidata {{ film.external_source.qid }}</a>, révision {{ film.external_source.revision }}. Les champs peuvent avoir été corrigés par le gestionnaire.</p>{% endif %}
   </div>
   {% if can_manage %}<section class="film-management"><h2>Gérer ce film</h2><div class="actions"><a class="button secondary" href="{{ url_for('pages.film_form',film_id=film.id) }}">Modifier le film</a><a class="button secondary" href="{{ url_for('metadata.search',movie_id=film.id) }}">Enrichir les métadonnées</a><a class="button secondary quiet-danger" href="{{ url_for('pages.delete',film_id=film.id) }}">Supprimer le film</a></div></section>{% endif %}

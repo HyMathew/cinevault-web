@@ -16,7 +16,7 @@
   {% for href,label,current in primary %}{{ nav_link(href,label,current) }}{% endfor %}
 </nav>
 <details class="navigation-menu{{ ' mobile-menu-only' if enterprise and not g.user else '' }}">
-  <summary>Menu</summary>
+  <summary>{{ 'Gestion' if management else 'Menu' }}</summary>
   <nav class="menu-links" aria-label="Autres destinations">
     <div class="mobile-primary">
       {% for href,label,current in primary %}{{ nav_link(href,label,current) }}{% endfor %}

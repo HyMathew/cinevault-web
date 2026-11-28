@@ -137,6 +137,8 @@
 .signature-recent strong {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 1.16rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
 }
 
 .signature-recent a:hover strong {
@@ -259,11 +261,6 @@
   max-width: none;
 }
 
-.film-poster-note {
-  margin-top: -12px;
-  font-size: .86rem;
-}
-
 [data-edition="signature"] .quiet-danger {
   color: var(--danger);
 }
@@ -362,12 +359,19 @@
 }
 
 [data-edition="signature"] .entry-actions form .button.secondary {
-  border-color: var(--line);
+  border-color: #a36f68;
   color: var(--danger);
+  background: #39262a;
 }
 
 [data-edition="signature"] .entry-actions form .button:focus-visible {
   border-color: var(--control-border);
+}
+
+[data-edition="signature"] .admin-controls:has(option:checked:not([selected])) .button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #251a1b;
 }
 
 [data-edition="signature"] .auth-page .workspace-head h1 {
@@ -390,6 +394,27 @@
 @media (max-width: 950px) {
   [data-edition="signature"] .film-results {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 851px) {
+  [data-edition="signature"] .member-detail[data-poster="missing"] {
+    max-width: none;
+  }
+  [data-edition="signature"] .member-detail[data-poster="missing"] .film-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    column-gap: clamp(24px, 6vw, 80px);
+    row-gap: 14px;
+    align-items: start;
+  }
+  [data-edition="signature"] .member-detail[data-poster="missing"] :is(.borrowing, .collection-action) {
+    grid-column: 2;
+  }
+  [data-edition="signature"] .member-detail[data-poster="missing"] .film-synopsis {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin-top: 0;
   }
 }
 
@@ -421,15 +446,31 @@
 }
 
 @media (max-width: 600px) {
+  [data-edition="signature"] .catalogue-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  [data-edition="signature"] .catalogue-search :is(.search-field, .search-submit, .reset, .catalogue-filters[open]) {
+    grid-column: 1 / -1;
+  }
+  [data-edition="signature"] .catalogue-filters summary {
+    width: 100%;
+  }
   [data-edition="signature"] .sort-field {
     flex: 1 1 125px;
   }
   [data-edition="signature"] .filter-fields {
     grid-template-columns: 1fr;
   }
-  [data-edition="signature"] .film-result--unillustrated,
   [data-edition="signature"] .film-result {
     grid-template-columns: 64px minmax(0, 1fr);
+  }
+  [data-edition="signature"] .film-result--unillustrated {
+    grid-template-columns: 1fr;
+  }
+  [data-edition="signature"] .film-result--unillustrated .result-artwork {
+    display: none;
   }
   [data-edition="signature"] .film-results {
     grid-template-columns: 1fr;

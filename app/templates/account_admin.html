@@ -54,7 +54,7 @@
             <option value="false" {% if not account.enabled %}selected{% endif %}>Désactivé</option>
           </select>
         </div>
-        <button class="button secondary">Enregistrer pour {{ account.username }}</button>
+        <button class="button secondary" aria-label="Enregistrer pour {{ account.username }}">Enregistrer</button>
       </form>
     </article>
   {% else %}

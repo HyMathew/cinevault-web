@@ -37,11 +37,17 @@ def test_catalogue_displays_public_availability_in_both_views(accounts):
     }
     api.me.return_value = {**PROFILE, "role": "manager"}
     client.set_cookie("cinevault_auth", TOKEN)
-    for view in ("member", "manage"):
+    labels = {
+        "member": ("1 libre", "Aucun exemplaire libre"),
+        "manage": ("1 disponible hors réservations", "Aucun exemplaire libre hors réservations"),
+    }
+    for view, (available, unavailable) in labels.items():
         page = client.get("/films", query_string={"view": view})
         assert page.status_code == 200
-        assert "1 disponible hors réservations" in page.text
-        assert "Aucun exemplaire libre hors réservations" in page.text
+        assert f">{available}<" in page.text
+        assert f">{unavailable}<" in page.text
+        if view == "member":
+            assert "Les exemplaires libres excluent les réservations prioritaires." in page.text
         assert 'href="/films/zero?' in page.text
         assert "Disponibilité à vérifier" not in page.text
     api.loans.assert_not_called()

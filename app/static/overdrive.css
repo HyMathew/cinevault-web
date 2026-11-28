@@ -148,7 +148,12 @@ body[data-edition="signature"] {
   padding: 5px 5px 12px;
 }
 .cinema-card { min-width: 0; position: relative; scroll-snap-align: start; }
-[data-edition="signature"] .cinema-card h3 { font: 700 clamp(.95rem, 1.3vw, 1.2rem)/1.18 var(--reading); margin: .5rem 0 .3rem; overflow-wrap: anywhere; }
+[data-edition="signature"] .cinema-card h3 {
+  font: 700 clamp(.95rem, 1.3vw, 1.2rem)/1.18 var(--reading);
+  margin: .5rem 0 .3rem;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .cinema-card p { margin: 0; color: var(--muted); font-size: .9rem; }
 .cinema-card p span { display: block; }
 .cinema-card-link { text-decoration: none; }

@@ -1,3 +1,5 @@
+{% set enterprise = config.ENTERPRISE_ENABLED %}
+{% set management = enterprise and can_manage and (management_view|default(false) or request.endpoint in ['pages.film_form', 'pages.copy_form', 'pages.delete', 'transfer.catalogue', 'accounts.administration', 'metadata.search', 'metadata.preview', 'lending.approve'] or (request.endpoint in ['lending.loan_list', 'lending.reservation_list'] and request.args.get('scope') != 'mine') or (request.endpoint == 'insights.dashboard' and request.args.get('scope') == 'all')) %}
 <!doctype html>
 <html lang="fr">
 <head>
@@ -9,6 +11,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='masterclass.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='cinema-fonts/fonts.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='overdrive.css') }}">
+    {% if management %}<link rel="stylesheet" href="{{ url_for('static', filename='overdrive-management.css') }}">{% endif %}
   {% endif %}
   {% if config.ENTERPRISE_ENABLED %}
     <meta name="theme-color" content="#0e1723">
@@ -18,8 +21,6 @@
   {% endif %}
   {% if config.ENTERPRISE_ENABLED %}<script src="{{ url_for('static', filename='quick-search.js') }}" defer></script>{% endif %}
 </head>
-{% set enterprise = config.ENTERPRISE_ENABLED %}
-{% set management = enterprise and can_manage and (management_view|default(false) or request.endpoint in ['pages.film_form', 'pages.copy_form', 'pages.delete', 'transfer.catalogue', 'accounts.administration', 'metadata.search', 'metadata.preview', 'lending.approve'] or (request.endpoint in ['lending.loan_list', 'lending.reservation_list'] and request.args.get('scope') != 'mine') or (request.endpoint == 'insights.dashboard' and request.args.get('scope') == 'all')) %}
 <body class="{{ 'management-context' if management else 'member-context' }}{{ ' cinema-home' if enterprise and request.endpoint == 'pages.home' else '' }}"{% if enterprise %} data-edition="signature"{% endif %}>
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="header">

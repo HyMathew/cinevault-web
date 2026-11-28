@@ -24,6 +24,9 @@
         <h1 id="cinema-feature-title">{{ featured.titre if featured else 'Le cinéma se prête.' }}</h1>
         {% if featured %}
           <p class="cinema-metadata"><span>{{ featured.annee }}</span><span>{{ featured.realisateur }}</span>{% if media and media.runtime %}<span>{{ media.runtime }} min</span>{% endif %}</p>
+          {% if featured.available_count is defined %}
+            <p class="cinema-feature-availability{{ ' is-available' if featured.available_count else '' }}">{{ 'Disponible au prêt' if featured.available_count else 'Aucun exemplaire libre hors réservations' }}</p>
+          {% endif %}
         {% endif %}
       </div>
       <div class="cinema-hero-note">
@@ -46,7 +49,7 @@
     </div>
     {% if films %}
       {% set others = films|rejectattr('id','equalto',featured.id)|list if featured else films %}
-      {{ film_rail(others[:12], 'Films de la vidéothèque') }}
+      {% if others %}{{ film_rail(others[:12], 'Films de la vidéothèque') }}{% endif %}
     {% else %}
       <div class="empty">
         <h3>Le catalogue est encore vide.</h3>

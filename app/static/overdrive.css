@@ -115,6 +115,8 @@ body[data-edition="signature"] {
 .cinema-feature-poster img { display: block; width: 100%; height: auto; }
 .cinema-metadata { color: var(--muted); display: flex; flex-wrap: wrap; gap: .25rem .85rem; margin: .85rem 0 0; }
 .cinema-metadata span + span { padding-inline-start: .85rem; border-inline-start: 1px solid var(--line); }
+.cinema-feature-availability { color: var(--muted); margin: .4rem 0 0; font-size: .9rem; }
+.cinema-feature-availability.is-available { color: var(--success); }
 .cinema-shelf, .cinema-genres { padding-inline: var(--page-gutter); padding-block: 1.45rem 1rem; }
 .cinema-shelf .section-heading { margin: 0 0 .85rem; gap: .9rem; }
 .cinema-shelf .section-heading h2, .cinema-genres h2 {

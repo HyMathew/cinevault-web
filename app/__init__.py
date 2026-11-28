@@ -1,16 +1,59 @@
+import gzip
+import hashlib
 import hmac
 import os
 import secrets
+from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 
-from flask import Flask, abort, g, request, session
+from flask import Flask, abort, g, request, send_file, session
 
 from .api_client import APIClient, APIError
 from .forms import SUPPORTS
 from .telemetry import install_request_telemetry
 
+_COMPRESSIBLE = frozenset({
+    "style.css",
+    "masterclass.css",
+    "overdrive.css",
+    "overdrive-management.css",
+    "cinema-fonts/fonts.css",
+    "quick-search.js",
+})
+
+
+@lru_cache(maxsize=len(_COMPRESSIBLE))
+def _gzip_asset(path, modified_ns):
+    body = gzip.compress(path.read_bytes(), mtime=0)
+    return body, hashlib.sha256(body).hexdigest()
+
 
 class _WebApplication(Flask):
+    def send_static_file(self, filename):
+        if filename not in _COMPRESSIBLE:
+            return super().send_static_file(filename)
+        encoding = request.accept_encodings.best_match(("gzip", "identity"))
+        if encoding == "gzip" and "Range" not in request.headers:
+            path = Path(self.static_folder, filename)
+            try:
+                modified = path.stat()
+                payload, etag = _gzip_asset(path, modified.st_mtime_ns)
+            except FileNotFoundError:
+                abort(404)
+            response = send_file(
+                BytesIO(payload),
+                download_name=path.name,
+                etag=etag,
+                last_modified=modified.st_mtime,
+                max_age=self.get_send_file_max_age(filename),
+            )
+            response.headers["Content-Encoding"] = "gzip"
+        else:
+            response = super().send_static_file(filename)
+        response.vary.add("Accept-Encoding")
+        return response
+
     def log_exception(self, exc_info):
         # Flask logs the concrete path and exception text by default.
         self.logger.error("Erreur interne pour la requête %s", g.get("cinevault_request_id", "-"))

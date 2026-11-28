@@ -1,0 +1,31 @@
+import gzip
+
+from app import create_app
+
+
+def test_only_static_frontend_assets_negotiate_gzip():
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "synthetic-unit-test-session-key-32-bytes-minimum",
+        "ENTERPRISE_ENABLED": True,
+    })
+    client = app.test_client()
+    resource = "/static/overdrive.css"
+    compressed = client.get(resource, headers={"Accept-Encoding": "gzip"})
+    identity = client.get(resource, headers={"Accept-Encoding": "gzip;q=0.3, identity;q=1"})
+    assert compressed.headers["Content-Encoding"] == "gzip"
+    assert "Content-Encoding" not in identity.headers
+    assert compressed.headers["Vary"] == identity.headers["Vary"] == "Accept-Encoding"
+    assert gzip.decompress(compressed.data) == identity.data
+    assert compressed.headers["ETag"] != identity.headers["ETag"]
+    cached = client.get(resource, headers={
+        "Accept-Encoding": "gzip",
+        "If-None-Match": compressed.headers["ETag"],
+    })
+    assert cached.status_code == 304 and cached.headers["Vary"] == "Accept-Encoding"
+    part = client.get(resource, headers={"Accept-Encoding": "gzip", "Range": "bytes=0-9"})
+    assert part.status_code == 206 and part.data == identity.data[:10]
+    assert "Content-Encoding" not in part.headers
+
+    login = client.get("/connexion", headers={"Accept-Encoding": "gzip"})
+    assert login.status_code == 200 and "Content-Encoding" not in login.headers

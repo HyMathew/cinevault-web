@@ -373,6 +373,10 @@ body[data-edition="signature"] {
 .quick-search-description strong { color: var(--text); font-size: 1rem; }
 [data-edition="signature"] .quick-search-links a { border-color: var(--line); }
 
+@media (hover: none) and (pointer: coarse) {
+  .quick-search-keyboard { display: none; }
+}
+
 [data-edition="signature"] .personal-library-head h1 { font-size: clamp(3rem, 6.8vw, 6rem); }
 [data-edition="signature"] .collection-sections a[aria-current="page"] { color: var(--accent); }
 [data-edition="signature"] .cinema-collection {

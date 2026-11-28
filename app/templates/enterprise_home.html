@@ -52,7 +52,7 @@
     </div>
     {% if films %}
       {% set others = films|rejectattr('id','equalto',featured.id)|list if featured else films %}
-      {% if others %}{{ film_rail(others[:12], 'Films de la vidéothèque') }}{% endif %}
+      {% if others %}{{ film_rail((others[::2] + others[1::2])[:12], 'Films de la vidéothèque') }}{% endif %}
     {% else %}
       <div class="empty">
         <h3>Le catalogue est encore vide.</h3>

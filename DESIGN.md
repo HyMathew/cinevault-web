@@ -1,4 +1,10 @@
-# CineVault · Director’s Cut
+# CineVault · The Final Cut
+
+The Final Cut rapproche le photogramme projeté et la notice de prêt dans un diptyque. Une palette bornée par image colore le fond éditorial. L’Atlas représente les effectifs et les lacunes du fonds. L’étagère privilégie les actions directes et réserve le boîtier en relief à une consultation explicite. Le Studio rassemble les files de travail et la disponibilité de l’inventaire.
+
+Le [référentiel de départ](docs/design/FINAL_CUT_BASELINE.md) et le [système de mouvement The Final Cut](docs/design/FINAL_CUT_MOTION_SYSTEM.md) décrivent la progression.
+
+## Héritage Director’s Cut
 
 CineVault est une vidéothèque collaborative. Director’s Cut relie la découverte d’une œuvre, la consultation de ses exemplaires et sa place dans une collection. Cinémascope reste le point de référence pour la comparaison du produit.
 

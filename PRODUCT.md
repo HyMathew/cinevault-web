@@ -2,6 +2,8 @@
 
 CineVault aide une communauté à partager une vidéothèque de films physiques. Un visiteur peut consulter les films, un membre peut tenir sa collection et demander un prêt, et un gestionnaire peut suivre les exemplaires et leur circulation.
 
+The Final Cut ajoute l’Atlas des décennies, une sélection de séance à partir de critères explicites, une consultation du boîtier associée aux supports déclarés et un poste Studio orienté vers les tâches de circulation. La disponibilité mesurée reste celle du film. Un support trouvé au catalogue ne signifie pas qu’un exemplaire libre existe dans ce format. Les critères de durée excluent les titres dont la durée est inconnue.
+
 | Public | Tâche principale | Point d’entrée |
 | --- | --- | --- |
 | Visiteur | Chercher un film et comprendre sa disponibilité | Catalogue ou recherche rapide |

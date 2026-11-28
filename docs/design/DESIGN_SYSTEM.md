@@ -1,4 +1,14 @@
-# Système visuel Cinémascope
+# Système visuel CineVault
+
+## The Final Cut
+
+- Le diptyque Spotlight sépare l’œuvre et sa notice. Réduire la hauteur du plan sur mobile et laisser les deux liens d’action rejoindre la rangée suivante si nécessaire.
+- La couleur extraite reste limitée au fond et aux repères éditoriaux, avec couleurs d’état communes. L’identité du média et l’échelle de couleur sont vérifiées hors ligne.
+- L’Atlas indique la quantité par texte et par mesure. Les périodes absentes restent présentes sans contrôle inactif. Les résultats et leurs liens restent lisibles sans script.
+- Le Vault distingue les supports déclarés des exemplaires de la vidéothèque. Les actions utiles apparaissent près du film, avec un boîtier optionnel et une description de chaque face.
+- Le Studio sépare les files de travail et la vue de l’inventaire. Les retards sont présentés à l’intérieur des prêts actifs. Les nombres et libellés donnent la même information que la jauge.
+
+[Mouvement The Final Cut](FINAL_CUT_MOTION_SYSTEM.md) · [Studio](FINAL_CUT_STUDIO.md) · [Registre](../quality/FINAL_CUT_SKILLS_REGISTER.md)
 
 ## Évolution Director’s Cut
 

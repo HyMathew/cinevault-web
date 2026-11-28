@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Composants Director’s Cut · CineVault</title>
+  <title>Composants The Final Cut · CineVault</title>
   <link rel="stylesheet" href="../../app/static/style.css">
   <link rel="stylesheet" href="../../app/static/masterclass.css">
   <link rel="stylesheet" href="../../app/static/cinema-fonts/fonts.css">
@@ -11,15 +11,25 @@
   <link rel="stylesheet" href="../../app/static/directors-cut.css">
   <link rel="stylesheet" href="../../app/static/directors-collector.css">
   <link rel="stylesheet" href="../../app/static/directors-operations.css">
+  <link rel="stylesheet" href="../../app/static/final-discovery.css">
 </head>
 <body class="member-context" data-edition="signature">
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="header"><div class="nav wrap"><span class="brand"><span class="brand-aperture" aria-hidden="true"></span>CineVault</span></div></header>
   <main id="contenu" class="wrap">
     <header class="workspace-head">
-      <h1>Composants Director’s Cut</h1>
+      <h1>Composants The Final Cut</h1>
       <p>Exemples statiques de présentation et de focus. Les actions de prêt et de collection s’exercent dans l’application.</p>
     </header>
+    <section class="workspace-section" aria-labelledby="atlas">
+      <h2 id="atlas">Atlas et état sans film</h2>
+      <ul class="atlas-periods">
+        <li><a href="#selections" aria-current="true"><strong>1900</strong><span>1 film</span><meter value="1" max="3" aria-hidden="true"></meter></a></li>
+        <li class="atlas-gap"><span><strong>1910</strong><span>0 film</span></span></li>
+        <li><a href="#selections"><strong>1920</strong><span>3 films</span><meter value="3" max="3" aria-hidden="true"></meter></a></li>
+      </ul>
+      <p class="empty">Aucun film ne répond à ces critères.</p>
+    </section>
     <section class="workspace-section" aria-labelledby="discovery">
       <h2 id="discovery">Découverte et supports</h2>
       <div class="director-spotlight">

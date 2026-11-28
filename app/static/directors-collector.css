@@ -55,7 +55,8 @@
   align-self: start;
   justify-self: center;
   width: min(100%, 12rem);
-  display: block;
+  display: grid;
+  grid-template-rows: minmax(1.15rem, auto) auto;
   color: var(--rack-text);
   background: var(--rack-surface);
   border: 1px solid var(--case-edge);
@@ -65,7 +66,7 @@
   box-shadow: 2px 3px 0 #0d111a, 3px 5px 0 var(--rack-wood);
 }
 .collector-format { display: block; font-size: .78rem; color: var(--case-edge); font-weight: 700; overflow-wrap: anywhere; }
-.collector-case .cinema-poster { background: #161822; }
+.collector-case .cinema-poster { grid-row: 2; background: #161822; }
 .collector-case .cinema-missing {
   background: repeating-linear-gradient(135deg, #211923, #211923 8px, #2b2030 8px, #2b2030 9px);
 }
@@ -112,6 +113,8 @@
 }
 .collector-rack[data-view="list"] .collector-utility { border-top: 0; }
 .collector-rack[data-view="list"] .collector-format { display: none; }
+.collector-rack[data-view="list"] .collector-case { grid-template-rows: auto; }
+.collector-rack[data-view="list"] .collector-case .cinema-poster { grid-row: auto; }
 
 .vault-dialog {
   width: min(50rem, calc(100% - 1.25rem));
@@ -136,8 +139,8 @@
 .vault-dialog-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: .8rem; align-items: center; margin-top: .8rem; }
 .vault-dialog-controls { display: grid; gap: .7rem; justify-items: start; }
 .vault-face-options { display: flex; flex-wrap: wrap; gap: .4rem; }
-.vault-face-options .button { padding-inline: .75rem; }
-.vault-face-options button[aria-pressed="true"] { background: #efbd9d; border-color: #efbd9d; color: #24151b; }
+.vault-face-options .button { padding-inline: .75rem; transition-property: none; }
+[data-edition="signature"] .vault-face-options .button[aria-pressed="true"] { background: #efbd9d; border-color: #efbd9d; color: #24151b; }
 .vault-face-description { margin: 0; min-height: 3lh; color: #e3cdc5; overflow-wrap: anywhere; }
 .vault-stage {
   min-width: 0;

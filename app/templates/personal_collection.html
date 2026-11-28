@@ -75,7 +75,7 @@
             <p class="entry-kind">{{ collection_kinds[entry.kind] }}{% if entry.list_name %} · {{ entry.list_name }}{% endif %}</p>
             <h2><a href="{{ detail }}">{{ movie.title }}</a></h2>
             <p class="collector-film-meta">{{ movie.director }} · {{ movie.year }}</p>
-            {% if entry.supports %}<p class="collector-supports">Vos supports <span>{% for support in entry.supports %}{{ supports.get(support,support) }}{{ ' · ' if not loop.last }}{% endfor %}</span></p>{% endif %}
+            {% if entry.supports %}<p class="collector-supports">Vos supports · <span>{% for support in entry.supports %}{{ supports.get(support,support) }}{{ ' · ' if not loop.last }}{% endfor %}</span></p>{% endif %}
           </div>
           <div class="collector-utility">
             <a href="{{ detail }}#editions">Éditions<span class="visually-hidden"> et exemplaires de {{ movie.title }}</span></a>

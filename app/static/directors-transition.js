@@ -4,6 +4,9 @@
 
   function nominate(transition, counterpart) {
     if (!transition) return;
+    // The browser can cancel an opted-in navigation before the destination is ready.
+    transition.ready.catch(() => {});
+    transition.updateCallbackDone.catch(() => {});
     const here = new URL(location.href);
     const other = counterpart && new URL(counterpart, here);
     if (!other || other.origin !== here.origin ||

@@ -71,6 +71,10 @@ def home():
             spotlight.extend(illustrated[:2])
             if heritage_feature and all(film["id"] != heritage_feature["id"] for film in spotlight):
                 spotlight.append(heritage_feature)
+        elif featured:
+            spotlight.extend(
+                film for film in films if film["id"] != featured["id"] and film.get("poster")
+            )
         spotlight = spotlight[:4]
         selected = request.args.get("spotlight")
         featured = next((film for film in spotlight if film["id"] == selected), featured)

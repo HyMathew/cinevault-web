@@ -1,6 +1,6 @@
 .director-directory { --directory-columns: minmax(0, 1.14fr) minmax(7rem, 1fr) minmax(6.5rem, 1fr) 8rem; }
 .director-directory-columns { display: none; }
-.management-context .directory-heading h1 {
+[data-edition="signature"].management-context .directory-heading h1 {
   font-family: var(--display);
   font-size: clamp(2.4rem, 5vw, 4.8rem);
   letter-spacing: -.025em;

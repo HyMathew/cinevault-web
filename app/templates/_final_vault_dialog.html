@@ -1,0 +1,39 @@
+<dialog class="vault-dialog" aria-labelledby="vault-case-title">
+  <header>
+    <div>
+      <p class="collector-label">Boîtier de collection</p>
+      <h2 id="vault-case-title"></h2>
+    </div>
+    <form method="dialog">
+      <button type="submit" class="button secondary">Fermer</button>
+    </form>
+  </header>
+  <div class="vault-dialog-body">
+    <div class="vault-stage" aria-hidden="true">
+      <div class="vault-object" data-vault-face="front">
+        <div class="vault-face vault-front">
+          <strong data-vault-support></strong>
+          <img width="240" height="360" alt="" hidden>
+          <div class="vault-case-monogram"></div>
+        </div>
+        <div class="vault-face vault-spine"><span data-vault-support></span><strong data-vault-title></strong></div>
+        <div class="vault-face vault-edge"></div>
+        <div class="vault-face vault-back">
+          <span>Fiche CineVault</span>
+          <strong data-vault-title></strong>
+          <p data-vault-meta></p>
+          <div>Supports déclarés <span data-vault-support></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="vault-dialog-controls">
+      <div class="vault-face-options" role="group" aria-label="Face du boîtier">
+        <button type="button" class="button secondary" data-vault-side="front" aria-pressed="true" autofocus>Recto</button>
+        <button type="button" class="button secondary" data-vault-side="spine" aria-pressed="false">Tranche</button>
+        <button type="button" class="button secondary" data-vault-side="back" aria-pressed="false">Dos</button>
+      </div>
+      <p class="vault-face-description" role="status"></p>
+      <a class="button primary" data-vault-editions href="#contenu">Voir les éditions</a>
+    </div>
+  </div>
+</dialog>

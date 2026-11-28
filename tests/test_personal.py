@@ -39,6 +39,40 @@ def test_personal_pages_require_login_and_escape_private_content(accounts):
     api.collections.assert_called_once_with(TOKEN, kind="custom")
 
 
+def test_private_vault_renders_case_and_direct_actions_only_for_eligible_entries(accounts):
+    client, api = accounts
+    client.set_cookie("cinevault_auth", TOKEN)
+    api.collections.return_value = {
+        "entries": [dict(ENTRY, kind="owned", list_name="", supports=["dvd", "blu-ray"])],
+        "total": 1,
+        "limit": 24,
+        "offset": 0,
+        "movies": {
+            "film-id": {"id": "film-id", "title": "Un <film>", "director": "Réalisation", "year": 2021}
+        },
+    }
+    response = client.get("/ma-collection?view=list")
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    assert b'data-vault-open hidden' in response.data
+    assert response.data.count(b'class="vault-dialog"') == 1
+    assert b'/films/film-id#editions' in response.data
+    assert b'/ma-collection/entry-id/modifier' in response.data
+    assert b'/ma-collection/entry-id/retirer' in response.data
+    assert b'value="&#34;entry-version&#34;"' in response.data
+    assert b'Un &lt;film&gt;' in response.data
+    assert b'Un <film>' not in response.data
+    assert TOKEN.encode() not in response.data
+    api.collections.assert_called_once_with(TOKEN)
+
+    api.collections.return_value["entries"] = [dict(ENTRY, kind="favorite", list_name="")]
+    response = client.get("/ma-collection")
+    assert b'final-vault.js' not in response.data
+    assert b'data-vault-open' not in response.data
+    assert b'/ma-collection/entry-id/modifier' not in response.data
+    assert b'/films/film-id#editions' in response.data
+
+
 def test_personal_forms_do_not_relay_owner_and_preserve_errors(accounts):
     client, api = accounts
     client.set_cookie("cinevault_auth", TOKEN)

@@ -3,32 +3,14 @@
 {% from '_cinema_media.html' import poster_image with context %}
 {% block content %}
 <div class="collector-room">
-  {% set cover = namespace(films=[], ids=[]) %}
-  {% for entry in result.entries %}
-    {% set movie = result.movies[entry.movie_id] %}
-    {% set media = demo_media_for(movie) %}
-    {% if cover.films|length < 3 and movie.id not in cover.ids and ((media and media.poster) or posters.get(movie.id)) %}
-      {% set cover.films = cover.films + [(movie, media)] %}
-      {% set cover.ids = cover.ids + [movie.id] %}
-    {% endif %}
-  {% endfor %}
   {% set kind = query.get('kind') %}
   {% set view_query = {'view': 'list'} if view == 'list' else {} %}
-  <header class="collector-header{% if not cover.films %} collector-header--quiet{% endif %}">
+  <header class="collector-header">
     <div class="collector-intro">
+      <p class="collector-label">The Vault</p>
       <h1>Ma collection</h1>
-      <p>Vos films possédés, vos favoris et vos envies de cinéma.</p>
-      {% if result.total %}
-      <p class="collector-total">{{ result.total }} entrée{{ 's' if result.total != 1 else '' }}{% if query.get('list_name') %} · {{ query.list_name }}{% elif kind %} · {{ collection_kinds.get(kind, kind) }}{% endif %}</p>
-      {% endif %}
     </div>
-    {% if cover.films %}
-      <div class="collector-cover" data-count="{{ cover.films|length }}" aria-hidden="true">
-        {% for movie, media in cover.films %}
-          <div class="collector-cover-poster">{{ poster_image(dict(movie, poster=posters.get(movie.id)), media, '(max-width: 680px) 26vw, 148px', eager=true) }}</div>
-        {% endfor %}
-      </div>
-    {% endif %}
+    <p class="collector-total"><strong>{{ result.total }}</strong> entrée{{ 's' if result.total != 1 else '' }}{% if query.get('list_name') %} · {{ query.list_name }}{% elif kind %} · {{ collection_kinds.get(kind, kind) }}{% endif %}</p>
   </header>
 
   <nav class="collection-activity collector-activity" aria-label="Activité de prêt et découverte">
@@ -76,7 +58,8 @@
   </div>
 
   {% if result.entries %}
-    <ul class="cinema-collection collector-rack" data-view="{{ view }}" aria-label="Films de ma collection">
+    {% set vault = namespace(has_case=false) %}
+    <ul class="cinema-collection collector-rack" data-view="{{ view }}" data-density="{{ [result.entries|length, 3]|min }}" aria-label="Films de ma collection">
     {% for entry in result.entries %}
       {% set movie = result.movies[entry.movie_id] %}
       {% set media = demo_media_for(movie) %}
@@ -92,13 +75,19 @@
             <p class="entry-kind">{{ collection_kinds[entry.kind] }}{% if entry.list_name %} · {{ entry.list_name }}{% endif %}</p>
             <h2><a href="{{ detail }}">{{ movie.title }}</a></h2>
             <p class="collector-film-meta">{{ movie.director }} · {{ movie.year }}</p>
-            {% if entry.supports %}<p class="collector-supports">Vos supports · {% for support in entry.supports %}{{ supports.get(support,support) }}{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
+            {% if entry.supports %}<p class="collector-supports">Vos supports <span>{% for support in entry.supports %}{{ supports.get(support,support) }}{{ ' · ' if not loop.last }}{% endfor %}</span></p>{% endif %}
+          </div>
+          <div class="collector-utility">
+            <a href="{{ detail }}#editions">Éditions<span class="visually-hidden"> et exemplaires de {{ movie.title }}</span></a>
+            {% if entry.kind in ['owned','custom'] %}<a href="{{ url_for('personal.entry_form',entry_id=entry.id) }}">Modifier<span class="visually-hidden"> cette entrée de {{ movie.title }}</span></a>{% endif %}
+            {% if physical %}
+              {% set vault.has_case = true %}
+              <button class="vault-case-trigger" type="button" data-vault-open hidden>Boîtier<span class="visually-hidden"> de {{ movie.title }}</span></button>
+            {% endif %}
           </div>
           <details class="collector-entry-menu">
-            <summary>Actions<span class="visually-hidden"> pour {{ movie.title }}</span></summary>
+            <summary>Retrait<span class="visually-hidden"> de {{ movie.title }}</span></summary>
             <div class="entry-actions">
-              <a href="{{ detail }}#editions">Éditions et exemplaires du catalogue</a>
-              {% if entry.kind in ['owned','custom'] %}<a href="{{ url_for('personal.entry_form',entry_id=entry.id) }}">Modifier cette entrée</a>{% endif %}
               <form method="post" action="{{ url_for('personal.delete_entry',entry_id=entry.id) }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input type="hidden" name="version" value="{{ entry._etag }}">
@@ -110,6 +99,10 @@
       </li>
     {% endfor %}
     </ul>
+    {% if vault.has_case %}
+      {% include '_final_vault_dialog.html' %}
+      <script src="{{ url_for('static', filename='final-vault.js') }}" defer></script>
+    {% endif %}
   {% else %}
     <div class="empty collector-empty">
       {% if kind or query.get('list_name') %}

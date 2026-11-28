@@ -1,0 +1,32 @@
+{% from '_cinema_media.html' import credits, demo_image, poster_image with context %}
+{% macro spotlight_panel(film, initial=false) -%}
+  {% set media = demo_media_for(film) if film else none %}
+  <div class="spotlight-panel{{ ' spotlight-panel--still' if media and media.backdrop else '' }}" data-spotlight-panel="{{ film.id if film else '' }}">
+    {% if media and media.backdrop %}
+      <div class="cinema-hero-frame">{{ demo_image(media.backdrop, eager=initial, sizes="100vw") }}</div>
+    {% endif %}
+    <div class="spotlight-caption">
+      <div class="spotlight-title">
+        <p class="spotlight-edition">CineVault <span>Director’s Cut</span></p>
+        <h1 id="cinema-feature-title">{{ film.titre if film else 'Le cinéma se prête.' }}</h1>
+        {% if film %}
+          <p class="cinema-metadata"><span>{{ film.annee }}</span><span>{{ film.realisateur }}</span>{% if media and media.runtime %}<span>{{ media.runtime }} min</span>{% endif %}</p>
+        {% endif %}
+      </div>
+      <div class="spotlight-note">
+        <p>{{ film.synopsis if film and film.synopsis else 'Découvrez les films de la vidéothèque et empruntez leurs exemplaires physiques.' }}</p>
+        {% if film and film.available_count is defined %}
+          <p class="cinema-feature-availability{{ ' is-available' if film.available_count else '' }}">{{ 'Disponible au prêt' if film.available_count else 'Aucun exemplaire libre hors réservations' }}</p>
+        {% endif %}
+        <div class="actions">
+          {% if film %}<a class="button primary" href="{{ url_for('pages.detail', film_id=film.id) }}">Voir la fiche du film</a>{% endif %}
+          <a class="button {{ 'secondary' if film else 'primary' }}" href="{{ url_for('pages.catalogue') }}">Explorer le catalogue</a>
+        </div>
+        {% if media and media.backdrop %}{{ credits(media, backdrop=true) }}{% endif %}
+      </div>
+      {% if film and not (media and media.backdrop) %}
+        <div class="cinema-feature-poster">{{ poster_image(film, media, '(max-width: 600px) 120px, 180px') }}</div>
+      {% endif %}
+    </div>
+  </div>
+{%- endmacro %}

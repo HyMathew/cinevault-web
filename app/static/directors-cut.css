@@ -1,0 +1,169 @@
+/* Director’s Cut uses warm editorial surfaces for discovery and the existing role palettes for actions. */
+.director-spotlight {
+  --spotlight-ink: #fff1e1;
+  --spotlight-muted: #d8bfae;
+  --spotlight-accent: #ffac79;
+  --spotlight-edge: clamp(1rem, 4vw, 4.5rem);
+  color: var(--spotlight-ink);
+  background: #1b1316;
+  border-block-end: 1px solid #70493e;
+}
+.spotlight-panel {
+  display: grid;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+}
+.spotlight-panel .cinema-hero-frame {
+  grid-area: 1 / 1;
+  height: clamp(28rem, 73vh, 42rem);
+  border: 0;
+}
+.spotlight-panel .cinema-hero-frame img {
+  object-position: 70% 42%;
+}
+.spotlight-panel--still::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  grid-area: 1 / 1;
+  background: linear-gradient(90deg, #1b1316 0%, #1b1316f0 24%, #1b13166a 58%, #1b131600 77%),
+              linear-gradient(0deg, #1b1316c2 0%, transparent 28%);
+  z-index: 0;
+  pointer-events: none;
+}
+.spotlight-caption {
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: end;
+  width: min(100%, 37rem);
+  display: grid;
+  gap: .85rem;
+  padding: clamp(1.25rem, 4vw, 3rem) var(--spotlight-edge);
+}
+.spotlight-title h1 {
+  color: var(--spotlight-ink);
+  font-size: clamp(3rem, 8vw, 7.8rem);
+  line-height: .83;
+  letter-spacing: -.025em;
+  margin: .6rem 0 0;
+  text-wrap: balance;
+}
+.spotlight-edition {
+  color: var(--spotlight-muted);
+  font-size: .78rem;
+  letter-spacing: .13em;
+  font-weight: 650;
+  text-transform: uppercase;
+  margin: 0;
+}
+.spotlight-edition span { color: var(--spotlight-accent); }
+.spotlight-caption .cinema-metadata { color: var(--spotlight-muted); }
+.spotlight-caption .cinema-feature-availability { margin-block: .25rem .75rem; }
+.spotlight-note > p:first-child { color: var(--spotlight-ink); max-width: 39ch; margin: 0 0 .35rem; }
+.spotlight-note .actions { gap: .5rem; margin: 0; }
+.spotlight-note .cinema-credits { color: var(--spotlight-muted); }
+.spotlight-choices {
+  display: flex;
+  overflow-x: auto;
+  padding: 0 var(--spotlight-edge);
+  border-block-start: 1px solid #70493e;
+  gap: clamp(.75rem, 2vw, 2rem);
+  scroll-snap-type: x proximity;
+}
+.spotlight-choices a {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 3rem;
+  gap: .55rem;
+  color: var(--spotlight-muted);
+  border-block-start: 2px solid transparent;
+  padding: .5rem 0;
+  text-decoration: none;
+  scroll-snap-align: center;
+}
+.spotlight-choices a:hover, .spotlight-choices a[aria-current="true"] {
+  color: var(--spotlight-ink);
+  border-color: var(--spotlight-accent);
+}
+.spotlight-number { color: var(--spotlight-accent); font-variant-numeric: tabular-nums; }
+.spotlight-panel:not(.spotlight-panel--still) {
+  min-height: 20rem;
+  background: linear-gradient(124deg, #21161b, #36222a);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+}
+.spotlight-panel:not(.spotlight-panel--still) .cinema-feature-poster {
+  align-self: center;
+  padding: 1.5rem;
+}
+.director-explorer-head { max-width: 61rem; padding-block: 2rem 1.1rem; }
+.director-explorer-head h1 { font-size: clamp(3rem, 7vw, 6.5rem); margin: 0; line-height: .95; }
+.director-explorer-head p { color: var(--muted); margin-bottom: .45rem; }
+.director-timeline {
+  display: flex;
+  gap: .5rem;
+  overflow-x: auto;
+  padding: .5rem .2rem 1rem;
+  border-block-end: 1px solid var(--control-border);
+}
+.director-timeline a {
+  text-decoration: none;
+  flex: 0 0 6rem;
+  color: var(--text);
+  padding: .65rem;
+  border: 1px solid var(--control-border);
+  min-height: 4rem;
+  display: grid;
+  background: var(--surface);
+}
+.director-timeline a:is(:hover,:focus-visible) { border-color: var(--accent); }
+.director-timeline a strong { font: 700 1.7rem/1 var(--display); }
+.director-timeline a span, .director-explorer-count { color: var(--muted); }
+.director-explorer-count { margin: .65rem 0 1.1rem; }
+.director-era { margin-bottom: 1.8rem; scroll-margin-block-start: 1rem; }
+.director-era h2 { font-size: clamp(1.9rem, 4vw, 3.5rem); margin: 0 0 .55rem; }
+.director-era-films {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%, 9rem), 1fr));
+  gap: .95rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.director-era-films .cinema-poster { max-width: 15rem; }
+.director-era-films .director-available { color: var(--success); }
+.director-supports {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  gap: .65rem;
+  padding: 0;
+}
+.director-supports li {
+  border: 1px solid var(--control-border);
+  color: var(--text);
+  padding: .2rem .6rem;
+  font-size: .85rem;
+}
+.director-editions { scroll-margin-block-start: 1rem; }
+@media (max-width: 700px) {
+  .spotlight-panel .cinema-hero-frame {
+    grid-row: 1;
+    height: clamp(11.5rem, 62vw, 22rem);
+  }
+  .spotlight-panel--still::after {
+    grid-row: 1;
+    background: linear-gradient(0deg, #1b1316 0%, transparent 42%);
+  }
+  .spotlight-caption {
+    grid-row: 2;
+    width: 100%;
+    padding-top: .35rem;
+  }
+  .spotlight-title h1 { font-size: clamp(3rem, 12vw, 5.2rem); }
+  .spotlight-choices { padding-bottom: .2rem; }
+  .spotlight-panel:not(.spotlight-panel--still) { grid-template-columns: 1fr; min-height: 0; }
+  .spotlight-panel:not(.spotlight-panel--still) .spotlight-caption { padding-top: 1.75rem; }
+  .director-era-films { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

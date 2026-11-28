@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% from '_cinema_media.html' import credits, demo_image, poster_image with context %}
+{% from '_directors_spotlight.html' import spotlight_panel with context %}
 {% block title %}Accueil · CineVault{% endblock %}
 {% macro film_rail(items, label, show_stock=false) -%}
   <ul class="cinema-rail" aria-label="{{ label }}" tabindex="0">
@@ -17,33 +18,22 @@
   </ul>
 {%- endmacro %}
 {% block content %}
-  {% set media = demo_media_for(featured) if featured else none %}
-  <section class="cinema-hero{{ ' cinema-hero--still' if media and media.backdrop else '' }}" aria-labelledby="cinema-feature-title">
-    {% if media and media.backdrop %}
-      <div class="cinema-hero-frame">{{ demo_image(media.backdrop, eager=true, sizes="100vw") }}</div>
+  <section class="director-spotlight" aria-labelledby="cinema-feature-title" data-spotlight>
+    <div data-spotlight-stage>{{ spotlight_panel(featured, initial=true) }}</div>
+    {% if spotlight|length > 1 %}
+      <nav class="spotlight-choices" aria-label="Films à l’affiche">
+        {% for film in spotlight %}
+          <a href="{{ url_for('pages.home', spotlight=film.id) }}" data-spotlight-choice="{{ film.id }}"{% if featured.id == film.id %} aria-current="true"{% endif %}>
+            <span class="spotlight-number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+            <span>{{ film.titre }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+      <p class="visually-hidden" role="status" data-spotlight-status></p>
+      {% for film in spotlight %}
+        <template data-spotlight-template="{{ film.id }}">{{ spotlight_panel(film) }}</template>
+      {% endfor %}
     {% endif %}
-    <div class="cinema-hero-caption">
-      <div class="cinema-hero-title">
-        <h1 id="cinema-feature-title">{{ featured.titre if featured else 'Le cinéma se prête.' }}</h1>
-        {% if featured %}
-          <p class="cinema-metadata"><span>{{ featured.annee }}</span><span>{{ featured.realisateur }}</span>{% if media and media.runtime %}<span>{{ media.runtime }} min</span>{% endif %}</p>
-          {% if featured.available_count is defined %}
-            <p class="cinema-feature-availability{{ ' is-available' if featured.available_count else '' }}">{{ 'Disponible au prêt' if featured.available_count else 'Aucun exemplaire libre hors réservations' }}</p>
-          {% endif %}
-        {% endif %}
-      </div>
-      <div class="cinema-hero-note">
-        <p>{{ featured.synopsis if featured and featured.synopsis else 'Découvrez les films de la vidéothèque et empruntez leurs exemplaires physiques.' }}</p>
-        <div class="actions">
-          {% if featured %}<a class="button primary" href="{{ url_for('pages.detail', film_id=featured.id) }}">Voir la fiche du film</a>{% endif %}
-          <a class="button {{ 'secondary' if featured else 'primary' }}" href="{{ url_for('pages.catalogue') }}">Explorer le catalogue</a>
-        </div>
-        {% if media and media.backdrop %}{{ credits(media, backdrop=true) }}{% endif %}
-      </div>
-      {% if featured and not (media and media.backdrop) %}
-        <div class="cinema-feature-poster">{{ poster_image(featured, media, '(max-width: 600px) 120px, 180px') }}</div>
-      {% endif %}
-    </div>
   </section>
   <section class="cinema-shelf" aria-labelledby="cinema-library-title">
     <div class="section-heading">
@@ -65,7 +55,7 @@
     <section class="cinema-shelf cinema-shelf--heritage" aria-labelledby="cinema-heritage-title">
       <div class="section-heading">
         <h2 id="cinema-heritage-title">Cinéma de patrimoine</h2>
-        <a href="{{ url_for('pages.catalogue', sort='year') }}">Explorer par année</a>
+        <a href="{{ url_for('pages.explorer') }}">Explorer par année</a>
       </div>
       {{ film_rail(heritage, 'Cinéma de patrimoine') }}
     </section>

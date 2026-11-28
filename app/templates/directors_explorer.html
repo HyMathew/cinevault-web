@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% from '_cinema_media.html' import poster_image with context %}
+{% block title %}Explorer par époque · CineVault{% endblock %}
+{% block content %}
+  <header class="director-explorer-head">
+    <h1>Explorer par époque</h1>
+    <p>Parcourez le fonds par décennie et choisissez les œuvres à retrouver dans la vidéothèque.</p>
+    <a href="{{ url_for('pages.catalogue') }}">Rechercher dans le catalogue</a>
+  </header>
+  {% if decades %}
+    <nav class="director-timeline" aria-label="Décennies de cette page">
+      {% for decade, titles in decades.items() %}
+        <a href="#epoque-{{ decade }}"><strong>{{ decade }}</strong><span>{{ titles|length }} film{{ 's' if titles|length != 1 else '' }}</span></a>
+      {% endfor %}
+    </nav>
+    <p class="director-explorer-count">{{ offset + 1 }}–{{ offset + films|length }} sur {{ total }} films</p>
+    {% for decade, titles in decades.items() %}
+      <section class="director-era" id="epoque-{{ decade }}" aria-labelledby="head-{{ decade }}">
+        <h2 id="head-{{ decade }}">Années {{ decade }}</h2>
+        <ul class="director-era-films">
+          {% for film in titles %}
+            <li class="cinema-card">
+              <div class="cinema-poster">{{ poster_image(film, demo_media_for(film), '(max-width: 700px) 43vw, 170px') }}</div>
+              <div class="cinema-card-copy">
+                <h3><a class="cinema-card-link" href="{{ url_for('pages.detail', film_id=film.id) }}">{{ film.titre }}</a></h3>
+                <p>{{ film.annee }} <span>{{ film.realisateur }}</span></p>
+                {% if film.available_count is defined and film.available_count %}<p class="director-available">Disponible au prêt</p>{% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  {% else %}
+    <p class="empty">Aucun film à cette position dans le fonds.</p>
+  {% endif %}
+  {% if offset or offset + limit < total %}
+    <nav class="actions pagination" aria-label="Pages de l’exploration">
+      {% if offset %}<a class="button secondary" href="{{ url_for('pages.explorer', **dict(query, offset=[0, offset - limit]|max)) }}">Page précédente</a>{% endif %}
+      {% if offset + limit < total %}<a class="button primary" href="{{ url_for('pages.explorer', **dict(query, offset=offset + limit)) }}">Page suivante</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

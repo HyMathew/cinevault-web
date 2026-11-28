@@ -11,7 +11,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='masterclass.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='cinema-fonts/fonts.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='overdrive.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='directors-cut.css') }}">
     {% if management %}<link rel="stylesheet" href="{{ url_for('static', filename='overdrive-management.css') }}">{% endif %}
+    {% if not management and request.endpoint in ['pages.catalogue', 'pages.detail'] %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='directors-transition.css') }}">
+      <script src="{{ url_for('static', filename='directors-transition.js') }}" defer></script>
+    {% endif %}
+    {% if request.endpoint == 'pages.home' %}<script src="{{ url_for('static', filename='directors-spotlight.js') }}" defer></script>{% endif %}
   {% endif %}
   {% if config.ENTERPRISE_ENABLED %}
     <meta name="theme-color" content="#0e1723">
@@ -38,7 +44,7 @@
   {% if enterprise and config.CINEVAULT_DEMO_MEDIA %}
     <p class="demo-banner">Démonstration · Exemplaires, prêts et comptes de test</p>
   {% endif %}
-  <main id="contenu" class="wrap" tabindex="-1">
+  <main id="contenu" class="wrap" tabindex="-1"{% if enterprise and not management and request.endpoint in ['pages.catalogue', 'pages.detail'] %} data-director-catalogue="{{ url_for('pages.catalogue') }}"{% endif %}>
     {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
   </main>

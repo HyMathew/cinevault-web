@@ -55,7 +55,27 @@ def home():
             )
         if featured is None:
             featured = next((film for film in films if film.get("poster")), None)
-        remaining = [film for film in films if featured is None or film["id"] != featured["id"]]
+        spotlight = [featured] if featured else []
+        if demo:
+            illustrated = [
+                film for film in films
+                if (not featured or film["id"] != featured["id"])
+                and (media := demo["for_film"](film)) and media.get("backdrop")
+            ]
+            archive = api().search(include_availability=True, limit=12, sort="year")["films"]
+            heritage_feature = next(
+                (film for film in archive if film["annee"] < 1950
+                 and (media := demo["for_film"](film)) and media.get("backdrop")),
+                None,
+            )
+            spotlight.extend(illustrated[:2])
+            if heritage_feature and all(film["id"] != heritage_feature["id"] for film in spotlight):
+                spotlight.append(heritage_feature)
+        spotlight = spotlight[:4]
+        selected = request.args.get("spotlight")
+        featured = next((film for film in spotlight if film["id"] == selected), featured)
+        first_id = spotlight[0]["id"] if spotlight else None
+        remaining = [film for film in films if film["id"] != first_id]
         illustrated = [
             film for film in remaining
             if film.get("poster")
@@ -70,12 +90,31 @@ def home():
             "enterprise_home.html",
             **result,
             featured=featured,
+            spotlight=spotlight,
             genres=genres[:8],
             selection=contemporary[:8] if separate_periods else picks[:12],
             heritage=heritage[:8] if separate_periods else [],
         )
     films = api().list()
     return render_template("home.html", films=films)
+
+
+@pages.get("/explorer")
+def explorer():
+    if not enterprise():
+        abort(404)
+    keys = {"q", "genre", "year", "support", "offset"}
+    if set(request.args) - keys or any(len(request.args.getlist(key)) != 1 for key in request.args):
+        abort(422)
+    query = request.args.to_dict()
+    result = api().search(
+        include_availability=True, include_posters=True, sort="year", limit=48, **query
+    )
+    decades = {}
+    for film in result["films"]:
+        decade = film["annee"] // 10 * 10
+        decades.setdefault(decade, []).append(film)
+    return render_template("directors_explorer.html", **result, decades=decades, query=query)
 
 
 @pages.get("/films")

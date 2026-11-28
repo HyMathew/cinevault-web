@@ -20,6 +20,10 @@ _COMPRESSIBLE = frozenset({
     "overdrive-management.css",
     "cinema-fonts/fonts.css",
     "quick-search.js",
+    "directors-cut.css",
+    "directors-spotlight.js",
+    "directors-transition.css",
+    "directors-transition.js",
 })
 
 

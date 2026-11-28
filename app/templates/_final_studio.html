@@ -1,0 +1,90 @@
+<div class="studio">
+  <header class="studio-head">
+    <h1>CineVault Studio</h1>
+    <a href="{{ url_for('insights.dashboard', scope='mine') }}">Revenir à mon espace</a>
+  </header>
+  <div class="studio-grid">
+    {% if result.operations is defined %}
+      {% set operations = result.operations %}
+      {% set active_loans_url = url_for('lending.loan_list', scope='all', status='active') %}
+      {% set queues = [
+        ('Prêts en retard', operations.overdue, active_loans_url, 'Vérifier les échéances', 'Inclus dans les prêts actifs.'),
+        ('Demandes de prêt en attente', operations.loans.get('pending', 0), url_for('lending.loan_list', scope='all', status='pending'), 'Ouvrir les demandes', ''),
+        ('Réservations en attente', operations.waiting_reservations, url_for('lending.reservation_list', scope='all', status='waiting'), 'Consulter la file', ''),
+        ('Prêts actifs', operations.loans.get('active', 0), active_loans_url, 'Ouvrir les prêts actifs', '')
+      ] %}
+      <section class="studio-panel studio-circulation" aria-labelledby="operations-title">
+        <header class="studio-panel-heading">
+          <h2 id="operations-title">Circulation des exemplaires</h2>
+          <a href="{{ url_for('lending.loan_list', scope='all', status='open') }}">Tous les prêts ouverts</a>
+        </header>
+        <ul class="studio-queues" role="list">
+          {% for label, count, href, action, description in queues %}
+            <li class="studio-queue{% if loop.first and count %} studio-queue-overdue{% endif %}">
+              <div><h3>{{ label }}</h3>{% if description %}<p>{{ description }}</p>{% endif %}</div>
+              <strong class="studio-count">{{ count }}</strong>
+              <a href="{{ href }}">{{ action }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {% set catalogue = result.catalogue %}
+    <section class="studio-panel studio-inventory" aria-labelledby="shared-catalogue">
+      <header class="studio-panel-heading">
+        <h2 id="shared-catalogue">Le fonds physique</h2>
+        <a href="{{ url_for('pages.catalogue', view='manage') }}">Ouvrir l’inventaire</a>
+      </header>
+      <p class="studio-stock"><strong>{{ catalogue.available }}</strong> {{ 'exemplaire disponible' if catalogue.available == 1 else 'exemplaires disponibles' }}{% if catalogue.copies %} sur {{ catalogue.copies }}{% endif %}</p>
+      {% if catalogue.copies > 0 %}
+        <meter min="0" max="{{ catalogue.copies }}" value="{{ catalogue.available }}" aria-label="Disponibilité sur le total des exemplaires">{{ catalogue.available }} sur {{ catalogue.copies }}</meter>
+        <p class="studio-note">Exemplaires libres, non abîmés et hors priorité des réservations.</p>
+      {% else %}
+        <p class="studio-note">Aucun exemplaire.</p>
+      {% endif %}
+      <dl class="studio-stock-counts">
+        {% for label, count in [('Films', catalogue.movies), ('Pour la file', catalogue.held_for_queue), ('Abîmés', catalogue.damaged)] %}
+          <div><dt>{{ label }}</dt><dd><strong class="studio-count">{{ count }}</strong></dd></div>
+        {% endfor %}
+      </dl>
+      <details class="studio-breakdown">
+        <summary>Répartition du catalogue</summary>
+        <h3>Par support</h3>
+        {% if catalogue.copies %}
+          <dl class="studio-activity-rows">{% for support, count in catalogue.by_support.items() %}<div><dt>{{ supports.get(support, support) }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl>
+        {% else %}
+          <p>Aucun exemplaire.</p>
+        {% endif %}
+        <h3>Par genre</h3>
+        {% if catalogue.by_genre %}
+          <dl class="studio-activity-rows">{% for genre, count in catalogue.by_genre.items() %}<div><dt>{{ genre }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl>
+          <p class="studio-note">Un film peut appartenir à plusieurs genres.</p>
+        {% else %}
+          <p>Aucun genre renseigné.</p>
+        {% endif %}
+      </details>
+    </section>
+
+    {% if result.operations is defined %}
+      <section class="studio-panel studio-history" aria-labelledby="studio-history-title">
+        <h2 id="studio-history-title">Statistiques de la vidéothèque</h2>
+        <dl class="studio-activity-rows">
+          <div><dt><a href="{{ url_for('lending.loan_list', scope='all', status='returned') }}">Prêts retournés</a></dt><dd>{{ operations.loans.get('returned', 0) }}</dd></div>
+          <div><dt><a href="{{ url_for('lending.loan_list', scope='all', status='cancelled') }}">Demandes annulées</a></dt><dd>{{ operations.loans.get('cancelled', 0) }}</dd></div>
+        </dl>
+        <h3>Activité de gestion sur sept jours</h3>
+        {% if operations.activity_last_7_days %}
+          <dl class="studio-activity-rows">
+            {% for action, count in operations.activity_last_7_days.items() %}
+              <div><dt>{{ activity_labels.get(action, 'Activité enregistrée') }}</dt><dd>{{ count }}</dd></div>
+            {% endfor %}
+          </dl>
+        {% else %}
+          <p>Aucune activité de gestion conservée sur cette période.</p>
+        {% endif %}
+        <p class="studio-note">Ces totaux excluent les collections privées des autres membres.</p>
+      </section>
+    {% endif %}
+  </div>
+</div>

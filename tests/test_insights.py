@@ -86,8 +86,16 @@ def test_recommendation_reasons_are_escaped_and_manager_scope_explicit(accounts)
     }
     operations = client.get("/mon-espace?scope=all")
     assert operations.status_code == 200
+    assert "<h1>CineVault Studio</h1>" in operations.text
     assert "Statistiques de la vidéothèque" in operations.text
     assert "Circulation des exemplaires" in operations.text
+    assert "Inclus dans les prêts actifs." in operations.text
+    assert 'href="/emprunts?scope=all&amp;status=pending"' in operations.text
+    assert 'href="/reservations?scope=all&amp;status=waiting"' in operations.text
+    assert 'href="/films?view=manage"' in operations.text
+    assert '<meter min="0" max="1" value="1"' in operations.text
+    studio = operations.text.split('<div class="studio">', 1)[1].split("</main>", 1)[0]
+    assert "<form" not in studio
     assert "Vos emprunts et réservations" not in operations.text
     api.statistics.assert_called_once_with(TOKEN, "all")
     api.recommendations.return_value = {
@@ -114,3 +122,29 @@ def test_recommendation_reasons_are_escaped_and_manager_scope_explicit(accounts)
     page = client.get("/decouvrir")
     assert page.status_code == 200 and b"&lt;script&gt;film&lt;/script&gt;" in page.data
     assert b"&lt;script&gt;reason&lt;/script&gt;" in page.data and b"<script>" not in page.data
+
+
+def test_studio_empty_inventory_and_absent_operations(accounts):
+    client, api = accounts
+    client.set_cookie("cinevault_auth", TOKEN)
+    api.me.return_value = {**PROFILE, "role": "admin"}
+    api.statistics.return_value = {
+        "catalogue": {
+            "movies": 0,
+            "copies": 0,
+            "available": 0,
+            "damaged": 0,
+            "held_for_queue": 0,
+            "by_support": {},
+            "by_genre": {},
+        }
+    }
+
+    page = client.get("/mon-espace?scope=all")
+
+    assert page.status_code == 200
+    assert page.headers["Cache-Control"] == "no-store"
+    assert "Aucun exemplaire." in page.text
+    assert "<meter" not in page.text
+    assert "Circulation des exemplaires" not in page.text
+    api.statistics.assert_called_once_with(TOKEN, "all")

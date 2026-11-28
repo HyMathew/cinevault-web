@@ -126,6 +126,12 @@ body[data-edition="signature"] {
 }
 .cinema-shelf .section-heading p { margin: 0; }
 .cinema-shelf .section-heading a { color: var(--accent); min-height: 44px; display: inline-flex; align-items: center; }
+[data-edition="signature"] .cinema-section-label {
+  font: 650 1.03rem/1.3 var(--reading);
+  color: var(--muted);
+  margin-block: .4rem .6rem;
+}
+.cinema-shelf--heritage { border-top: 1px solid var(--line); }
 .cinema-rail {
   display: grid;
   grid-auto-flow: column;
@@ -153,7 +159,7 @@ body[data-edition="signature"] {
 .cinema-poster {
   display: block;
   aspect-ratio: 2 / 3;
-  background: var(--surface);
+  background: #101c29;
   border-radius: 3px;
   overflow: hidden;
   position: relative;
@@ -392,6 +398,7 @@ body[data-edition="signature"] {
   padding: 1rem 0;
 }
 .cinema-collection .entry-actions { grid-column: 1 / -1; }
+[data-edition="signature"] .cinema-collection .entry-actions { margin: 0; gap: .3rem .8rem; }
 .cinema-collection .entry-content h2 { margin: .2rem 0; }
 .cinema-collection .entry-content p { margin-block: .1rem; }
 

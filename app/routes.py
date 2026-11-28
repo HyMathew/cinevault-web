@@ -55,9 +55,24 @@ def home():
             )
         if featured is None:
             featured = next((film for film in films if film.get("poster")), None)
+        remaining = [film for film in films if featured is None or film["id"] != featured["id"]]
+        illustrated = [
+            film for film in remaining
+            if film.get("poster")
+            or (demo and (media := demo["for_film"](film)) and media.get("poster"))
+        ]
+        picks = illustrated if len(illustrated) >= 3 else remaining
+        contemporary = [film for film in picks if film["annee"] >= 2000]
+        heritage = [film for film in picks if film["annee"] < 1950]
+        separate_periods = bool(demo and len(contemporary) >= 3 and len(heritage) >= 3)
         genres = list(dict.fromkeys(genre for film in films for genre in film.get("genres", [])))
         return render_template(
-            "enterprise_home.html", **result, featured=featured, genres=genres[:8]
+            "enterprise_home.html",
+            **result,
+            featured=featured,
+            genres=genres[:8],
+            selection=contemporary[:8] if separate_periods else picks[:12],
+            heritage=heritage[:8] if separate_periods else [],
         )
     films = api().list()
     return render_template("home.html", films=films)

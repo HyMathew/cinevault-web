@@ -57,7 +57,8 @@
       {% set media = demo_media_for(film) %}
       <li class="film-result{{ ' film-result--unillustrated' if not film.poster and not (media and media.poster) else '' }}">
         <div class="result-artwork">
-          {% if poster_grid or (media and media.poster) %}<div class="cinema-poster">{{ poster_image(film, media) }}</div>
+          {% if poster_grid or (media and media.poster) %}
+            <div class="cinema-poster">{{ poster_image(film, media, eager=poster_grid and loop.index <= 2) }}</div>
           {% elif film.poster %}{% set poster=film.poster %}{% set poster_title=film.titre %}{% include 'poster.html' %}
           {% else %}{% include '_poster_fallback.html' %}{% endif %}
         </div>

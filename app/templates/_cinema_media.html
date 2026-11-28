@@ -1,18 +1,18 @@
 {% macro demo_image(media, alt='', eager=false, sizes='(max-width: 600px) 46vw, 200px') -%}
   {% set variants = media.variants %}
   {% set largest = variants[-1] %}
-  <img src="{{ url_for('demo_asset', filename=largest.path) }}"
+  <img src="{{ url_for('demo_asset', filename=variants[0].path) }}"
        srcset="{% for asset in variants %}{{ url_for('demo_asset', filename=asset.path) }} {{ asset.width }}w{{ ', ' if not loop.last }}{% endfor %}"
        sizes="{{ sizes }}" width="{{ largest.width }}" height="{{ largest.height }}" alt="{{ alt }}"
        {% if eager %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>
 {%- endmacro %}
 
-{% macro poster_image(film, media, sizes='(max-width: 600px) 46vw, 200px', alt='') -%}
+{% macro poster_image(film, media, sizes='(max-width: 700px) calc((100vw - 44px) / 2), 200px', alt='', eager=false) -%}
   {% if media and media.poster %}
-    {{ demo_image(media.poster, alt=alt, sizes=sizes) }}
+    {{ demo_image(media.poster, alt=alt, eager=eager, sizes=sizes) }}
   {% elif film.poster %}
     <img src="{{ film.poster.image_url }}" alt="{{ alt }}" width="240" height="360"
-         loading="lazy" decoding="async" referrerpolicy="no-referrer">
+         {% if eager %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %} referrerpolicy="no-referrer">
   {% else %}
     <span class="cinema-missing"><span class="cinema-letter" aria-hidden="true">{{ (film.titre or film.title)[0:1] }}</span><span>Affiche non disponible</span></span>
   {% endif %}

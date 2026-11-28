@@ -67,11 +67,13 @@
   <section class="film-copies director-editions" id="editions" aria-labelledby="editions-title">
     <h2 id="editions-title">Éditions et exemplaires</h2>
     <p>{{ film.copy_count }} exemplaire{{ 's' if film.copy_count != 1 else '' }} de cette œuvre dans la vidéothèque.</p>
-    {% if film.copy_supports %}<ul class="director-supports" aria-label="Supports enregistrés">{% for support in film.copy_supports %}<li>{{ supports.get(support, support) }}</li>{% endfor %}</ul>{% endif %}
+    {% if film.copy_supports|length > 1 %}
+      <ul class="director-supports" aria-label="Accès par support">{% for support in film.copy_supports %}<li><a href="#edition-{{ support }}">{{ supports.get(support, support) }}</a></li>{% endfor %}</ul>
+    {% endif %}
     <div class="edition-inventory">
       {% for support, copies in film.copies|groupby('support') %}
         <section class="edition-format" aria-labelledby="edition-{{ support }}">
-          <header><h3 id="edition-{{ support }}">{{ supports.get(support, support) }}</h3><p>{{ copies|length }} exemplaire{{ 's' if copies|length != 1 }}</p></header>
+          <header><h3 id="edition-{{ support }}" tabindex="-1">{{ supports.get(support, support) }}</h3><p>{{ copies|length }} exemplaire{{ 's' if copies|length != 1 }}</p></header>
           {% for copy in copies %}
             <article class="edition-copy" id="exemplaire-{{ copy.id }}">
               <h4>Exemplaire {{ loop.index }}</h4>

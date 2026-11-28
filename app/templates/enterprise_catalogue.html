@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% from '_cinema_media.html' import poster_image with context %}
-{% macro lending_availability(film) -%}
+{% macro lending_availability(film, compact=false) -%}
   {% if film.available_count is undefined %}
     <span class="catalogue-availability">Disponibilité à vérifier sur la fiche</span>
   {% elif film.available_count %}
-    <span class="catalogue-availability is-available">{{ film.available_count }} disponible{{ 's' if film.available_count != 1 else '' }} hors réservations</span>
+    <span class="catalogue-availability is-available">{{ film.available_count }} {{ 'libre' if compact else 'disponible' }}{{ 's' if film.available_count != 1 else '' }}{{ '' if compact else ' hors réservations' }}</span>
   {% else %}
-    <span class="catalogue-availability is-unavailable">Aucun exemplaire libre hors réservations</span>
+    <span class="catalogue-availability is-unavailable">{{ 'Aucun exemplaire libre' if compact else 'Aucun exemplaire libre hors réservations' }}</span>
   {% endif %}
 {%- endmacro %}
 {% block title %}{{ 'Inventaire' if management_view else 'Le catalogue' }} · CineVault{% endblock %}
@@ -52,6 +52,7 @@
   {% if management_view %}
   <div class="table-scroll"><table class="inventory-table"><caption class="visually-hidden">Films de la vidéothèque</caption><thead><tr><th scope="col">Film</th><th scope="col">Réalisateur</th><th scope="col">Année</th><th scope="col">Exemplaires</th></tr></thead><tbody>{% for film in films %}<tr><th scope="row"><a href="{{ url_for('pages.detail',film_id=film.id,return_to=url_for('pages.catalogue',**query)) }}">{{ film.titre }}</a></th><td><span class="cell-label">Réalisateur : </span>{{ film.realisateur }}</td><td><span class="cell-label">Année : </span>{{ film.annee }}</td><td><span class="cell-label">Exemplaires : </span>{{ film.copy_count }}{% if film.copy_supports %} · {% for support in film.copy_supports %}{{ supports.get(support,support) }}{{ ', ' if not loop.last else '' }}{% endfor %}{% endif %}{{ lending_availability(film) }}</td></tr>{% endfor %}</tbody></table></div>
   {% else %}
+  <p class="catalogue-stock-legend">Les exemplaires libres excluent les réservations prioritaires.</p>
   <ul class="film-results{{ ' film-results--posters' if poster_grid else '' }}">
     {% for film in films %}
       {% set media = demo_media_for(film) %}
@@ -66,7 +67,7 @@
           <h2><a class="result-title" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.catalogue', **query)) }}" aria-label="Voir le film : {{ film.titre }}">{{ film.titre }}</a></h2>
           <p>{{ film.realisateur }} · {{ film.annee }}</p>
           <p>{{ film.copy_count }} exemplaire{{ 's' if film.copy_count != 1 else '' }}{% for support in film.copy_supports %} · {{ supports.get(support,support) }}{% endfor %}</p>
-          {{ lending_availability(film) }}
+          {{ lending_availability(film, compact=true) }}
         </div>
       </li>
     {% endfor %}

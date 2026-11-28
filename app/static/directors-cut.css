@@ -170,9 +170,10 @@
 .edition-copy + .edition-copy { border-block-start: 1px solid var(--control-border); }
 .edition-copy h4 { margin: 0 0 .4rem; }
 .edition-copy dl { margin: 0; }
-.edition-copy dl > div { display: grid; grid-template-columns: minmax(0,6.5rem) minmax(0,1fr); gap: .5rem; }
-.edition-copy dd { overflow-wrap: anywhere; }
+.edition-copy dl > div { display: grid; grid-template-columns: minmax(0,7.75rem) minmax(0,1fr); gap: .65rem; }
+.edition-copy :is(dt,dd) { overflow-wrap: anywhere; }
 .edition-copy .actions { margin: .55rem 0 0; }
+.catalogue-stock-legend { color: var(--muted); font-size: .88rem; margin: .15rem 0 .8rem; }
 .member-context .member-detail[data-chroma] .film-heading { background: var(--projection-surface, var(--bg)); }
 .member-context .member-detail[data-chroma] .film-heading-copy h1 { color: #fff4e9; }
 @media (max-width: 760px) {

@@ -38,7 +38,7 @@
   <section class="cinema-shelf" aria-labelledby="cinema-library-title">
     <div class="section-heading">
       <div><h2 id="cinema-library-title">Dans la collection</h2><p>{{ total }} film{{ 's' if total != 1 else '' }} dans la vidéothèque</p></div>
-      <a href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a>
+      <a href="{{ url_for('pages.screening') }}">Composer une séance</a>
     </div>
     {% if selection %}
       {% if heritage %}<h3 class="cinema-section-label">Créations contemporaines</h3>{% endif %}

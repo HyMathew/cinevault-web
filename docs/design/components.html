@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Composants CineVault Signature</title>
+  <title>Composants Cinémascope · CineVault</title>
   <link rel="stylesheet" href="../../app/static/style.css">
   <link rel="stylesheet" href="../../app/static/masterclass.css">
+  <link rel="stylesheet" href="../../app/static/cinema-fonts/fonts.css">
+  <link rel="stylesheet" href="../../app/static/overdrive.css">
 </head>
 <body class="member-context" data-edition="signature">
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="header"><div class="nav wrap"><span class="brand"><span class="brand-aperture" aria-hidden="true"></span>CineVault</span></div></header>
   <main id="contenu" class="wrap">
     <header class="workspace-head">
-      <h1>Composants Signature</h1>
-      <p>Exemples visuels sur des données fictives. Les contrôles présentent leur apparence et leur focus.</p>
+      <h1>Composants Cinémascope</h1>
+      <p>Exemples statiques de présentation et de focus. Les actions de prêt et de collection s’exercent dans l’application.</p>
     </header>
     <section class="workspace-section" aria-labelledby="actions">
       <h2 id="actions">Actions</h2>
@@ -43,9 +45,12 @@
     </section>
     <section class="workspace-section" aria-labelledby="entries">
       <h2 id="entries">Résultat et état vide</h2>
-      <article class="collection-entry">
-        <div class="entry-content"><p class="entry-kind">Favoris</p><h3>Dernière séance à Belleville</h3><p>Nora Vidal · 2024</p></div>
-      </article>
+      <div class="cinema-collection">
+        <article class="collection-entry">
+          <div class="cinema-poster"><span class="cinema-missing"><span class="cinema-letter" aria-hidden="true">T</span><span>Affiche non disponible</span></span></div>
+          <div class="entry-content"><p class="entry-kind">Favoris</p><h3>Titre du film</h3><p>Réalisation et année</p></div>
+        </article>
+      </div>
       <div class="empty"><h3>Aucun film trouvé.</h3><p>Essayez un autre titre ou assouplissez les filtres.</p></div>
     </section>
   </main>

@@ -20,7 +20,13 @@
   {% if management_view %}<input type="hidden" name="view" value="manage">{% endif %}
   {% if query.get('display') %}<input type="hidden" name="display" value="{{ query.display }}">{% endif %}
   {% if query.get('limit') %}<input type="hidden" name="limit" value="{{ query['limit'] }}">{% endif %}
-  <div class="search-field"><label for="q">Titre, réalisateur ou acteur</label><input type="search" id="q" name="q" value="{{ query.get('q','') }}" maxlength="200"></div>
+  <div class="search-field">
+    <label for="q">Titre, réalisateur ou acteur</label>
+    <div class="{{ 'catalogue-query' if not management_view else '' }}">
+      <input type="search" id="q" name="q" value="{{ query.get('q','') }}" maxlength="200">
+      {% if not management_view %}<button class="button primary search-submit">Rechercher</button>{% endif %}
+    </div>
+  </div>
   <details class="catalogue-filters"{% if secondary_active %} open{% endif %}>
     <summary>Filtres{% if secondary_active %} actifs{% endif %}</summary>
     <div class="filter-fields">
@@ -30,7 +36,7 @@
     </div>
   </details>
   <div class="sort-field"><label for="sort">Trier par</label><select id="sort" name="sort">{% for value,label in [('title','Titre A–Z'),('-title','Titre Z–A'),('year','Année croissante'),('-year','Année décroissante')] %}<option value="{{ value }}"{% if query.get('sort','title') == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-  <button class="button primary search-submit">Rechercher</button>
+  {% if management_view %}<button class="button primary search-submit">Rechercher</button>{% endif %}
   {% if query.get('q') or secondary_active or query.get('sort','title') != 'title' %}<a class="reset" href="{{ url_for('pages.catalogue',view='manage') if management_view else url_for('pages.catalogue') }}">Effacer les filtres</a>{% endif %}
 </form>
 <div class="catalogue-result-head">

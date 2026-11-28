@@ -1,14 +1,17 @@
 {% extends 'base.html' %}
 {% from '_cinema_media.html' import credits, demo_image, poster_image with context %}
 {% block title %}Accueil · CineVault{% endblock %}
-{% macro film_rail(items, label) -%}
+{% macro film_rail(items, label, show_stock=false) -%}
   <ul class="cinema-rail" aria-label="{{ label }}" tabindex="0">
     {% for film in items %}
       {% set media = demo_media_for(film) %}
       <li class="cinema-card">
         <div class="cinema-poster">{{ poster_image(film, media, '(max-width: 600px) 42vw, 190px') }}</div>
-        <h3><a class="cinema-card-link" href="{{ url_for('pages.detail', film_id=film.id) }}">{{ film.titre }}</a></h3>
-        <p>{{ film.annee }} <span>{{ film.realisateur }}</span></p>
+        <div class="cinema-card-copy">
+          <h3><a class="cinema-card-link" href="{{ url_for('pages.detail', film_id=film.id) }}">{{ film.titre }}</a></h3>
+          <p>{{ film.annee }} <span>{{ film.realisateur }}</span></p>
+          {% if show_stock %}<p class="cinema-rail-stock">{{ film.available_count }} disponible{{ 's' if film.available_count != 1 else '' }}</p>{% endif %}
+        </div>
       </li>
     {% endfor %}
   </ul>
@@ -64,11 +67,11 @@
       <ul>{% for genre in genres %}<li><a href="{{ url_for('pages.catalogue', genre=genre) }}">{{ genre }}</a></li>{% endfor %}</ul>
     </section>
   {% endif %}
-  {% set available = films|selectattr('available_count','defined')|selectattr('available_count','gt',0)|list %}
+  {% set available = films|selectattr('available_count','defined')|selectattr('available_count','gt',0)|reverse|list %}
   {% if available %}
     <section class="cinema-shelf cinema-shelf--available" aria-labelledby="cinema-stock-title">
       <div class="section-heading"><div><h2 id="cinema-stock-title">À emprunter</h2><p>Une sélection de films avec au moins un exemplaire libre.</p></div></div>
-      {{ film_rail(available[:8], 'Films disponibles') }}
+      {{ film_rail(available[:8], 'Films disponibles', show_stock=true) }}
     </section>
   {% endif %}
 {% endblock %}

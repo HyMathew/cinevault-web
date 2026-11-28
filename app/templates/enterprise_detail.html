@@ -44,14 +44,17 @@
     <section class="film-synopsis" aria-labelledby="film-synopsis-title">
       <h2 id="film-synopsis-title">Synopsis</h2>
       <p class="synopsis">{{ film.synopsis or 'Aucun synopsis renseigné.' }}</p>
+      <h3 class="film-cast-title">Distribution</h3>
+      {% if film.acteurs %}
+        <ul class="film-cast">{% for actor in film.acteurs %}<li>{{ actor }}</li>{% endfor %}</ul>
+      {% else %}
+        <p>Non renseignée</p>
+      {% endif %}
     </section>
     </div>
   </div>
   <div class="film-information">
-    <dl>
-      <div><dt>Distribution</dt><dd>{{ film.acteurs|join(', ') if film.acteurs else 'Non renseignée' }}</dd></div>
-      {% if not has_poster %}<div><dt>Affiche</dt><dd>Non disponible</dd></div>{% endif %}
-    </dl>
+    {% if not has_poster %}<dl><div><dt>Affiche</dt><dd>Non disponible</dd></div></dl>{% endif %}
     <div class="detail-artwork"{% if not has_poster and not (media and media.backdrop) %} hidden{% endif %}>
       {% if media %}{{ credits(media, poster=true, backdrop=true) }}{% endif %}
       {% if film.poster and not (media and media.poster) %}
@@ -71,11 +74,13 @@
       <ul>
         {% for other in film.related %}
           {% set related_media = demo_media_for(other) %}
-          <li>
+          <li class="{{ 'related-illustrated' if related_media and related_media.poster else '' }}">
             {% if related_media and related_media.poster %}<div class="cinema-poster">{{ poster_image(other, related_media, '112px') }}</div>{% endif %}
-            <a href="{{ url_for('pages.detail',film_id=other.id,return_to=return_to) }}">{{ other.title }}</a>
-            <p>{{ other.director }} · {{ other.year }}</p>
-            <p>{% if other.same_director %}Même réalisateur{% endif %}{% if other.shared_genres %}{{ ' · ' if other.same_director else '' }}Genre{{ 's' if other.shared_genres|length != 1 else '' }} en commun : {{ other.shared_genres|join(' · ') }}{% endif %}</p>
+            <div class="related-copy">
+              <a href="{{ url_for('pages.detail',film_id=other.id,return_to=return_to) }}">{{ other.title }}</a>
+              <p>{{ other.director }} · {{ other.year }}</p>
+              <p>{% if other.same_director %}Même réalisateur{% endif %}{% if other.shared_genres %}{{ ' · ' if other.same_director else '' }}Genre{{ 's' if other.shared_genres|length != 1 else '' }} en commun : {{ other.shared_genres|join(' · ') }}{% endif %}</p>
+            </div>
           </li>
         {% endfor %}
       </ul>

@@ -1,24 +1,36 @@
-# Système visuel Signature
+# Système visuel Cinémascope
 
-La direction et les arbitrages figurent dans [DESIGN.md](../../DESIGN.md). La [galerie locale](components.html) charge les deux feuilles CSS de l’application. Les exemples montrent les composants sans envoyer de formulaire.
+Les règles publiques se trouvent dans `app/static/overdrive.css`. Les surfaces de gestion chargent ensuite `app/static/overdrive-management.css`. Les feuilles précédentes continuent à fournir le socle natif et la présentation académique.
 
-| Rôle | Variable | Valeur |
+| Usage | Variable | Public |
 | --- | --- | --- |
-| Fond | `--bg` | `#1b1718` |
-| Surface de contrôle | `--surface` | `#272022` |
-| Texte | `--text` | `#f8f0e8` |
-| Texte secondaire | `--muted` | `#d5c4bd` |
-| Action et focus | `--accent` | `#efb39e` |
-| Bordure de contrôle | `--control-border` | `#9c8179` |
-| Disponibilité positive | `--success` | `#b9d6b7` |
-| Action destructive secondaire | `--danger` | `#ffd1c8` |
+| Fond de page | `--bg` | `#0e1723` |
+| Surface des contrôles | `--surface` | `#1a293b` |
+| Texte et titrage | `--text` | `#f7f2ea` |
+| Métadonnées | `--muted` | `#c0cede` |
+| Action et focus | `--accent` | `#d7eea7` |
+| Limite du contrôle | `--control-border` | `#778ba1` |
+| Disponibilité | `--success` | `#b7deb9` |
+| Retrait et erreurs | `--danger` | `#ffcbc4` |
 
-Les titres de page sont en Georgia. Les boutons et champs utilisent Arial, Helvetica ou la sans-serif système. Les informations chiffrées de gestion utilisent des chiffres tabulaires. La grille partage les mêmes marges horizontales que le pied de page.
+La gestion attribue les mêmes rôles à une palette claire. Garder le fond du rail et son texte liés à la palette inverse. Le vert de l’action en gestion a sa propre valeur de contraste. Un état courant porte `aria-current` et un contraste visuel. Les chiffres des tables restent tabulaires.
 
-Les contrôles courants ont une hauteur minimale de 44 px. Les liens de résultat englobent leur libellé sur au moins 32 px de haut. Le focus conserve un contour contrasté. Les opacités seules n’indiquent aucune disponibilité. Les transitions de couleur suivent la préférence de mouvement.
+## Composants
 
-Le texte du film et de sa disponibilité est fourni par l’API. Une image manquante reçoit le cadre de marque et un libellé court. Les photos de films et leurs crédits gardent la figure et le lien existants. L’affiche de référence occupe un ratio 2:3. L’accueil sélectionne une image éditoriale locale de 540 ou 900 px, avec dimensions réservées et priorité de chargement haute. Elle présente l’ambiance de la vidéothèque indépendamment des titres réels.
+| Composant | Règle de présentation |
+| --- | --- |
+| Cadre et cartouche d’accueil | Photogramme prioritaire dans un cadre réservé. Le titre et les liens gardent leur propre fond stable. |
+| Poster et notice | Cadre 2:3, variante responsive, image contenue. Le lien sur le titre couvre la carte dans la grille. |
+| Rail | Liste défilable au toucher et au clavier, avec un cadre de focus. Les titres restent lisibles à l’arrêt. |
+| Disponibilité | Quantité réelle, lecture textuelle et traitement distinct du nombre total d’exemplaires. |
+| Filtres et présentation | Un formulaire GET, filtres secondaires natifs et deux liens de présentation. Le tri garde son étiquette. |
+| Palette | Dialogue natif, miniatures facultatives et accès rapides selon le rôle. Clavier, Échap et lien de secours. |
+| Fiche | Photogramme, affiche, cartouche, synopsis et distribution distincts. Le prêt est une action visible. |
+| Bibliothèque | Affiche de l’œuvre, catégorie, filtres et opérations de collection. Les emprunts et réservations restent des destinations. |
+| Gestion | Rail, titres compacts, table native ou liste réorganisée, champs et événements de confirmation lisibles. |
+| État vide | Explication liée à la requête ou au fonds et action réversible pour reprendre. |
+| Notifications | Statut textuel près de l’opération. Le serveur rend la confirmation, le refus ou l’incertitude. |
 
-Le symbole représente deux cadres inclinés, tracés en monochrome dans le navigateur. La version 64 × 64 utilisée comme favicon est un rendu PNG du même symbole, sur la couleur de fond Signature.
+Les commandes principales du catalogue et des formulaires ont une hauteur cible de 44 px. Les petits liens inclus dans des blocs plus grands conservent l’espacement et un focus. Les compositions passent à deux colonnes d’affiches sous 700 px, avec reflow des titres et des contrôles à 320 px. Vérifier aussi zoom, clavier, mode sans JavaScript et mouvement réduit sur le produit réel.
 
-La galerie présente les actions, les champs de recherche, le filtre repliable, les statuts, les notifications et les états vides. Les tables, la palette et les confirmations sont à vérifier dans les écrans réels, où les rôles et la navigation ont un effet.
+[Exemples locaux](components.html)

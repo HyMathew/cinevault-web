@@ -186,6 +186,20 @@ body[data-edition="signature"].management-context {
     width: min(100% - var(--manage-gutter) * 2, 90rem);
   }
 
+  body[data-edition="signature"].management-context:has(> .demo-banner) {
+    grid-template-rows: auto 1fr auto;
+  }
+
+  [data-edition="signature"].management-context:has(> .demo-banner) .header {
+    grid-row: 1 / -1;
+  }
+
+  [data-edition="signature"].management-context > .demo-banner {
+    grid-column: 2;
+    grid-row: 1;
+    padding-inline: var(--manage-gutter);
+  }
+
   [data-edition="signature"].management-context .header .nav {
     display: flex;
     flex-flow: column nowrap;

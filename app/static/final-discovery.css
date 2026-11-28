@@ -9,7 +9,7 @@
 .atlas-map { margin-block: 1.5rem; padding: clamp(.8rem,3vw,2.2rem); background: #172438; border: 1px solid var(--control-border); }
 .atlas-map h2, .atlas-results h2, .screening-results h2 { font: 700 clamp(1.95rem,3.4vw,3rem)/1 var(--display); margin: 0; }
 .atlas-map p { color: var(--muted); margin: .4rem 0 1rem; }
-.atlas-periods { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,5.9rem),1fr)); gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.atlas-periods { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,5.3rem),1fr)); gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .atlas-periods li { min-width: 0; }
 .atlas-periods li > :is(a,span) { display: grid; align-content: start; gap: .25rem; min-height: 5.25rem; padding: .42rem .54rem; color: var(--text); border: 1px solid #5f7390; text-decoration: none; }
 .atlas-periods strong { font: 700 1.6rem/1 var(--display); }

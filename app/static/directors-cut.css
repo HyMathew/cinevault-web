@@ -157,6 +157,10 @@
   font-size: .85rem;
 }
 .director-editions { scroll-margin-block-start: 1rem; }
+.cinema-missing {
+  background: linear-gradient(115deg, transparent 14%, #a8b0cc1a 15%, transparent 16%, transparent 80%, #a8b0cc1a 81%, transparent 82%), #1a293b;
+}
+.cinema-shelf--available .cinema-missing-note, .screening-programme .cinema-missing-note { font-size: .74rem; overflow-wrap: anywhere; }
 .edition-inventory { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap: .8rem; margin-block: 1rem; }
 .edition-format { border: 1px solid var(--control-border); background: var(--surface); padding: .8rem; }
 .edition-format > header { display: flex; flex-wrap: wrap; gap: .25rem .65rem; justify-content: space-between; align-items: baseline; border-block-end: 1px solid var(--control-border); padding-bottom: .45rem; }

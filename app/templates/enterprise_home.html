@@ -63,10 +63,10 @@
   {% if genres %}
     <section class="cinema-genres" aria-labelledby="cinema-genres-title">
       <h2 id="cinema-genres-title">Explorer par genre</h2>
-      <ul>{% for genre in genres %}<li><a href="{{ url_for('pages.catalogue', genre=genre) }}">{{ genre }}</a></li>{% endfor %}</ul>
+      <ul>{% for genre in genres %}<li><a href="{{ url_for('pages.catalogue', genre=genre) }}">{{ genre }}</a></li>{% endfor %}<li><a href="{{ url_for('pages.screening', available=1) }}">Films empruntables</a></li></ul>
     </section>
   {% endif %}
-  {% if available %}
+  {% if available|length >= 3 %}
     <section class="cinema-shelf cinema-shelf--available" aria-labelledby="cinema-stock-title">
       <div class="section-heading"><h2 id="cinema-stock-title">À emprunter</h2><a href="{{ url_for('pages.screening', available=1) }}">Films empruntables</a></div>
       {{ film_rail(available, 'Films disponibles', show_stock=true) }}

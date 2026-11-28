@@ -37,7 +37,7 @@
             <li>
               <div class="cinema-poster">{{ poster_image(film, media, '(max-width: 540px) 96px, 138px') }}</div>
               <div>
-                <h3><a href="{{ url_for('pages.detail', film_id=film.id) }}">{{ film.titre }}</a></h3>
+                <h3><a href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.screening', **query)) }}">{{ film.titre }}</a></h3>
                 <p>{{ film.annee }} · {{ film.realisateur }}{% if media and media.runtime %} · {{ media.runtime }} min{% endif %}</p>
                 <ul class="screening-reasons">
                   {% if query.get('duration') %}<li>{{ media.runtime }} min sur {{ query.duration }} min</li>{% endif %}
@@ -51,7 +51,7 @@
           {% endfor %}
         </ul>
       {% else %}
-        <p>Aucun film répond à l’ensemble des critères. Essayez une durée plus longue ou retirez un filtre.</p>
+        <p>Aucun film ne répond à l’ensemble des critères. Essayez une durée plus longue ou retirez un filtre.</p>
       {% endif %}
     </section>
   {% endif %}

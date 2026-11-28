@@ -19,6 +19,8 @@ from .api_client import APIError
 from .forms import list_values, validate, validate_names
 
 pages = Blueprint("pages", __name__)
+ATLAS_QUERY_KEYS = {"q", "genre", "year", "support", "offset", "decade", "available"}
+SCREENING_QUERY_KEYS = {"genre", "support", "duration", "year", "available"}
 
 
 def api():
@@ -116,8 +118,7 @@ def home():
 def explorer():
     if not enterprise():
         abort(404)
-    keys = {"q", "genre", "year", "support", "offset", "decade", "available"}
-    if set(request.args) - keys or any(len(request.args.getlist(key)) != 1 for key in request.args):
+    if set(request.args) - ATLAS_QUERY_KEYS or any(len(request.args.getlist(key)) != 1 for key in request.args):
         abort(422)
     query = {key: value for key, value in request.args.items() if value}
     decade = query.get("decade")
@@ -152,8 +153,7 @@ def explorer():
 def screening():
     if not enterprise():
         abort(404)
-    keys = {"genre", "support", "duration", "year", "available"}
-    if set(request.args) - keys or any(len(request.args.getlist(key)) != 1 for key in request.args):
+    if set(request.args) - SCREENING_QUERY_KEYS or any(len(request.args.getlist(key)) != 1 for key in request.args):
         abort(422)
     query = {key: value for key, value in request.args.items() if value}
     duration = query.get("duration")
@@ -281,27 +281,36 @@ def detail(film_id):
             auth_token(), status="waiting", scope="mine", movie_id=film_id
         )
     catalogue_url = url_for("pages.catalogue")
+    paths = {
+        catalogue_url: ("Retour au catalogue", {"q", "genre", "year", "support", "sort", "limit", "offset", "view", "display"}),
+        url_for("pages.explorer"): ("Retour à l’Atlas", ATLAS_QUERY_KEYS),
+        url_for("pages.screening"): ("Retour à la séance", SCREENING_QUERY_KEYS),
+    }
     return_to = request.args.get("return_to", catalogue_url)
+    return_label = paths[catalogue_url][0]
     management_view = False
     try:
         target = urlsplit(return_to)
         pairs = parse_qsl(target.query, keep_blank_values=True, max_num_fields=9)
         keys = [key for key, _ in pairs]
+        destination = paths.get(target.path) if enterprise() or target.path == catalogue_url else None
         valid_return = (
             len(request.args.getlist("return_to")) <= 1
             and not any(ord(char) < 32 or ord(char) == 127 for char in return_to)
             and not target.scheme
             and not target.netloc
             and not target.fragment
-            and target.path == catalogue_url
+            and destination is not None
             and len(keys) == len(set(keys))
-            and not set(keys) - {"q", "genre", "year", "support", "sort", "limit", "offset", "view", "display"}
+            and not set(keys) - destination[1]
             and dict(pairs).get("view", "member") in ("member", "manage")
             and dict(pairs).get("display") in (None, "posters", "list")
         )
         if enterprise() and valid_return and dict(pairs).get("view") == "manage":
             management_view = bool(g.user and g.user["role"] in ("manager", "admin"))
             valid_return = management_view
+        if valid_return:
+            return_label = "Retour à l’inventaire" if management_view else destination[0]
     except ValueError:
         valid_return = False
     if not valid_return:
@@ -312,6 +321,7 @@ def detail(film_id):
         own_reservations=own_reservations,
         own_loans=own_loans,
         return_to=return_to,
+        return_label=return_label,
         management_view=management_view,
     )
 

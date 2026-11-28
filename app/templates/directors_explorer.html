@@ -53,7 +53,7 @@
             <li class="cinema-card">
               <div class="cinema-poster">{{ poster_image(film, demo_media_for(film), '(max-width: 700px) 43vw, 170px') }}</div>
               <div class="cinema-card-copy">
-                <h4><a class="cinema-card-link" href="{{ url_for('pages.detail', film_id=film.id) }}">{{ film.titre }}</a></h4>
+                <h4><a class="cinema-card-link" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.explorer', **query)) }}">{{ film.titre }}</a></h4>
                 <p>{{ film.annee }} <span>{{ film.realisateur }}</span></p>
                 {% if film.available_count is defined and film.available_count %}<p class="director-available">Disponible au prêt</p>{% endif %}
               </div>

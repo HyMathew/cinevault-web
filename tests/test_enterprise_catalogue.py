@@ -88,6 +88,18 @@ def test_screening_skips_unknown_duration_and_reads_public_stock(accounts, monke
     assert client.get("/seance?duration=90&duration=120").status_code == 422
 
 
+def test_detail_keeps_discovery_return_local_with_known_filters(accounts):
+    client, api = accounts
+    setup_catalogue(api)
+    atlas = client.get("/films/film-id", query_string={"return_to": "/explorer?decade=1900&genre=Drame"})
+    assert b'href="/explorer?decade=1900&amp;genre=Drame"' in atlas.data
+    selection = client.get("/films/film-id", query_string={"return_to": "/seance?duration=20"})
+    assert b'href="/seance?duration=20"' in selection.data
+    for target in ("//example.org/explorer", "/explorer?view=manage", "/seance?duration=20&duration=45"):
+        rejected = client.get("/films/film-id", query_string={"return_to": target})
+        assert b'Retour au catalogue' in rejected.data and b'href="/films"' in rejected.data
+
+
 def test_manager_forms_relay_version_and_preserve_stale_edits(accounts):
     client, api = accounts
     setup_catalogue(api)

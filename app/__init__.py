@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import os
 import secrets
+from base64 import b64encode
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
@@ -12,6 +13,12 @@ from flask import Flask, abort, g, request, send_file, session
 from .api_client import APIClient, APIError
 from .forms import SUPPORTS
 from .telemetry import install_request_telemetry
+
+_POSTER_TRANSITION_ENDPOINTS = {"pages.catalogue", "pages.detail"}
+_POSTER_TRANSITION_OPT_IN = "@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}"
+_POSTER_TRANSITION_STYLE_HASH = b64encode(
+    hashlib.sha256(_POSTER_TRANSITION_OPT_IN.encode("ascii")).digest()
+).decode("ascii")
 
 _COMPRESSIBLE = frozenset({
     "style.css",
@@ -117,7 +124,12 @@ def create_app(config=None):
         manager = not app.config["ENTERPRISE_ENABLED"] or bool(
             g.get("user") and g.user["role"] in ("manager", "admin")
         )
-        return {"csrf_token": session["csrf_token"], "supports": SUPPORTS, "can_manage": manager}
+        return {
+            "csrf_token": session["csrf_token"],
+            "supports": SUPPORTS,
+            "can_manage": manager,
+            "poster_transition_opt_in": _POSTER_TRANSITION_OPT_IN,
+        }
 
     @app.before_request
     def verify_csrf():
@@ -171,6 +183,10 @@ def create_app(config=None):
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self' https://upload.wikimedia.org https://thumb.wikimedia.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         )
+        if app.config["ENTERPRISE_ENABLED"] and request.endpoint in _POSTER_TRANSITION_ENDPOINTS:
+            response.headers["Content-Security-Policy"] += (
+                f"; style-src 'self' 'sha256-{_POSTER_TRANSITION_STYLE_HASH}'"
+            )
         return response
 
     @app.errorhandler(APIError)

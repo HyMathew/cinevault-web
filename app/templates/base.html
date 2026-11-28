@@ -6,6 +6,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}CineVault{% endblock %}</title>
+  {% if enterprise and not management and request.endpoint in ['pages.catalogue', 'pages.detail'] %}
+    <style>{{ poster_transition_opt_in }}</style>
+  {% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% if config.ENTERPRISE_ENABLED %}
     <link rel="stylesheet" href="{{ url_for('static', filename='masterclass.css') }}">

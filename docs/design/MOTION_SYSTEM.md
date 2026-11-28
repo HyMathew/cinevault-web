@@ -14,6 +14,8 @@ Le Spotlight répond au choix explicite. Une nouvelle sélection invalide tout d
 
 La transition affiche nomme une seule image, après validation du couple de routes et de l’origine. Le nom temporaire est retiré à la fin de la transition pour permettre une nouvelle navigation et un retour par historique. L’image n’est jamais attendue pour envoyer la requête de navigation.
 
+Le navigateur reçoit la règle d’activation dans le document initial du catalogue et de la fiche. L’en-tête CSP autorise le hachage de cette seule règle sur ces routes. Les styles qui pilotent le mouvement restent dans la feuille dédiée.
+
 ## Arbitrage
 
 Le prototype a isolé une transition de navigateur interdocuments et un repli natif. GSAP Flip mesure le déplacement d’éléments déjà présents dans un document. Dans ce produit multipage, l’intégration de Flip aurait exigé de reproduire une partie de la navigation native. Le Spotlight utilise une seule animation WAAPI. Les rails utilisent le défilement natif. Aucune boucle, précharge globale d’affiches ni surcouche au défilement.

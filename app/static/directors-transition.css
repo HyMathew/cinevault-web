@@ -1,5 +1,4 @@
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
   [data-director-active] { view-transition-name: director-film-print; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   ::view-transition-group(director-film-print) {

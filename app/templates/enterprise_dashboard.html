@@ -53,27 +53,31 @@
   </section>
 </div>
 {% elif result.operations is defined %}
-<section class="workspace-section operations-metrics" aria-labelledby="operations-title">
-  <h2 id="operations-title">Circulation des exemplaires</h2>
-  <dl class="metric-band">
-    {% for status,count in result.operations.loans.items() %}
-      <div><dt>{{ loan_labels[status] }}</dt><dd>{{ count }}</dd></div>
-    {% endfor %}
-    <div><dt>En retard</dt><dd>{{ result.operations.overdue }}</dd></div>
-    <div><dt>Réservations en attente</dt><dd>{{ result.operations.waiting_reservations }}</dd></div>
-  </dl>
-  <h3>Activité de gestion sur sept jours</h3>
-  <ul class="count-list">
-    {% for action,count in result.operations.activity_last_7_days.items() %}
-      <li><span>{{ activity_labels.get(action,'Activité enregistrée') }}</span><span>{{ count }}</span></li>
-    {% else %}
-      <li>Aucune activité de gestion conservée sur cette période.</li>
-    {% endfor %}
-  </ul>
-  <p class="hint">Ces totaux excluent les collections privées des autres membres.</p>
-</section>
+<div class="operations-grid">
+  <section class="workspace-section operations-metrics" aria-labelledby="operations-title">
+    <h2 id="operations-title">Circulation des exemplaires</h2>
+    <dl class="metric-band">
+      {% for status,count in result.operations.loans.items() %}
+        <div><dt>{{ loan_labels[status] }}</dt><dd>{{ count }}</dd></div>
+      {% endfor %}
+      <div{% if result.operations.overdue %} class="operations-overdue"{% endif %}><dt>En retard</dt><dd>{{ result.operations.overdue }}</dd></div>
+      <div><dt>Réservations en attente</dt><dd>{{ result.operations.waiting_reservations }}</dd></div>
+    </dl>
+  </section>
+  <section class="workspace-section operations-activity" aria-labelledby="operations-activity-title">
+    <h2 id="operations-activity-title">Activité de gestion sur sept jours</h2>
+    <ul class="count-list">
+      {% for action,count in result.operations.activity_last_7_days.items() %}
+        <li><span>{{ activity_labels.get(action,'Activité enregistrée') }}</span><span>{{ count }}</span></li>
+      {% else %}
+        <li>Aucune activité de gestion conservée sur cette période.</li>
+      {% endfor %}
+    </ul>
+    <p class="hint">Ces totaux excluent les collections privées des autres membres.</p>
+  </section>
+</div>
 {% endif %}
-<section class="workspace-section" aria-labelledby="shared-catalogue">
+<section class="workspace-section{% if scope == 'all' %} operations-catalogue{% endif %}" aria-labelledby="shared-catalogue">
   <div class="workspace-heading"><h2 id="shared-catalogue">Le catalogue partagé</h2><a href="{{ url_for('pages.catalogue') }}">Explorer les films</a></div>
   <dl class="metric-band catalogue-metrics">{% for label,value in [('Films',result.catalogue.movies),('Exemplaires',result.catalogue.copies),('Disponibles',result.catalogue.available),('Pour la file',result.catalogue.held_for_queue),('Abîmés',result.catalogue.damaged)] %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
   <p class="hint">Les exemplaires disponibles sont libres, non abîmés et hors priorité des réservations.</p>

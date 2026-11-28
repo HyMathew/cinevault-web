@@ -1,0 +1,551 @@
+/* Enterprise operations keep one light work surface beside a dark navigation rail. */
+body[data-edition="signature"].management-context {
+  --bg: #edf2f6;
+  --surface: #fff;
+  --line: #c9d5df;
+  --text: #142537;
+  --muted: #44596d;
+  --accent: #185345;
+  --control-border: #758b9d;
+  --success: #135e46;
+  --danger: #942d32;
+  --manage-sans: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --manage-gutter: clamp(1rem, 3vw, 3rem);
+  --manage-rail: #152537;
+  --manage-rail-selection: #2b4156;
+  --manage-mark: #d7eea7;
+  --manage-tint: #e7eef4;
+  --manage-action-hover: #104235;
+  --manage-focus: #136c71;
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: light;
+  font-family: var(--manage-sans);
+}
+
+[data-edition="signature"].management-context :is(h1, h2, h3, .brand, .footer-brand, .member-admin-list, .management-form, .transfer-columns, .metadata-search-form, .metadata-preview, .metadata-result) {
+  font-family: var(--manage-sans);
+}
+
+[data-edition="signature"].management-context :is(button, input, select, textarea, summary, .button, .result-line) {
+  font-family: var(--manage-sans);
+}
+
+[data-edition="signature"].management-context :is(h1, .catalogue-intro h1, .film-heading h1) {
+  font-size: clamp(1.9rem, 3.9vw, 3.15rem);
+  font-weight: 720;
+  line-height: 1.06;
+  letter-spacing: -.048em;
+  overflow-wrap: anywhere;
+}
+
+[data-edition="signature"].management-context h2 {
+  font-size: clamp(1.2rem, 2.1vw, 1.6rem);
+  letter-spacing: -.025em;
+}
+
+[data-edition="signature"].management-context h3 {
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  letter-spacing: -.015em;
+}
+
+[data-edition="signature"].management-context :is(.workspace-head, .catalogue-intro) {
+  padding-block: clamp(1.5rem, 4vw, 3.3rem) 1.35rem;
+}
+
+[data-edition="signature"].management-context :is(.workspace-head > p, .catalogue-intro p) {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+[data-edition="signature"].management-context :is(.button, input, select, textarea, summary, .account-link, .quick-search-trigger) {
+  border-radius: .45rem;
+}
+
+[data-edition="signature"].management-context :is(.primary, .directory-filters > .secondary, .admin-controls:has(option:checked:not([selected])) .button) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+[data-edition="signature"].management-context :is(.primary:hover, .directory-filters > .secondary:hover, .admin-controls:has(option:checked:not([selected])) .button:hover) {
+  background: var(--manage-action-hover);
+  border-color: var(--manage-action-hover);
+  color: #fff;
+}
+
+[data-edition="signature"].management-context .secondary:not(:hover) {
+  background: var(--surface);
+  color: var(--text);
+}
+
+[data-edition="signature"].management-context .secondary:hover {
+  background: var(--manage-tint);
+  border-color: var(--accent);
+}
+
+[data-edition="signature"].management-context :is(.quiet-danger, .field-error) {
+  color: var(--danger);
+}
+
+[data-edition="signature"].management-context .danger {
+  color: #fff;
+}
+
+[data-edition="signature"].management-context .danger:hover {
+  background: #702128;
+  color: #fff;
+}
+
+[data-edition="signature"].management-context :focus-visible {
+  outline: 3px solid var(--manage-focus);
+  outline-offset: 3px;
+}
+
+[data-edition="signature"].management-context :is(.notice, .alert, .transfer-result, .borrowing) {
+  background: var(--manage-tint);
+  color: var(--text);
+  border-color: var(--manage-focus);
+}
+
+[data-edition="signature"].management-context .borrowing p > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+}
+
+[data-edition="signature"].management-context .footer {
+  color: var(--muted);
+  border-top-color: var(--line);
+  font-size: .875rem;
+}
+
+[data-edition="signature"].management-context .footer-brand {
+  font-size: 1.1rem;
+  letter-spacing: -.045em;
+}
+
+[data-edition="signature"].management-context .header {
+  --text: #f4f8fb;
+  --muted: #c6d4de;
+  --line: #4d6579;
+  --accent: var(--manage-mark);
+  --surface: var(--manage-rail-selection);
+  --control-border: #8ea5b7;
+  --manage-focus: var(--manage-mark);
+  background: var(--manage-rail);
+  color: var(--text);
+  border-color: var(--manage-rail);
+  scrollbar-color: var(--control-border) var(--manage-rail);
+}
+
+[data-edition="signature"].management-context .header .brand {
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  letter-spacing: -.06em;
+}
+
+[data-edition="signature"].management-context .header :is(.brand-aperture, .brand-mark) {
+  color: var(--manage-mark);
+}
+
+[data-edition="signature"].management-context .header :is(.account-link, .quick-search-trigger, .navigation-menu > summary) {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+[data-edition="signature"].management-context .header :is(.primary-nav a, .menu-links a, .account-link, .nav-button) {
+  font-size: .93rem;
+  color: var(--text);
+}
+
+[data-edition="signature"].management-context .header :is(a, button, summary):not(.brand):hover,
+[data-edition="signature"].management-context .header [aria-current="page"] {
+  color: var(--accent);
+}
+
+@media (min-width: 1051px) {
+  body[data-edition="signature"].management-context {
+    display: grid;
+    grid-template-columns: minmax(12.75rem, 15.5%) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    align-items: start;
+  }
+
+  [data-edition="signature"].management-context .header {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    inset-block-start: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: auto;
+  }
+
+  [data-edition="signature"].management-context > :is(main.wrap, .footer.wrap) {
+    grid-column: 2;
+    width: min(100% - var(--manage-gutter) * 2, 90rem);
+  }
+
+  [data-edition="signature"].management-context .header .nav {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: .75rem;
+    width: 100%;
+    min-height: 100%;
+    padding: 1.6rem 1rem 1rem;
+  }
+
+  [data-edition="signature"].management-context .header .brand {
+    padding: .25rem .65rem .75rem;
+    margin-bottom: .6rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  [data-edition="signature"].management-context .header .quick-search-trigger {
+    justify-content: space-between;
+    background: var(--surface);
+  }
+
+  [data-edition="signature"].management-context .header .primary-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .2rem;
+    margin: .5rem 0 0;
+  }
+
+  [data-edition="signature"].management-context .header .primary-nav a {
+    padding: .5rem .7rem;
+    border: 1px solid transparent;
+    border-radius: .45rem;
+  }
+
+  [data-edition="signature"].management-context .header :is(.primary-nav a, .menu-links a)[aria-current="page"] {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--manage-mark);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  [data-edition="signature"].management-context .header .navigation-menu {
+    margin: auto 0 0;
+    border-top: 1px solid var(--line);
+    padding-top: .8rem;
+  }
+
+  [data-edition="signature"].management-context .header .navigation-menu[open] {
+    flex-basis: auto;
+    order: 0;
+  }
+
+  [data-edition="signature"].management-context .header .navigation-menu > summary {
+    width: 100%;
+    padding-inline: .7rem;
+  }
+
+  [data-edition="signature"].management-context .header .menu-links {
+    flex-direction: column;
+    gap: .2rem;
+  }
+
+  [data-edition="signature"].management-context .header :is(.menu-links a, .nav-button, .account-link) {
+    padding-inline: .7rem;
+  }
+}
+
+@media (min-width: 851px) and (max-width: 1050px) {
+  [data-edition="signature"].management-context .header .desktop-only {
+    display: none !important;
+  }
+
+  [data-edition="signature"].management-context .header .mobile-primary,
+  [data-edition="signature"].management-context .header .mobile-only {
+    display: flex !important;
+  }
+}
+
+@media (max-width: 1050px) {
+  [data-edition="signature"].management-context .header .nav {
+    gap: .425rem;
+  }
+
+  [data-edition="signature"].management-context .header .navigation-menu:not([open]) > summary {
+    padding-inline: .5rem;
+  }
+
+  [data-edition="signature"].management-context .header .navigation-menu[open] {
+    width: 100%;
+    flex-basis: 100%;
+    order: initial;
+  }
+
+  [data-edition="signature"].management-context .header .navigation-menu[open] summary {
+    margin-inline-start: auto;
+  }
+
+  [data-edition="signature"].management-context .header :is(.menu-links, .mobile-primary) {
+    flex-direction: column;
+    gap: .2rem;
+  }
+
+  [data-edition="signature"].management-context .header .menu-links a[aria-current="page"] {
+    background: var(--surface);
+    border-radius: .45rem;
+    color: var(--manage-mark);
+    font-weight: 700;
+    text-decoration: none;
+  }
+}
+
+[data-edition="signature"].management-context .directory-warning {
+  width: fit-content;
+  margin-top: .9rem;
+  padding: .55rem .8rem;
+  background: var(--manage-tint);
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+[data-edition="signature"].management-context :is(.directory-filters, .catalogue-search, .circulation-filters, .metadata-search-form) {
+  padding: clamp(.8rem, 1.65vw, 1.25rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  box-shadow: 0 1px 2px rgb(21 37 55 / 5%);
+}
+
+[data-edition="signature"].management-context .directory-filters :is(input, select) {
+  background: var(--surface);
+}
+
+[data-edition="signature"].management-context .directory-filters label,
+[data-edition="signature"].management-context .admin-controls label {
+  font-size: .875rem;
+  color: var(--muted);
+}
+
+[data-edition="signature"].management-context .result-line {
+  margin-bottom: .8rem;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+[data-edition="signature"].management-context :is(.member-admin-list, .table-scroll) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  box-shadow: 0 1px 2px rgb(21 37 55 / 5%);
+}
+
+[data-edition="signature"].management-context .member-admin-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.15fr);
+  gap: 1rem;
+  padding: .95rem clamp(.85rem, 2vw, 1.4rem);
+}
+
+[data-edition="signature"].management-context .member-admin-row:nth-of-type(even) {
+  background: #f7f9fb;
+}
+
+[data-edition="signature"].management-context .member-admin-row:last-of-type {
+  border-bottom: 0;
+}
+
+[data-edition="signature"].management-context .admin-identity h2 {
+  margin-bottom: .12rem;
+  font-size: 1.08rem;
+  line-height: 1.3;
+}
+
+[data-edition="signature"].management-context .admin-identity p {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+[data-edition="signature"].management-context .admin-controls {
+  grid-template-columns: minmax(8.5rem, 1.25fr) minmax(6.5rem, .85fr) minmax(7rem, auto);
+  gap: .6rem;
+}
+
+[data-edition="signature"].management-context .admin-controls .secondary {
+  padding-inline: .75rem;
+  border-color: var(--control-border);
+  font-size: .875rem;
+}
+
+[data-edition="signature"].management-context .member-admin-row:has(option:checked:not([selected])) {
+  background: #edf7f0;
+}
+
+[data-edition="signature"].management-context .member-admin-list > :is(.pagination, .empty) {
+  padding: .9rem clamp(.85rem, 2vw, 1.4rem);
+}
+
+[data-edition="signature"].management-context .member-admin-list > .empty {
+  border: 0;
+}
+
+[data-edition="signature"].management-context .inventory-table {
+  background: var(--surface);
+  border: 0;
+}
+
+[data-edition="signature"].management-context .inventory-table thead {
+  background: var(--manage-tint);
+}
+
+[data-edition="signature"].management-context .inventory-table :is(thead th, tbody th, td) {
+  border-color: var(--line);
+  overflow-wrap: anywhere;
+}
+
+[data-edition="signature"].management-context .inventory-table tbody tr:nth-child(even) {
+  background: #f7f9fb;
+}
+
+[data-edition="signature"].management-context .inventory-table tbody tr:hover {
+  background: var(--manage-tint);
+}
+
+[data-edition="signature"].management-context .catalogue-availability.is-unavailable {
+  color: var(--muted);
+}
+
+[data-edition="signature"].management-context .circulation-entry {
+  padding: clamp(.85rem, 2.4vw, 1.5rem);
+  margin-bottom: .85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+}
+
+[data-edition="signature"].management-context .circulation-entry .entry-status {
+  margin-bottom: .7rem;
+  padding: .27rem .55rem;
+  border-bottom: 0;
+  border-radius: .3rem;
+  background: var(--manage-tint);
+  color: var(--accent);
+}
+
+[data-edition="signature"].management-context .circulation-entry > .actions:empty {
+  display: none;
+}
+
+[data-edition="signature"].management-context :is(.operations-metrics, .operations-activity, .operations-catalogue) {
+  min-width: 0;
+  padding: clamp(.9rem, 2vw, 1.5rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  box-shadow: 0 1px 2px rgb(21 37 55 / 5%);
+}
+
+[data-edition="signature"].management-context .operations-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(13rem, 1fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+[data-edition="signature"].management-context .operations-grid .metric-band,
+[data-edition="signature"].management-context .operations-catalogue .metric-band {
+  display: grid;
+  gap: .5rem;
+  border: 0;
+  padding: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 0;
+}
+
+[data-edition="signature"].management-context .operations-catalogue .metric-band {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+[data-edition="signature"].management-context :is(.operations-grid, .operations-catalogue) .metric-band > div {
+  min-width: 0;
+  justify-content: space-between;
+  padding: .75rem;
+  border-radius: .45rem;
+  background: var(--bg);
+}
+
+[data-edition="signature"].management-context :is(.operations-grid, .operations-catalogue) .metric-band dt {
+  min-height: 2.6em;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+[data-edition="signature"].management-context :is(.operations-grid, .operations-catalogue) .metric-band dd {
+  font: 680 clamp(1.45rem, 2.9vw, 2.25rem)/1.05 var(--manage-sans);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+[data-edition="signature"].management-context .operations-grid .metric-band .operations-overdue {
+  background: #fbecef;
+}
+
+[data-edition="signature"].management-context .operations-overdue :is(dt, dd) {
+  color: var(--danger);
+}
+
+[data-edition="signature"].management-context .operations-activity .count-list {
+  margin-bottom: .75rem;
+}
+
+[data-edition="signature"].management-context .operations-activity .count-list li > span:nth-child(2) {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1050px) {
+  [data-edition="signature"].management-context .member-admin-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .65rem;
+  }
+}
+
+@media (max-width: 780px) {
+  [data-edition="signature"].management-context .operations-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  [data-edition="signature"].management-context .inventory-table tbody tr {
+    border-bottom-color: var(--line);
+  }
+}
+
+@media (max-width: 600px) {
+  [data-edition="signature"].management-context :is(.directory-filters, .admin-controls) {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  [data-edition="signature"].management-context :is(.directory-filters, .admin-controls) select {
+    padding-inline: .45rem;
+  }
+
+  [data-edition="signature"].management-context :is(.operations-grid, .operations-catalogue) .metric-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-edition="signature"].management-context .operations-catalogue .workspace-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  [data-edition="signature"].management-context :is(.directory-filters, .admin-controls) select {
+    font-size: .875rem;
+  }
+}

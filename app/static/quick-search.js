@@ -38,7 +38,19 @@
     link.href = film.url;
     title.textContent = film.title;
     credit.textContent = film.director + " · " + film.year;
-    link.append(title, credit);
+    const description = document.createElement("span");
+    description.className = "quick-search-description";
+    description.append(title, credit);
+    if (film.poster_url) {
+      const poster = document.createElement("img");
+      poster.src = film.poster_url;
+      poster.alt = "";
+      poster.width = 36;
+      poster.height = 54;
+      poster.referrerPolicy = "no-referrer";
+      link.append(poster);
+    }
+    link.append(description);
     item.append(link);
     return item;
   }

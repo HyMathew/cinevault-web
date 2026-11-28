@@ -32,6 +32,7 @@ def create_app(config=None):
     app.config.setdefault(
         "ENTERPRISE_ENABLED", os.environ.get("ENTERPRISE_ENABLED", "").lower() == "true"
     )
+    app.config.setdefault("CINEVAULT_DEMO_MEDIA", os.environ.get("CINEVAULT_DEMO_MEDIA"))
     secret_file = app.config.get("SECRET_KEY_FILE") or os.environ.get("SECRET_KEY_FILE")
     if secret_file:
         app.config["SECRET_KEY"] = Path(secret_file).read_bytes()
@@ -88,7 +89,12 @@ def create_app(config=None):
     from .routes import pages
 
     app.register_blueprint(pages)
+    app.add_template_global(lambda film: None, name="demo_media_for")
     if app.config["ENTERPRISE_ENABLED"] is True:
+        if manifest := app.config["CINEVAULT_DEMO_MEDIA"]:
+            from .demo_media import install_demo_media
+
+            install_demo_media(app, manifest)
         from .accounts import install_accounts
 
         install_accounts(app)

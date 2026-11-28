@@ -40,8 +40,25 @@ def auth_token():
 @pages.get("/")
 def home():
     if enterprise():
-        result = api().search(limit=5)
-        return render_template("enterprise_home.html", **result)
+        demo = current_app.extensions.get("cinevault_demo_media")
+        result = api().search(include_posters=True, include_availability=True, limit=18, sort="-year")
+        films = result["films"]
+        featured = None
+        if demo:
+            candidates = films
+            if not any(film["id"] == demo["featured_id"] for film in films):
+                candidates = api().search(q=demo["featured_title"], limit=5)["films"]
+            featured = next(
+                (film for film in candidates
+                 if film["id"] == demo["featured_id"] and demo["for_film"](film)),
+                None,
+            )
+        if featured is None:
+            featured = next((film for film in films if film.get("poster")), None)
+        genres = list(dict.fromkeys(genre for film in films for genre in film.get("genres", [])))
+        return render_template(
+            "enterprise_home.html", **result, featured=featured, genres=genres[:8]
+        )
     films = api().list()
     return render_template("home.html", films=films)
 
@@ -58,18 +75,30 @@ def catalogue():
             "limit",
             "offset",
             "view",
+            "display",
         } or any(len(request.args.getlist(key)) != 1 for key in request.args):
             abort(422)
         query = request.args.to_dict()
         view = query.get("view", "member")
-        if view not in ("member", "manage"):
+        display = query.get("display")
+        if view not in ("member", "manage") or display not in (None, "posters", "list"):
             abort(422)
         if view == "manage":
             require_manager()
-        api_query = {key: value for key, value in query.items() if key != "view"}
+        api_query = {key: value for key, value in query.items() if key not in ("view", "display")}
         result = api().search(include_posters=True, include_availability=True, **api_query)
+        demo = current_app.extensions.get("cinevault_demo_media")
+        illustrated = any(
+            film.get("poster")
+            or (demo and (media := demo["for_film"](film)) and media.get("poster"))
+            for film in result["films"]
+        )
         return render_template(
-            "enterprise_catalogue.html", **result, query=query, management_view=view == "manage"
+            "enterprise_catalogue.html",
+            **result,
+            query=query,
+            poster_grid=display == "posters" or (display is None and illustrated),
+            management_view=view == "manage",
         )
     q = request.args.get("q", "").strip()
     support = request.args.get("support", "")
@@ -88,18 +117,26 @@ def quick_search():
         abort(422)
     result = api().search(q=query, limit=5)
     catalogue_url = url_for("pages.catalogue", q=query)
-    response = jsonify(
-        films=[
-            {
-                "title": film["titre"],
-                "year": film["annee"],
-                "director": film["realisateur"],
-                "url": url_for("pages.detail", film_id=film["id"], return_to=catalogue_url),
-            }
-            for film in result["films"][:5]
-        ],
-        total=result["total"],
-    )
+    films = result["films"][:5]
+    poster_ids = [film["id"] for film in films if film.get("external_source")]
+    posters = api().posters(poster_ids) if poster_ids else {}
+    demo = current_app.extensions.get("cinevault_demo_media")
+    suggestions = []
+    for film in films:
+        suggestion = {
+            "title": film["titre"],
+            "year": film["annee"],
+            "director": film["realisateur"],
+            "url": url_for("pages.detail", film_id=film["id"], return_to=catalogue_url),
+        }
+        media = demo["for_film"](film) if demo else None
+        if media and media.get("poster"):
+            file = media["poster"]["variants"][0]["path"]
+            suggestion["poster_url"] = url_for("demo_asset", filename=file)
+        elif poster := posters.get(film["id"]):
+            suggestion["poster_url"] = poster["image_url"]
+        suggestions.append(suggestion)
+    response = jsonify(films=suggestions, total=result["total"])
     response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -123,7 +160,7 @@ def detail(film_id):
     management_view = False
     try:
         target = urlsplit(return_to)
-        pairs = parse_qsl(target.query, keep_blank_values=True, max_num_fields=8)
+        pairs = parse_qsl(target.query, keep_blank_values=True, max_num_fields=9)
         keys = [key for key, _ in pairs]
         valid_return = (
             len(request.args.getlist("return_to")) <= 1
@@ -133,8 +170,9 @@ def detail(film_id):
             and not target.fragment
             and target.path == catalogue_url
             and len(keys) == len(set(keys))
-            and not set(keys) - {"q", "genre", "year", "support", "sort", "limit", "offset", "view"}
+            and not set(keys) - {"q", "genre", "year", "support", "sort", "limit", "offset", "view", "display"}
             and dict(pairs).get("view", "member") in ("member", "manage")
+            and dict(pairs).get("display") in (None, "posters", "list")
         )
         if enterprise() and valid_return and dict(pairs).get("view") == "manage":
             management_view = bool(g.user and g.user["role"] in ("manager", "admin"))

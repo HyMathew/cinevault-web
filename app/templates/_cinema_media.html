@@ -1,0 +1,33 @@
+{% macro demo_image(media, alt='', eager=false, sizes='(max-width: 600px) 46vw, 200px') -%}
+  {% set variants = media.variants %}
+  {% set largest = variants[-1] %}
+  <img src="{{ url_for('demo_asset', filename=largest.path) }}"
+       srcset="{% for asset in variants %}{{ url_for('demo_asset', filename=asset.path) }} {{ asset.width }}w{{ ', ' if not loop.last }}{% endfor %}"
+       sizes="{{ sizes }}" width="{{ largest.width }}" height="{{ largest.height }}" alt="{{ alt }}"
+       {% if eager %}fetchpriority="high"{% else %}loading="lazy" decoding="async"{% endif %}>
+{%- endmacro %}
+
+{% macro poster_image(film, media, sizes='(max-width: 600px) 46vw, 200px', alt='') -%}
+  {% if media and media.poster %}
+    {{ demo_image(media.poster, alt=alt, sizes=sizes) }}
+  {% elif film.poster %}
+    <img src="{{ film.poster.image_url }}" alt="{{ alt }}" width="240" height="360"
+         loading="lazy" decoding="async" referrerpolicy="no-referrer">
+  {% else %}
+    <span class="cinema-missing"><span class="cinema-letter" aria-hidden="true">{{ (film.titre or film.title)[0:1] }}</span><span>Affiche non disponible</span></span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro credits(media, poster=false, backdrop=false) -%}
+  {% if media and ((poster and media.poster) or (backdrop and media.backdrop)) %}
+    <details class="cinema-credits">
+      <summary>Crédits des images</summary>
+      <ul>
+        {% for label, item in [('Affiche',media.poster if poster else none),('Photogramme',media.backdrop if backdrop else none)] if item %}
+          {% set license = item.attribution %}
+          <li><a href="{{ license.sourceUrl }}">{{ label }} d’origine</a> · {{ license.artist }} · {% if license.licenseUrl %}<a href="{{ license.licenseUrl }}">{{ license.license }}</a>{% else %}{{ license.license }}{% endif %} · Redimensionné en WebP.</li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+{%- endmacro %}

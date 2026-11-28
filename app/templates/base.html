@@ -7,10 +7,12 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% if config.ENTERPRISE_ENABLED %}
     <link rel="stylesheet" href="{{ url_for('static', filename='masterclass.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='cinema-fonts/fonts.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='overdrive.css') }}">
   {% endif %}
   {% if config.ENTERPRISE_ENABLED %}
-    <meta name="theme-color" content="#1b1718">
-    <link rel="icon" href="{{ url_for('static', filename='favicon-signature.png') }}" type="image/png" sizes="64x64">
+    <meta name="theme-color" content="#0e1723">
+    <link rel="icon" href="{{ url_for('static', filename='favicon-overdrive.png') }}" type="image/png" sizes="64x64">
   {% else %}
     <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   {% endif %}
@@ -18,11 +20,11 @@
 </head>
 {% set enterprise = config.ENTERPRISE_ENABLED %}
 {% set management = enterprise and can_manage and (management_view|default(false) or request.endpoint in ['pages.film_form', 'pages.copy_form', 'pages.delete', 'transfer.catalogue', 'accounts.administration', 'metadata.search', 'metadata.preview', 'lending.approve'] or (request.endpoint in ['lending.loan_list', 'lending.reservation_list'] and request.args.get('scope') != 'mine') or (request.endpoint == 'insights.dashboard' and request.args.get('scope') == 'all')) %}
-<body class="{{ 'management-context' if management else 'member-context' }}"{% if enterprise %} data-edition="signature"{% endif %}>
+<body class="{{ 'management-context' if management else 'member-context' }}{{ ' cinema-home' if enterprise and request.endpoint == 'pages.home' else '' }}"{% if enterprise %} data-edition="signature"{% endif %}>
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="header">
     <div class="nav wrap">
-      <a class="brand" href="{{ url_for('pages.home') }}">{% if enterprise %}<span class="brand-aperture" aria-hidden="true"></span>{% endif %}CineVault</a>
+      <a class="brand" href="{{ url_for('pages.home') }}">{% if enterprise %}<span class="brand-aperture" aria-hidden="true"></span><span>Cine<span class="brand-second">Vault</span></span>{% else %}CineVault{% endif %}</a>
       {% if enterprise %}
         <a id="quick-search-fallback" class="quick-search-trigger" href="{{ url_for('pages.catalogue') }}#q">Recherche</a>
         <button id="quick-search-trigger" class="quick-search-trigger" type="button" aria-haspopup="dialog" aria-controls="quick-search" aria-keyshortcuts="Control+K Meta+K" hidden>
@@ -32,6 +34,9 @@
       {% include '_navigation.html' %}
     </div>
   </header>
+  {% if enterprise and config.CINEVAULT_DEMO_MEDIA %}
+    <p class="demo-banner">Démonstration · Exemplaires, prêts et comptes de test</p>
+  {% endif %}
   <main id="contenu" class="wrap" tabindex="-1">
     {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}

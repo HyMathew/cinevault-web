@@ -1,10 +1,17 @@
 {% extends 'base.html' %}{% block title %}{{ film.titre }} · CineVault{% endblock %}
+{% from '_cinema_media.html' import credits, demo_image, poster_image with context %}
 {% block content %}
+{% set media = demo_media_for(film) %}
+{% set has_poster = (media and media.poster) or film.poster %}
 <div class="back"><a href="{{ return_to }}">← {{ 'Retour à l’inventaire' if management_view else 'Retour au catalogue' }}</a></div>
-<article class="member-detail" data-poster="{{ 'available' if film.poster else 'missing' }}">
+<article class="member-detail" data-poster="{{ 'available' if has_poster else 'missing' }}">
+  {% if media and media.backdrop %}<div class="film-scene">{{ demo_image(media.backdrop, eager=true, sizes="100vw") }}</div>{% endif %}
   <header class="film-heading">
-    <h1>{{ film.titre }}</h1>
-    <p class="lead">Réalisé par {{ film.realisateur }} · {{ film.annee }}{% if film.genres %} · {{ film.genres|join(' · ') }}{% endif %}</p>
+    {% if has_poster %}<div class="cinema-poster detail-poster movie-poster">{{ poster_image(film, media, '(max-width: 600px) 104px, 208px', 'Affiche de ' ~ film.titre) }}</div>{% endif %}
+    <div class="film-heading-copy">
+      <h1>{{ film.titre }}</h1>
+      <p class="lead">Réalisé par {{ film.realisateur }} · {{ film.annee }}{% if media and media.runtime %} · {{ media.runtime }} min{% endif %}{% if media and media.country %} · {{ media.country }}{% endif %}{% if film.genres %} · {{ film.genres|join(' · ') }}{% endif %}</p>
+    </div>
   </header>
   <div class="film-overview">
     <div class="film-actions">
@@ -39,13 +46,18 @@
       <p class="synopsis">{{ film.synopsis or 'Aucun synopsis renseigné.' }}</p>
     </section>
     </div>
-    <div class="detail-artwork"{% if not film.poster %} hidden{% endif %}>{% if film.poster %}{% set poster=film.poster %}{% set poster_title=film.titre %}{% include 'poster.html' %}{% endif %}</div>
   </div>
   <div class="film-information">
     <dl>
       <div><dt>Distribution</dt><dd>{{ film.acteurs|join(', ') if film.acteurs else 'Non renseignée' }}</dd></div>
-      {% if not film.poster %}<div><dt>Affiche</dt><dd>Non disponible</dd></div>{% endif %}
+      {% if not has_poster %}<div><dt>Affiche</dt><dd>Non disponible</dd></div>{% endif %}
     </dl>
+    <div class="detail-artwork"{% if not has_poster and not (media and media.backdrop) %} hidden{% endif %}>
+      {% if media %}{{ credits(media, poster=true, backdrop=true) }}{% endif %}
+      {% if film.poster and not (media and media.poster) %}
+        <p class="cinema-external-credit">Affiche · {{ film.poster.artist }} · <a href="{{ film.poster.license_url }}">{{ film.poster.license }}</a> · <a href="{{ film.poster.source_url }}">Source et conditions sur Wikimedia Commons</a></p>
+      {% endif %}
+    </div>
     {% if film.external_source %}<p><a href="https://www.wikidata.org/wiki/{{ film.external_source.qid }}">Référence externe Wikidata {{ film.external_source.qid }}</a>, révision {{ film.external_source.revision }}. Les champs peuvent avoir été corrigés par le gestionnaire.</p>{% endif %}
   </div>
   {% if can_manage %}<section class="film-management"><h2>Gérer ce film</h2><div class="actions"><a class="button secondary" href="{{ url_for('pages.film_form',film_id=film.id) }}">Modifier le film</a><a class="button secondary" href="{{ url_for('metadata.search',movie_id=film.id) }}">Enrichir les métadonnées</a><a class="button secondary quiet-danger" href="{{ url_for('pages.delete',film_id=film.id) }}">Supprimer le film</a></div></section>{% endif %}
@@ -58,7 +70,9 @@
       <h2 id="related-title">Films apparentés</h2>
       <ul>
         {% for other in film.related %}
+          {% set related_media = demo_media_for(other) %}
           <li>
+            {% if related_media and related_media.poster %}<div class="cinema-poster">{{ poster_image(other, related_media, '112px') }}</div>{% endif %}
             <a href="{{ url_for('pages.detail',film_id=other.id,return_to=return_to) }}">{{ other.title }}</a>
             <p>{{ other.director }} · {{ other.year }}</p>
             <p>{% if other.same_director %}Même réalisateur{% endif %}{% if other.shared_genres %}{{ ' · ' if other.same_director else '' }}Genre{{ 's' if other.shared_genres|length != 1 else '' }} en commun : {{ other.shared_genres|join(' · ') }}{% endif %}</p>

@@ -38,9 +38,15 @@ def collection_list():
     show_list_name = kind in ("", "custom")
     if not show_list_name and kind in KINDS:
         query.pop("list_name", None)
+    result = api().collections(token(), **query)
+    poster_ids = [
+        film_id for film_id, movie in result["movies"].items() if movie.get("external_source")
+    ]
+    posters = api().posters(poster_ids) if poster_ids else {}
     return render_template(
         "personal_collection.html",
-        result=api().collections(token(), **query),
+        result=result,
+        posters=posters,
         query=query,
         show_list_name=show_list_name,
     )

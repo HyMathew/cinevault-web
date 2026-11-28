@@ -12,7 +12,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='cinema-fonts/fonts.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='overdrive.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='directors-cut.css') }}">
-    {% if management %}<link rel="stylesheet" href="{{ url_for('static', filename='overdrive-management.css') }}">{% endif %}
+    {% if management %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='overdrive-management.css') }}">
+      <link rel="stylesheet" href="{{ url_for('static', filename='directors-operations.css') }}">
+      <script src="{{ url_for('static', filename='directors-operations.js') }}" defer></script>
+    {% elif request.endpoint in ['personal.collection_list', 'insights.dashboard'] %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='directors-collector.css') }}">
+    {% endif %}
     {% if not management and request.endpoint in ['pages.catalogue', 'pages.detail'] %}
       <link rel="stylesheet" href="{{ url_for('static', filename='directors-transition.css') }}">
       <script src="{{ url_for('static', filename='directors-transition.js') }}" defer></script>

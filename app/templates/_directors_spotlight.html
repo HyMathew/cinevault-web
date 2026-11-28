@@ -15,6 +15,7 @@
       </div>
       <div class="spotlight-note">
         <p>{{ film.synopsis if film and film.synopsis else 'Découvrez les films de la vidéothèque et empruntez leurs exemplaires physiques.' }}</p>
+        {% if film and film.copy_supports %}<p class="spotlight-supports">{% for support in film.copy_supports %}{{ supports.get(support, support) }}{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
         {% if film and film.available_count is defined %}
           <p class="cinema-feature-availability{{ ' is-available' if film.available_count else '' }}">{{ 'Disponible au prêt' if film.available_count else 'Aucun exemplaire libre hors réservations' }}</p>
         {% endif %}

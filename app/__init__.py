@@ -24,6 +24,9 @@ _COMPRESSIBLE = frozenset({
     "directors-spotlight.js",
     "directors-transition.css",
     "directors-transition.js",
+    "directors-collector.css",
+    "directors-operations.css",
+    "directors-operations.js",
 })
 
 

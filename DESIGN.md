@@ -1,31 +1,25 @@
-# CineVault · Cinémascope
+# CineVault · Director’s Cut
 
-CineVault est une vidéothèque collaborative. La découverte commence par les œuvres. La fiche transforme cette découverte en une décision concrète sur un exemplaire, une réservation ou une entrée de collection. L’espace de gestion sert à tenir le fonds et à traiter la circulation.
+CineVault est une vidéothèque collaborative. Director’s Cut relie la découverte d’une œuvre, la consultation de ses exemplaires et sa place dans une collection. Cinémascope reste le point de référence pour la comparaison du produit.
 
 ## Composition
 
-L’accueil sépare le photogramme et son cartouche. Le cadre peut occuper toute la largeur. Le cartouche aligne le titre, les crédits du film, la disponibilité connue, le synopsis et les entrées vers la fiche et le catalogue. Le rail commence avec d’autres œuvres. Un en-tête de genre mène au filtre du catalogue. La liste des exemplaires libres adopte un format compact, avec de petites affiches et un statut en texte.
+L’accueil place un film dans un cadre panoramique. Son titre et son synopsis reposent sur une zone sombre dédiée. Une ligne de sélection montre les titres disponibles et leur ordre. Le passage à un autre film change à la fois l’image, les crédits, la disponibilité et les actions. En largeur étroite, l’image précède le cartouche pour conserver la lisibilité et les contrôles.
 
-Le catalogue passe aux affiches dès que la page contient des médias. La liste demeure disponible pour une lecture dense ou un fonds sans médias. Le titre du film reste une vraie ancre. Le choix d’affichage conserve les filtres, le tri et la pagination. Les actions de gestion restent dans l’inventaire réservé aux rôles autorisés.
+Le catalogue reste centré sur les affiches et les filtres partagés. Explorer propose un autre parcours par décennies. Les groupes correspondent aux films de la page courante, et les ancres conduisent aux groupes réels. Une fiche rapproche l’affiche, le photogramme et la décision de prêt. Sous le dossier d’œuvre, une section identifiée situe les supports existants et chaque exemplaire réel.
 
-La fiche laisse une place distincte au photogramme, à l’affiche et au titre. Le bloc de prêt et de réservation arrive avant les crédits dans l’ordre du clavier. Sous le titre, le synopsis et la distribution restent lisibles en parallèle de ce bloc sur un écran large. Les rapprochements montrent les raisons calculées par le fonds.
+La collection personnelle montre une couverture formée des affiches privées accessibles au membre et propose une étagère ou une liste. Les teintes de tranches distinguent les supports déclarés par le collectionneur. L’état de stock reste attaché au catalogue. Les commandes de modification et de retrait sont réunies sous les actions de la carte. Le tableau de bord membre donne accès à l’étagère et conserve les échéances, réservations et compteurs calculés par le serveur.
 
-La collection présente l’affiche avec la catégorie et l’action propre à l’entrée. La gestion utilise un plan de travail clair, une navigation cobalt et des verbes stables. À 1 051 px, le rail latéral devient un élément persistant. Les plus petits écrans conservent le menu natif et réorganisent les commandes avec leurs libellés.
+Le poste de gestion privilégie un fond clair et des rangées de comptes alignées. Le titrage Barlow Condensed et le même symbole établissent la continuité avec l’espace cinéma. Les commandes de rôle et de statut gardent leur libellé pour chaque compte. Sur mobile, elles reprennent une disposition verticale lisible.
 
-## Typographie, couleurs et mouvement
+## Identité
 
-Barlow Condensed donne sa silhouette au titrage éditorial. Instrument Sans porte la navigation, les notices, les formulaires et les tableaux. Les titres d’affiches utilisent Instrument Sans pour conserver la lisibilité quand plusieurs films sont visibles. Les versions locales couvrent les jeux latins standard et étendu.
+Barlow Condensed porte les titres et Instrument Sans la lecture des notices, la navigation et les commandes. L’encre cobalt et l’ivoire forment l’identité commune. Le Spotlight et la bibliothèque personnelle déclinent des tons plus chauds. L’accent vert clair reste associé aux actions et aux disponibilités existantes.
 
-Les surfaces publiques combinent bleu graphite, ivoire et vert clair. La disponibilité et les erreurs gardent leurs états textuels. Les images restent en couleur et conservent le recadrage nécessaire à leur lecture. Les affiches elles-mêmes occupent un cadre 2:3 et ne perdent pas leur titrage.
-
-La légende de l’accueil se pose en un mouvement court. Le cadre d’une affiche ménage une légère variation au survol. Le dialogue de recherche utilise un mouvement d’entrée pris en charge par CSS. Ces trois animations disparaissent quand le mouvement est réduit. Les actions et retours d’état restent natifs.
+Les images du démonstrateur sont liées à des œuvres réelles et leurs crédits restent consultables. Les variantes WebP sélectionnées conservent les rapports de forme des originaux. La retouche de composition du titre « Accusée, levez-vous ! » est intégrée au point de départ.
 
 ## Contrats
 
-HTML, CSS et Jinja rendent les parcours. Les filtres et la recherche complète restent des formulaires GET. La recherche rapide conserve le dialogue, le raccourci clavier, l’annulation des requêtes et le retour de focus. Les mutations existantes conservent leur CSRF, leur version et leur clé d’opération lorsqu’elle s’applique. Un statut inconnu reste explicite. Les recommandations affichent leurs raisons réelles.
+Les pages restent rendues par Flask et Jinja. Toute action métier correspond à une requête existante et conserve les contrôles côté serveur. Le Spotlight et Explorer offrent des liens utilisables avec JavaScript indisponible. Les stocks, opérations, collections et comptes du démonstrateur sont identifiés dans l’interface.
 
-Le fonds de démonstration est un environnement temporaire dont les comptes, stocks, emprunts et réservations sont identifiés à l’écran. Les sources, licences et empreintes des médias sont vérifiées par le banc local. Le Web peut aussi afficher les affiches Wikimedia issues du fournisseur existant. [Provenance](docs/design/ASSET_PROVENANCE.md)
-
-Le candidat historique Salle de projection reste disponible sur `design/cinevault-masterclass`, commit `1a2770022e0804dd364eaf0431d54adab0c52304`. Les prototypes ont comparé Cinémascope, Cabinet d’édition et Programme sur les mêmes données. L’itération a dégagé les visages, supprimé le doublon du film mis en avant et réduit la hauteur de recherche sur mobile.
-
-[Système visuel](docs/design/DESIGN_SYSTEM.md) · [Galerie de composants](docs/design/components.html)
+Le [système visuel](docs/design/DESIGN_SYSTEM.md), le [système de mouvement](docs/design/MOTION_SYSTEM.md) et la [galerie de composants](docs/design/components.html) documentent la réalisation.

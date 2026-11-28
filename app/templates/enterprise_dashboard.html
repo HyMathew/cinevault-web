@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}{{ 'Statistiques de la vidéothèque' if scope == 'all' else 'Votre espace' }} · CineVault{% endblock %}
 {% block content %}
-<header class="workspace-head">
+<header class="workspace-head{% if scope == 'mine' %} collector-dashboard-head{% endif %}">
   {% if scope == 'all' %}
     <h1>Statistiques de la vidéothèque</h1>
     <p>Suivez les prêts en cours, les réservations et l’activité du catalogue.</p>
@@ -13,8 +13,8 @@
     <h1>Votre espace</h1>
     <p>Retrouvez vos emprunts, vos réservations et votre collection.</p>
     <div class="actions">
-      <a class="button primary" href="{{ url_for('insights.discover') }}">Découvrir des films</a>
-      <a class="button secondary" href="{{ url_for('personal.collection_list') }}">Ma collection</a>
+      <a class="button primary" href="{{ url_for('personal.collection_list') }}">Ouvrir mon étagère</a>
+      <a class="button secondary" href="{{ url_for('insights.discover') }}">Découvrir des films</a>
       {% if can_manage %}<a class="button secondary" href="{{ url_for('insights.dashboard',scope='all') }}">Statistiques de gestion</a>{% endif %}
     </div>
   {% endif %}

@@ -1,5 +1,14 @@
 # Système visuel Cinémascope
 
+## Évolution Director’s Cut
+
+- `directors-cut.css` porte le cartouche sur pellicule et sa commande manuelle, la frise par décennies et les étiquettes des supports.
+- `directors-collector.css` présente une couverture composée et les boîtiers. Les couleurs et libellés DVD, Blu-ray et VHS décrivent les supports déclarés dans l’entrée de collection.
+- `directors-operations.css` aligne identité, rôle, statut et action dans l’annuaire. À faible largeur, les libellés sont visibles dans chaque compte.
+- `directors-transition.css` et `directors-transition.js` partagent l’image d’une affiche entre catalogue et fiche sur les navigateurs compatibles. [Système de mouvement](MOTION_SYSTEM.md)
+
+Le cartouche utilise un fond chocolat `#1b1316`, une encre ivoire `#fff1e1` et des repères de sélection cuivre `#ffac79`. Les états métier gardent les couleurs du socle. Le titre condensé reste distinct du corps de texte.
+
 Les règles publiques se trouvent dans `app/static/overdrive.css`. Les surfaces de gestion chargent ensuite `app/static/overdrive-management.css`. Les feuilles précédentes continuent à fournir le socle natif et la présentation académique.
 
 | Usage | Variable | Public |

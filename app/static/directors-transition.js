@@ -7,6 +7,7 @@
     // The browser can cancel an opted-in navigation before the destination is ready.
     transition.ready.catch(() => {});
     transition.updateCallbackDone.catch(() => {});
+    transition.finished.catch(() => {});
     const here = new URL(location.href);
     const other = counterpart && new URL(counterpart, here);
     if (!other || other.origin !== here.origin ||

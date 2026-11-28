@@ -1,0 +1,16 @@
+# The Final Cut · Référence Director’s Cut
+
+Le point de départ est `200f650e1e9b1210f55bb447dee3b8a22f0f4d41`. Le worktree et le bureau de démonstration de référence sont distincts du nouveau candidat. Les contrôles du dossier Director’s Cut sont historiques. Au début du chantier, l’URL de référence répondait en HTTP 200 et les 176 empreintes du manifeste correspondaient aux fichiers sur disque.
+
+| Constat | Observation de départ | Critère à vérifier |
+| --- | --- | --- |
+| Zone utile mobile | À 390 × 844, le Spotlight occupe environ 692 px. Le sélecteur commence à 673 px et le lien catalogue du premier rail n’est pas intégralement visible. | Lien catalogue complet au pli à 320, 390 et 430 px. Itération de la composition à données identiques. |
+| Interruption Spotlight | Chrome 158, souris et toucher à 390 px. Le film change par navigation HTML au lieu de la transition attendue. Le clone provient du document inerte du gabarit, et le décodage échoue. `document.importNode` permet au même décodage de terminer. | Identité du document inchangée, absence de nouvelle requête document, transition observée, état et URL synchronisés. |
+| Programmation redondante | Charge et Sprite Fright apparaissent dans le sélecteur et le premier rail contemporain. Le rail de films disponibles reprend les huit titres du rail Patrimoine en sens inverse. | Sections éditoriales disjointes sur le fonds témoin, réduction des sections si peu de titres admissibles. |
+| Exploration fragmentée | L’entrée présente 1900, 1910 et 1920. La décennie 1920 est répartie 37 puis 3. | Carte complète à la taille du fonds témoin, comptage exact, période partageable et état vide. |
+| Formats d’affiche | La grille catalogue est déjà réservée en 2:3. Les surfaces d’image varient avec les rapports des sources et `object-fit: contain`. | Garder les proportions authentiques, cadre stable et remplacement plus informatif sans image. |
+| Actions de collection | Les trois images répétées dans le bandeau repoussent les cartes. Les titres et catégories sur deux lignes désalignent le menu d’actions. | Couverture proportionnée à 0, 1, 2 et plusieurs films. Édition et accès à la fiche directs. Suppression confirmée par le flux existant. |
+| Gestion | Les colonnes d’annuaire préservent leurs champs natifs. Les destinations de circulation, d’inventaire et d’annuaire sont dispersées entre navigation et statistiques. | Faire apparaître les tâches et destinations de traitement avant les chiffres secondaires, conserver la lisibilité des statuts et les contrôles serveur. |
+| Contrastes et mouvement | Les relevés historiques documentent le Spotlight. Des textes de rails et de collection restent manuels. Le dernier essai CPU ×4 a utilisé un repli document sans quantiles. | Vérifier les variantes d’images et obtenir des distributions pendant une animation effectivement observée. |
+
+Le dossier de référence conserve les captures à 390 et 1 440 px, les vidéos, les rapports JSON et MongoDB, et les revues contradictoires. Le nouveau dossier de preuves fait correspondre les expériences à leur propre commit. Les fonds sombres et clairs, les tranches de boîtiers et la préférence de recadrage restent des choix artistiques à comparer.

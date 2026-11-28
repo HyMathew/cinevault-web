@@ -16,7 +16,7 @@
     const ticket = ++selection;
     const current = stage.firstElementChild;
     if (!panels.has(id) || current.dataset.spotlightPanel === id) return;
-    const next = panels.get(id).content.firstElementChild.cloneNode(true);
+    const next = document.importNode(panels.get(id).content.firstElementChild, true);
     const frame = next.querySelector(".cinema-hero-frame img");
     if (frame) {
       frame.loading = "eager";

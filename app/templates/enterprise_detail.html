@@ -4,7 +4,7 @@
 {% set media = demo_media_for(film) %}
 {% set has_poster = (media and media.poster) or film.poster %}
 <div class="back"><a href="{{ return_to }}">← {{ 'Retour à l’inventaire' if management_view else 'Retour au catalogue' }}</a></div>
-<article class="member-detail" data-poster="{{ 'available' if has_poster else 'missing' }}">
+<article class="member-detail" data-poster="{{ 'available' if has_poster else 'missing' }}"{% if media and media.backdrop %} data-chroma="{{ media.backdrop.variants[0].path }}"{% endif %}>
   {% if media and media.backdrop %}<div class="film-scene">{{ demo_image(media.backdrop, eager=true, sizes="100vw") }}</div>{% endif %}
   <header class="film-heading">
     {% if has_poster %}<div class="cinema-poster detail-poster movie-poster" data-director-poster="{{ film.id }}">{{ poster_image(film, media, '(max-width: 600px) 104px, 208px', 'Affiche de ' ~ film.titre, eager=true) }}</div>{% endif %}
@@ -68,7 +68,31 @@
     <h2 id="editions-title">Éditions et exemplaires</h2>
     <p>{{ film.copy_count }} exemplaire{{ 's' if film.copy_count != 1 else '' }} de cette œuvre dans la vidéothèque.</p>
     {% if film.copy_supports %}<ul class="director-supports" aria-label="Supports enregistrés">{% for support in film.copy_supports %}<li>{{ supports.get(support, support) }}</li>{% endfor %}</ul>{% endif %}
-    {% for copy in film.copies %}<article class="account-card"><h3>{{ supports.get(copy.support,copy.support) }}</h3><p>Emplacement : {{ copy.location or 'Non renseigné' }}<br>État : {{ {'unknown':'Non renseigné','good':'Bon état','damaged':'Abîmé'}[copy.condition] }}</p>{% if can_manage %}<div class="actions"><a class="button secondary" href="{{ url_for('pages.copy_form',film_id=film.id,copy_id=copy.id) }}">Modifier cet exemplaire</a><form method="post" action="{{ url_for('pages.delete_copy',film_id=film.id,copy_id=copy.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="version" value="{{ copy._etag }}"><button class="button secondary">Retirer cet exemplaire</button></form></div>{% endif %}</article>{% else %}<div class="empty"><p>Aucun exemplaire enregistré pour ce film.</p></div>{% endfor %}
+    <div class="edition-inventory">
+      {% for support, copies in film.copies|groupby('support') %}
+        <section class="edition-format" aria-labelledby="edition-{{ support }}">
+          <header><h3 id="edition-{{ support }}">{{ supports.get(support, support) }}</h3><p>{{ copies|length }} exemplaire{{ 's' if copies|length != 1 }}</p></header>
+          {% for copy in copies %}
+            <article class="edition-copy" id="exemplaire-{{ copy.id }}">
+              <h4>Exemplaire {{ loop.index }}</h4>
+              <dl><div><dt>Emplacement</dt><dd>{{ copy.location or 'Non renseigné' }}</dd></div><div><dt>État</dt><dd>{{ {'unknown':'Non renseigné','good':'Bon état','damaged':'Abîmé'}[copy.condition] }}</dd></div></dl>
+              {% if can_manage %}
+                <div class="actions">
+                  <a class="button secondary" href="{{ url_for('pages.copy_form',film_id=film.id,copy_id=copy.id) }}">Modifier cet exemplaire</a>
+                  <form method="post" action="{{ url_for('pages.delete_copy',film_id=film.id,copy_id=copy.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="version" value="{{ copy._etag }}">
+                    <button class="button secondary">Retirer cet exemplaire</button>
+                  </form>
+                </div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </section>
+      {% else %}
+        <div class="empty"><p>Aucun exemplaire enregistré pour ce film.</p></div>
+      {% endfor %}
+    </div>
     {% if can_manage %}<a class="button primary" href="{{ url_for('pages.copy_form',film_id=film.id) }}">Ajouter un exemplaire</a>{% endif %}
   </section>
   {% if film.related %}

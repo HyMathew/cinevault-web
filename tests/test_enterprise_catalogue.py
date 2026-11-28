@@ -54,6 +54,40 @@ def test_public_catalogue_filters_pagination_and_no_management(accounts):
     assert client.get("/films/film-id/modifier").status_code == 403
 
 
+def test_atlas_exposes_gaps_and_keeps_decade_filter_local(accounts):
+    client, api = accounts
+    older = {**FILM, "id": "older", "titre": "Un film de 1902", "annee": 1902}
+    newer = {**FILM, "id": "newer", "titre": "Un film de 1929", "annee": 1929, "available_count": 1}
+    api.search.return_value = {"films": [older, newer], "total": 2, "limit": 100, "offset": 0}
+    page = client.get("/explorer?decade=1920")
+    assert page.status_code == 200
+    assert b"1910" in page.data and b"0 film" in page.data
+    assert b"Un film de 1929" in page.data and b"Un film de 1902" not in page.data
+    assert "decade" not in api.search.call_args.kwargs
+    assert client.get("/explorer?decade=1929").status_code == 422
+    assert client.get("/explorer?available=1").status_code == 200
+    page = client.get("/explorer?available=1")
+    assert b"Un film de 1929" in page.data and b"Un film de 1902" not in page.data
+
+
+def test_screening_skips_unknown_duration_and_reads_public_stock(accounts, monkeypatch):
+    client, api = accounts
+    short = {**FILM, "id": "short", "titre": "Court", "available_count": 1}
+    unknown = {**FILM, "id": "unknown", "titre": "Duree inconnue", "available_count": 1}
+    reserved = {**FILM, "id": "reserved", "titre": "Reserve", "available_count": 0}
+    api.search.return_value = {"films": [short, unknown, reserved], "total": 3, "limit": 100, "offset": 0}
+    monkeypatch.setitem(client.application.jinja_env.globals, "demo_media_for",
+                        lambda film: {"runtime": 12} if film["id"] != "unknown" else None)
+    page = client.get("/seance?duration=20&available=1&support=blu-ray")
+    assert page.status_code == 200
+    assert b"12 min sur 20 min" in page.data and b"1 film pour cette" in page.data
+    assert b"Duree inconnue" not in page.data and b">Reserve<" not in page.data
+    assert b"peut" in page.data and b"sur un autre support" in page.data
+    assert api.search.call_args.kwargs["support"] == "blu-ray"
+    assert client.get("/seance?available=2").status_code == 422
+    assert client.get("/seance?duration=90&duration=120").status_code == 422
+
+
 def test_manager_forms_relay_version_and_preserve_stale_edits(accounts):
     client, api = accounts
     setup_catalogue(api)

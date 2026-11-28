@@ -15,6 +15,9 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='cinema-fonts/fonts.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='overdrive.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='directors-cut.css') }}">
+    {% if request.endpoint in ['pages.explorer', 'pages.screening'] %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='final-discovery.css') }}">
+    {% endif %}
     {% if management %}
       <link rel="stylesheet" href="{{ url_for('static', filename='overdrive-management.css') }}">
       <link rel="stylesheet" href="{{ url_for('static', filename='directors-operations.css') }}">

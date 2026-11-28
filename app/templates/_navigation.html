@@ -3,14 +3,14 @@
 {%- endmacro %}
 {% set endpoint = request.endpoint %}
 {% if management %}
-  {% set primary = [(url_for('pages.catalogue',view='manage'),'Inventaire',endpoint == 'pages.catalogue'),(url_for('lending.loan_list',scope='all'),'Emprunts',endpoint == 'lending.loan_list'),(url_for('lending.reservation_list',scope='all'),'Réservations',endpoint == 'lending.reservation_list'),(url_for('insights.dashboard',scope='all'),'Statistiques',endpoint == 'insights.dashboard')] %}
+  {% set primary = [(url_for('insights.dashboard',scope='all'),'Studio',endpoint == 'insights.dashboard'),(url_for('pages.catalogue',view='manage'),'Inventaire',endpoint == 'pages.catalogue'),(url_for('lending.loan_list',scope='all'),'Emprunts',endpoint == 'lending.loan_list'),(url_for('lending.reservation_list',scope='all'),'Réservations',endpoint == 'lending.reservation_list')] %}
   {% if g.user.role == 'admin' %}
     {% set primary = primary + [(url_for('accounts.administration'), 'Annuaire', endpoint == 'accounts.administration')] %}
   {% endif %}
 {% elif enterprise and g.user %}
-  {% set primary = [(url_for('pages.catalogue'),'Catalogue',endpoint == 'pages.catalogue'),(url_for('pages.explorer'),'Explorer',endpoint == 'pages.explorer'),(url_for('personal.collection_list'),'Ma collection',endpoint == 'personal.collection_list'),(url_for('insights.dashboard'),'Mon espace',endpoint == 'insights.dashboard')] %}
+  {% set primary = [(url_for('pages.catalogue'),'Catalogue',endpoint == 'pages.catalogue'),(url_for('pages.explorer'),'Atlas',endpoint == 'pages.explorer'),(url_for('personal.collection_list'),'Ma collection',endpoint == 'personal.collection_list'),(url_for('insights.dashboard'),'Mon espace',endpoint == 'insights.dashboard')] %}
 {% elif enterprise %}
-  {% set primary = [(url_for('pages.home'),'Accueil',endpoint == 'pages.home'),(url_for('pages.catalogue'),'Catalogue',endpoint == 'pages.catalogue'),(url_for('pages.explorer'),'Explorer',endpoint == 'pages.explorer')] %}
+  {% set primary = [(url_for('pages.home'),'Accueil',endpoint == 'pages.home'),(url_for('pages.catalogue'),'Catalogue',endpoint == 'pages.catalogue'),(url_for('pages.explorer'),'Atlas',endpoint == 'pages.explorer'),(url_for('pages.screening'),'Une séance',endpoint == 'pages.screening')] %}
 {% else %}
   {% set primary = [(url_for('pages.home'),'Accueil',endpoint == 'pages.home'),(url_for('pages.catalogue'),'Catalogue',endpoint == 'pages.catalogue')] %}
 {% endif %}
@@ -28,10 +28,12 @@
         {{ nav_link(url_for('transfer.catalogue'),'Import / export',endpoint == 'transfer.catalogue') }}
         {{ nav_link(url_for('pages.catalogue'),'Espace membre') }}
       {% else %}
+        {{ nav_link(url_for('pages.home'),'Accueil',endpoint == 'pages.home') }}
+        {{ nav_link(url_for('pages.screening'),'Une séance',endpoint == 'pages.screening') }}
         {{ nav_link(url_for('insights.discover'),'Découvrir',endpoint == 'insights.discover') }}
         {{ nav_link(url_for('lending.loan_list',scope='mine'),'Emprunts',endpoint == 'lending.loan_list') }}
         {{ nav_link(url_for('lending.reservation_list',scope='mine'),'Réservations',endpoint == 'lending.reservation_list') }}
-        {% if can_manage %}{{ nav_link(url_for('pages.catalogue',view='manage'),'Gestion') }}{% endif %}
+        {% if can_manage %}{{ nav_link(url_for('insights.dashboard',scope='all'),'CineVault Studio') }}{% endif %}
       {% endif %}
       {{ nav_link(url_for('accounts.profile'),'Mon profil',endpoint == 'accounts.profile','mobile-only') }}
       <form method="post" action="{{ url_for('accounts.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="nav-button">Déconnexion</button></form>

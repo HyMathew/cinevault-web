@@ -1,13 +1,13 @@
 {% from '_cinema_media.html' import credits, demo_image, poster_image with context %}
 {% macro spotlight_panel(film, initial=false) -%}
   {% set media = demo_media_for(film) if film else none %}
-  <div class="spotlight-panel{{ ' spotlight-panel--still' if media and media.backdrop else '' }}" data-spotlight-panel="{{ film.id if film else '' }}">
+  <div class="spotlight-panel{{ ' spotlight-panel--still' if media and media.backdrop else '' }}" data-spotlight-panel="{{ film.id if film else '' }}"{% if media and media.backdrop %} data-chroma="{{ media.backdrop.variants[0].path }}"{% endif %}>
     {% if media and media.backdrop %}
-      <div class="cinema-hero-frame">{{ demo_image(media.backdrop, eager=initial, sizes="100vw") }}</div>
+      <div class="cinema-hero-frame">{{ demo_image(media.backdrop, eager=initial, sizes="(max-width: 760px) 100vw, 62vw") }}</div>
     {% endif %}
     <div class="spotlight-caption">
       <div class="spotlight-title">
-        <p class="spotlight-edition">CineVault <span>Director’s Cut</span></p>
+        <p class="spotlight-edition">À l’affiche</p>
         <h1 id="cinema-feature-title">{{ film.titre if film else 'Le cinéma se prête.' }}</h1>
         {% if film %}
           <p class="cinema-metadata"><span>{{ film.annee }}</span><span>{{ film.realisateur }}</span>{% if media and media.runtime %}<span>{{ media.runtime }} min</span>{% endif %}</p>
@@ -15,13 +15,18 @@
       </div>
       <div class="spotlight-note">
         <p>{{ film.synopsis if film and film.synopsis else 'Découvrez les films de la vidéothèque et empruntez leurs exemplaires physiques.' }}</p>
-        {% if film and film.copy_supports %}<p class="spotlight-supports">{% for support in film.copy_supports %}{{ supports.get(support, support) }}{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
-        {% if film and film.available_count is defined %}
-          <p class="cinema-feature-availability{{ ' is-available' if film.available_count else '' }}">{{ 'Disponible au prêt' if film.available_count else 'Aucun exemplaire libre hors réservations' }}</p>
+        {% if film and (film.copy_supports or film.available_count is defined) %}
+          <p class="spotlight-stock">
+            {% if film.copy_supports %}<span>{% for support in film.copy_supports %}{{ supports.get(support, support) }}{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}
+            {% if film.available_count is defined %}
+              <span class="cinema-feature-availability{{ ' is-available' if film.available_count else '' }}">{{ 'Disponible au prêt' if film.available_count else 'Aucun exemplaire libre hors réservations' }}</span>
+            {% endif %}
+          </p>
         {% endif %}
         <div class="actions">
           {% if film %}
             <a class="button primary" href="{{ url_for('pages.detail', film_id=film.id) }}">Voir la fiche du film</a>
+            <a class="button secondary" href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a>
           {% else %}
             <a class="button primary" href="{{ url_for('pages.catalogue') }}">Explorer le catalogue</a>
           {% endif %}

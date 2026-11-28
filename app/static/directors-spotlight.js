@@ -9,10 +9,17 @@
     [...player.querySelectorAll("[data-spotlight-template]")]
       .map(template => [template.dataset.spotlightTemplate, template])
   );
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let selection = 0;
-  let animation;
+  let animations = [];
 
-  async function select(id, url) {
+  function stopMotion() {
+    for (const animation of animations) animation.cancel();
+    animations = [];
+    stage.querySelector("[data-spotlight-outgoing]")?.remove();
+  }
+
+  async function select(id, url, animate = true) {
     const ticket = ++selection;
     const current = stage.firstElementChild;
     if (!panels.has(id) || current.dataset.spotlightPanel === id) return;
@@ -20,8 +27,6 @@
     const frame = next.querySelector(".cinema-hero-frame img");
     if (frame) {
       frame.loading = "eager";
-      // Resolve responsive candidates at the intended viewport size before the swap.
-      frame.sizes = Math.ceil(stage.getBoundingClientRect().width) + "px";
       try {
         await frame.decode();
       } catch {
@@ -33,7 +38,8 @@
       }
     }
     if (ticket !== selection) return;
-    animation?.cancel();
+    stopMotion();
+    const outgoing = current.querySelector(".cinema-hero-frame img");
     const active = document.activeElement;
     if (current.contains(active)) {
       choices.find(choice => choice.dataset.spotlightChoice === id)?.focus();
@@ -45,11 +51,14 @@
     }
     if (url) history.pushState(null, "", url);
     status.textContent = "Film à l’affiche : " + next.querySelector("h1").textContent.trim();
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      animation = next.animate(
-        [{ opacity: .48, transform: "translateY(5px)" }, { opacity: 1, transform: "translateY(0)" }],
-        { duration: 260, easing: "cubic-bezier(.22,.70,.32,1)" }
-      );
+    if (!reduced.matches && animate && frame && outgoing?.complete && outgoing.naturalWidth) {
+      outgoing.setAttribute("data-spotlight-outgoing", "");
+      frame.before(outgoing);
+      const options = {duration: 350, easing: "cubic-bezier(.21,.72,.27,1)"};
+      const entry = frame.animate([{opacity: 0, transform: "scale(1.045)"}, {opacity: 1, transform: "scale(1)"}], options);
+      const exit = outgoing.animate([{transform: "scale(1)"}, {transform: "scale(1.018)"}], options);
+      entry.finished.then(() => outgoing.remove(), () => {});
+      animations = [entry, exit];
     }
   }
 
@@ -58,7 +67,7 @@
       if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
           event.shiftKey || event.altKey) return;
       event.preventDefault();
-      void select(choice.dataset.spotlightChoice, choice.href);
+      void select(choice.dataset.spotlightChoice, choice.href, event.detail !== 0);
     });
   }
   window.addEventListener("popstate", () => {
@@ -66,4 +75,6 @@
     const id = panels.has(requested) ? requested : choices[0].dataset.spotlightChoice;
     void select(id, null);
   });
+  window.addEventListener("pagehide", stopMotion);
+  reduced.addEventListener("change", () => { if (reduced.matches) stopMotion(); });
 })();

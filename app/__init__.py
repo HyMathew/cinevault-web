@@ -28,6 +28,7 @@ _COMPRESSIBLE = frozenset({
     "cinema-fonts/fonts.css",
     "quick-search.js",
     "directors-cut.css",
+    "final-discovery.css",
     "directors-spotlight.js",
     "directors-transition.css",
     "directors-transition.js",

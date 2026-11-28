@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% from '_cinema_media.html' import poster_image with context %}
+{% block title %}Composer une séance · CineVault{% endblock %}
+{% block content %}
+  <header class="atlas-header screening-header">
+    <div>
+      <h1>Une séance ce soir</h1>
+      <p>Choisissez un genre, le temps dont vous disposez ou un support pour composer votre séance.</p>
+    </div>
+    <a class="button secondary" href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a>
+  </header>
+  <form class="screening-form" method="get">
+    <div><label for="screening-duration">Temps disponible</label><select name="duration" id="screening-duration">
+      <option value="">Toute durée</option>
+      {% for minutes in ('20','45','90','120') %}<option value="{{ minutes }}"{% if query.get('duration') == minutes %} selected{% endif %}>{{ minutes }} min maximum</option>{% endfor %}
+    </select></div>
+    <div><label for="screening-genre">Genre</label><input name="genre" id="screening-genre" maxlength="80" value="{{ query.get('genre','') }}"></div>
+    <div><label for="screening-year">Année</label><input name="year" id="screening-year" type="number" min="1888" max="2100" value="{{ query.get('year','') }}"></div>
+    <div><label for="screening-support">Support au catalogue</label><select name="support" id="screening-support">
+      <option value="">Tous les supports</option>
+      {% for code, name in supports.items() %}<option value="{{ code }}"{% if query.get('support') == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select></div>
+    <label class="atlas-check"><input type="checkbox" name="available" value="1"{% if query.get('available') %} checked{% endif %}> Film empruntable</label>
+    <button class="button primary">Trouver des films</button>
+  </form>
+  {% if query %}
+    <section class="screening-results" aria-labelledby="screening-results">
+      <h2 id="screening-results">{{ match_count }} film{{ 's' if match_count != 1 }} pour cette séance</h2>
+      {% if not overview_complete %}<p>Sélection calculée sur les 100 résultats les plus récents. Affinez le genre, l’année ou le support pour consulter plus précisément le fonds.</p>{% endif %}
+      {% if match_count > matches|length %}<p>Les {{ matches|length }} premiers films par année de sortie sont affichés.</p>{% endif %}
+      {% if unknown_duration %}<p>{{ unknown_duration }} film{{ 's' if unknown_duration != 1 }} écarté{{ 's' if unknown_duration != 1 }} dont la durée n’est pas renseignée.</p>{% endif %}
+      {% if query.get('support') and query.get('available') %}<p>Le support figure au catalogue. L’exemplaire libre peut être sur un autre support.</p>{% endif %}
+      {% if matches %}
+        <ul class="screening-programme">
+          {% for film in matches %}
+            {% set media = demo_media_for(film) %}
+            <li>
+              <div class="cinema-poster">{{ poster_image(film, media, '(max-width: 540px) 96px, 138px') }}</div>
+              <div>
+                <h3><a href="{{ url_for('pages.detail', film_id=film.id) }}">{{ film.titre }}</a></h3>
+                <p>{{ film.annee }} · {{ film.realisateur }}{% if media and media.runtime %} · {{ media.runtime }} min{% endif %}</p>
+                <ul class="screening-reasons">
+                  {% if query.get('duration') %}<li>{{ media.runtime }} min sur {{ query.duration }} min</li>{% endif %}
+                  {% if query.get('genre') %}<li>Genre {{ query.genre }}</li>{% endif %}
+                  {% if query.get('year') %}<li>Sorti en {{ film.annee }}</li>{% endif %}
+                  {% if query.get('support') %}<li>{{ supports[query.support] }} au catalogue</li>{% endif %}
+                  {% if film.available_count is defined and film.available_count > 0 %}<li>{{ film.available_count }} exemplaire{{ 's' if film.available_count != 1 }} libre{{ 's' if film.available_count != 1 }}</li>{% endif %}
+                </ul>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>Aucun film répond à l’ensemble des critères. Essayez une durée plus longue ou retirez un filtre.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

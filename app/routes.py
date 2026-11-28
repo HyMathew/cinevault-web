@@ -1,4 +1,5 @@
 import secrets
+from collections import Counter
 from urllib.parse import parse_qsl, urlsplit
 
 from flask import (
@@ -78,8 +79,8 @@ def home():
         spotlight = spotlight[:4]
         selected = request.args.get("spotlight")
         featured = next((film for film in spotlight if film["id"] == selected), featured)
-        first_id = spotlight[0]["id"] if spotlight else None
-        remaining = [film for film in films if film["id"] != first_id]
+        spotlight_ids = {film["id"] for film in spotlight}
+        remaining = [film for film in films if film["id"] not in spotlight_ids]
         illustrated = [
             film for film in remaining
             if film.get("poster")
@@ -89,6 +90,13 @@ def home():
         contemporary = [film for film in picks if film["annee"] >= 2000]
         heritage = [film for film in picks if film["annee"] < 1950]
         separate_periods = bool(demo and len(contemporary) >= 3 and len(heritage) >= 3)
+        selection = contemporary[:8] if separate_periods else picks[:12]
+        heritage = heritage[:8] if separate_periods else []
+        displayed = spotlight_ids | {film["id"] for film in [*selection, *heritage]}
+        available = [
+            film for film in reversed(films)
+            if film["id"] not in displayed and film.get("available_count", 0) > 0
+        ][:8]
         genres = list(dict.fromkeys(genre for film in films for genre in film.get("genres", [])))
         return render_template(
             "enterprise_home.html",
@@ -96,8 +104,9 @@ def home():
             featured=featured,
             spotlight=spotlight,
             genres=genres[:8],
-            selection=contemporary[:8] if separate_periods else picks[:12],
-            heritage=heritage[:8] if separate_periods else [],
+            selection=selection,
+            heritage=heritage,
+            available=available,
         )
     films = api().list()
     return render_template("home.html", films=films)
@@ -107,18 +116,76 @@ def home():
 def explorer():
     if not enterprise():
         abort(404)
-    keys = {"q", "genre", "year", "support", "offset"}
+    keys = {"q", "genre", "year", "support", "offset", "decade", "available"}
     if set(request.args) - keys or any(len(request.args.getlist(key)) != 1 for key in request.args):
         abort(422)
-    query = request.args.to_dict()
+    query = {key: value for key, value in request.args.items() if value}
+    decade = query.get("decade")
+    available = query.get("available")
+    if decade and (not decade.isascii() or not decade.isdecimal() or len(decade) != 4
+                   or not 1880 <= int(decade) <= 2100 or int(decade) % 10):
+        abort(422)
+    if available and available != "1":
+        abort(422)
     result = api().search(
-        include_availability=True, include_posters=True, sort="year", limit=48, **query
+        include_availability=True, include_posters=True, sort="year", limit=100,
+        **{key: value for key, value in query.items() if key not in ("decade", "available")},
     )
+    films = result["films"]
+    if available:
+        films = [film for film in films if film.get("available_count", 0) > 0]
+    counts = Counter(film["annee"] // 10 * 10 for film in films)
+    periods = range(min(counts), max(counts) + 10, 10) if counts else ()
     decades = {}
-    for film in result["films"]:
-        decade = film["annee"] // 10 * 10
-        decades.setdefault(decade, []).append(film)
-    return render_template("directors_explorer.html", **result, decades=decades, query=query)
+    for film in films:
+        period = film["annee"] // 10 * 10
+        if not decade or period == int(decade):
+            decades.setdefault(period, []).append(film)
+    return render_template(
+        "directors_explorer.html", **result, decades=decades, query=query, counts=counts,
+        periods=periods, peak=max(counts.values(), default=0), filtered_count=len(films),
+        overview_complete=result["offset"] == 0 and result["total"] <= result["limit"],
+    )
+
+
+@pages.get("/seance")
+def screening():
+    if not enterprise():
+        abort(404)
+    keys = {"genre", "support", "duration", "year", "available"}
+    if set(request.args) - keys or any(len(request.args.getlist(key)) != 1 for key in request.args):
+        abort(422)
+    query = {key: value for key, value in request.args.items() if value}
+    duration = query.get("duration")
+    available = query.get("available")
+    if duration and duration not in ("20", "45", "90", "120"):
+        abort(422)
+    if available and available != "1":
+        abort(422)
+    matches = []
+    unknown_duration = 0
+    overview_complete = True
+    if query:
+        result = api().search(
+            include_availability=True, include_posters=True, sort="-year", limit=100,
+            **{key: value for key, value in query.items() if key in ("genre", "support", "year")},
+        )
+        overview_complete = result["total"] <= result["limit"]
+        artwork = current_app.jinja_env.globals["demo_media_for"]
+        for film in result["films"]:
+            if available and not film.get("available_count"):
+                continue
+            media = artwork(film)
+            runtime = media.get("runtime") if media else None
+            if duration and (type(runtime) is not int or runtime < 1):
+                unknown_duration += 1
+                continue
+            if not duration or runtime <= int(duration):
+                matches.append(film)
+    return render_template(
+        "final_screening.html", query=query, matches=matches[:12], match_count=len(matches),
+        unknown_duration=unknown_duration, overview_complete=overview_complete,
+    )
 
 
 @pages.get("/films")

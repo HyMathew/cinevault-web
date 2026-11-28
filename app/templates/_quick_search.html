@@ -17,7 +17,8 @@
     <h3>Aller à</h3>
     <ul>
       <li><a href="{{ url_for('pages.catalogue') }}">Catalogue</a></li>
-      <li><a href="{{ url_for('pages.explorer') }}">Explorer par époque</a></li>
+      <li><a href="{{ url_for('pages.explorer') }}">Atlas du cinéma</a></li>
+      <li><a href="{{ url_for('pages.screening') }}">Composer une séance</a></li>
       {% if g.user %}
         <li><a href="{{ url_for('personal.collection_list') }}">Ma collection</a></li>
         <li><a href="{{ url_for('lending.loan_list', scope='mine') }}">Mes emprunts</a></li>

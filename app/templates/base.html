@@ -8,7 +8,12 @@
   {% if config.ENTERPRISE_ENABLED %}
     <link rel="stylesheet" href="{{ url_for('static', filename='masterclass.css') }}">
   {% endif %}
-  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  {% if config.ENTERPRISE_ENABLED %}
+    <meta name="theme-color" content="#1b1718">
+    <link rel="icon" href="{{ url_for('static', filename='favicon-signature.png') }}" type="image/png" sizes="64x64">
+  {% else %}
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  {% endif %}
   {% if config.ENTERPRISE_ENABLED %}<script src="{{ url_for('static', filename='quick-search.js') }}" defer></script>{% endif %}
 </head>
 {% set enterprise = config.ENTERPRISE_ENABLED %}

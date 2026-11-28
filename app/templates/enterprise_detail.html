@@ -1,12 +1,13 @@
 {% extends 'base.html' %}{% block title %}{{ film.titre }} · CineVault{% endblock %}
 {% block content %}
 <div class="back"><a href="{{ return_to }}">← {{ 'Retour à l’inventaire' if management_view else 'Retour au catalogue' }}</a></div>
-<article class="member-detail">
+<article class="member-detail" data-poster="{{ 'available' if film.poster else 'missing' }}">
   <header class="film-heading">
     <h1>{{ film.titre }}</h1>
     <p class="lead">Réalisé par {{ film.realisateur }} · {{ film.annee }}{% if film.genres %} · {{ film.genres|join(' · ') }}{% endif %}</p>
+    {% if not film.poster %}<p class="film-poster-note">Affiche non disponible</p>{% endif %}
   </header>
-  <div class="film-overview" data-poster="{{ 'available' if film.poster else 'missing' }}">
+  <div class="film-overview">
     <div class="film-actions">
     <section class="borrowing" aria-labelledby="borrowing-title">
       <h2 id="borrowing-title">Emprunter ou réserver</h2>
@@ -39,7 +40,7 @@
       <p class="synopsis">{{ film.synopsis or 'Aucun synopsis renseigné.' }}</p>
     </section>
     </div>
-    <div class="detail-artwork">{% if film.poster %}{% set poster=film.poster %}{% set poster_title=film.titre %}{% include 'poster.html' %}{% else %}{% include '_poster_fallback.html' %}{% endif %}</div>
+    <div class="detail-artwork"{% if not film.poster %} hidden{% endif %}>{% if film.poster %}{% set poster=film.poster %}{% set poster_title=film.titre %}{% include 'poster.html' %}{% endif %}</div>
   </div>
   <div class="film-information">
     <dl><div><dt>Réalisateur</dt><dd>{{ film.realisateur }}</dd></div><div><dt>Année</dt><dd>{{ film.annee }}</dd></div><div><dt>Genres</dt><dd>{{ film.genres|join(' · ') or 'Non renseignés' }}</dd></div><div><dt>Acteurs</dt><dd>{{ film.acteurs|join(', ') if film.acteurs else 'Non renseignés' }}</dd></div></dl>

@@ -15,6 +15,8 @@
       </div>
     </div>
     <img class="signature-intro-image" src="{{ url_for('static', filename='salle-de-projection.webp') }}"
+         srcset="{{ url_for('static', filename='salle-de-projection-540.webp') }} 540w, {{ url_for('static', filename='salle-de-projection.webp') }} 900w"
+         sizes="(max-width: 700px) calc(100vw - 34px), (max-width: 1280px) calc(58.33vw - 57px), 690px"
          width="900" height="507" fetchpriority="high" alt="">
   </section>
   <section class="signature-index" aria-labelledby="signature-index-title">

@@ -3,7 +3,7 @@
 {% block content %}
 <header class="workspace-head directory-heading">
   <h1>Annuaire des membres</h1>
-  <p>Un changement de rôle ou de statut ferme les sessions du compte concerné.</p>
+  <p class="directory-warning">Un changement de rôle ou de statut ferme les sessions du compte concerné.</p>
 </header>
 <form class="filters workspace-filters directory-filters" method="get" action="{{ url_for('accounts.administration') }}">
   <div>
@@ -27,7 +27,7 @@
       <option value="false"{% if filters.get('enabled') == 'false' %} selected{% endif %}>Désactivés</option>
     </select>
   </div>
-  <button class="button primary">Filtrer les comptes</button>
+  <button class="button secondary">Filtrer les comptes</button>
   {% if filters %}<a href="{{ url_for('accounts.administration') }}">Effacer les filtres</a>{% endif %}
 </form>
 <p class="result-line" id="accounts-results">

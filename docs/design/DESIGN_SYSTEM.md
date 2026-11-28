@@ -17,6 +17,8 @@ Les titres de page sont en Georgia. Les boutons et champs utilisent Arial, Helve
 
 Les contrôles courants ont une hauteur minimale de 44 px. Les liens de résultat englobent leur libellé sur au moins 32 px de haut. Le focus conserve un contour contrasté. Les opacités seules n’indiquent aucune disponibilité. Les transitions de couleur suivent la préférence de mouvement.
 
-Le texte du film et de sa disponibilité est fourni par l’API. Une image manquante reçoit le cadre de marque et un libellé court. Les photos de films et leurs crédits gardent la figure et le lien existants. L’affiche de référence occupe un ratio 2:3. L’accueil utilise une image éditoriale locale de 900 × 507, avec dimensions réservées et priorité de chargement haute. Elle présente l’ambiance de la vidéothèque indépendamment des titres réels.
+Le texte du film et de sa disponibilité est fourni par l’API. Une image manquante reçoit le cadre de marque et un libellé court. Les photos de films et leurs crédits gardent la figure et le lien existants. L’affiche de référence occupe un ratio 2:3. L’accueil sélectionne une image éditoriale locale de 540 ou 900 px, avec dimensions réservées et priorité de chargement haute. Elle présente l’ambiance de la vidéothèque indépendamment des titres réels.
+
+Le symbole représente deux cadres inclinés, tracés en monochrome dans le navigateur. La version 64 × 64 utilisée comme favicon est un rendu PNG du même symbole, sur la couleur de fond Signature.
 
 La galerie présente les actions, les champs de recherche, le filtre repliable, les statuts, les notifications et les états vides. Les tables, la palette et les confirmations sont à vérifier dans les écrans réels, où les rôles et la navigation ont un effet.

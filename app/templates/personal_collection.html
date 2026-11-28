@@ -9,6 +9,8 @@
   <a href="{{ url_for('personal.collection_list',kind='favorite') }}"{% if query.get('kind') == 'favorite' %} aria-current="page"{% endif %}>Favoris</a>
   <a href="{{ url_for('personal.collection_list',kind='watchlist') }}"{% if query.get('kind') == 'watchlist' %} aria-current="page"{% endif %}>Films à voir</a>
   <a href="{{ url_for('personal.collection_list',kind='custom') }}"{% if query.get('kind') == 'custom' %} aria-current="page"{% endif %}>Listes</a>
+</nav>
+<nav class="collection-activity" aria-label="Activité de prêt personnelle">
   <a href="{{ url_for('lending.loan_list',scope='mine',status='active') }}">Prêts en cours</a>
   <a href="{{ url_for('lending.loan_list',scope='mine') }}">Mes emprunts</a>
 </nav>

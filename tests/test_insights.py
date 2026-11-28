@@ -84,7 +84,11 @@ def test_recommendation_reasons_are_escaped_and_manager_scope_explicit(accounts)
             "activity_last_7_days": {},
         },
     }
-    assert client.get("/mon-espace?scope=all").status_code == 200
+    operations = client.get("/mon-espace?scope=all")
+    assert operations.status_code == 200
+    assert "Statistiques de la vidéothèque" in operations.text
+    assert "Circulation des exemplaires" in operations.text
+    assert "Vos emprunts et réservations" not in operations.text
     api.statistics.assert_called_once_with(TOKEN, "all")
     api.recommendations.return_value = {
         "recommendations": [

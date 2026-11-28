@@ -5,7 +5,7 @@
   {% elif film.available_count %}
     <span class="catalogue-availability is-available">{{ film.available_count }} disponible{{ 's' if film.available_count != 1 else '' }} hors réservations</span>
   {% else %}
-    <span class="catalogue-availability">Aucun exemplaire libre hors réservations</span>
+    <span class="catalogue-availability is-unavailable">Aucun exemplaire libre hors réservations</span>
   {% endif %}
 {%- endmacro %}
 {% block title %}{{ 'Inventaire' if management_view else 'Le catalogue' }} · CineVault{% endblock %}
@@ -18,7 +18,7 @@
 <form class="catalogue-search" method="get" action="{{ url_for('pages.catalogue', _anchor='catalogue-results') }}">
   {% if management_view %}<input type="hidden" name="view" value="manage">{% endif %}
   {% if query.get('limit') %}<input type="hidden" name="limit" value="{{ query['limit'] }}">{% endif %}
-  <div class="search-field"><label for="q">Rechercher</label><input id="q" name="q" value="{{ query.get('q','') }}" maxlength="200" placeholder="Titre, réalisateur ou acteur"></div>
+  <div class="search-field"><label for="q">Titre, réalisateur ou acteur</label><input id="q" name="q" value="{{ query.get('q','') }}" maxlength="200"></div>
   <details class="catalogue-filters"{% if secondary_active %} open{% endif %}>
     <summary>Filtres{% if secondary_active %} actifs{% endif %}</summary>
     <div class="filter-fields">

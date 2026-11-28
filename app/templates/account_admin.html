@@ -33,11 +33,14 @@
 <p class="result-line" id="accounts-results">
   {{ accounts.total }} compte{{ 's' if accounts.total != 1 else '' }}{% if accounts.users and (accounts.offset or accounts.total > accounts.users|length) %} · {{ accounts.offset+1 }} à {{ accounts.offset+accounts.users|length }}{% endif %}
 </p>
-<section class="member-admin-list" aria-label="Gestion des comptes">
+<section class="member-admin-list director-directory" aria-label="Gestion des comptes">
+  {% if accounts.users %}
+    <div class="director-directory-columns" aria-hidden="true"><span>Compte</span><span>Rôle</span><span>Statut</span><span>Action</span></div>
+  {% endif %}
   {% for account in accounts.users %}
     <article class="member-admin-row">
       <div class="admin-identity"><h2 id="account-name-{{ account.id }}">{{ account.display_name }}</h2><p id="account-username-{{ account.id }}">{{ account.username }}</p></div>
-      <form class="admin-controls" aria-labelledby="account-name-{{ account.id }} account-username-{{ account.id }}" method="post" action="{{ url_for('accounts.admin_update', user_id=account.id, **context) }}">
+      <form class="admin-controls" data-director-submit aria-labelledby="account-name-{{ account.id }} account-username-{{ account.id }}" method="post" action="{{ url_for('accounts.admin_update', user_id=account.id, **context) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <div class="field">
           <label for="role-{{ account.id }}">Rôle<span class="visually-hidden"> du compte {{ account.username }}</span></label>

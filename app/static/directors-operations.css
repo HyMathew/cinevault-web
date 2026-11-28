@@ -1,0 +1,52 @@
+.director-directory { --directory-columns: minmax(0, 1.14fr) minmax(7rem, 1fr) minmax(6.5rem, 1fr) 8rem; }
+.director-directory-columns { display: none; }
+.management-context .directory-heading h1 {
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 5vw, 4.8rem);
+  letter-spacing: -.025em;
+}
+.management-context .director-directory .member-admin-row:focus-within { background: #e6f1eb; }
+.management-context [data-director-submit][aria-busy="true"] button[type="submit"],
+.management-context [data-director-submit][aria-busy="true"] button[aria-disabled="true"] {
+  cursor: progress;
+  opacity: .75;
+}
+@media (min-width: 1024px) {
+  [data-edition="signature"].management-context .director-directory-columns {
+    display: grid;
+    grid-template-columns: var(--directory-columns);
+    column-gap: .9rem;
+    padding: .72rem 1.15rem;
+    background: #223649;
+    border-radius: .45rem .45rem 0 0;
+    color: #f4f0e8;
+    font-size: .87rem;
+    font-weight: 700;
+  }
+  [data-edition="signature"].management-context .director-directory .member-admin-row {
+    display: grid;
+    grid-template-columns: var(--directory-columns);
+    column-gap: .9rem;
+    padding: .45rem 1.15rem;
+    border-radius: 0;
+  }
+  [data-edition="signature"].management-context .director-directory .admin-controls { display: contents; }
+  .director-directory .admin-controls label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  [data-edition="signature"].management-context .director-directory .admin-identity h2 {
+    font-size: 1.02rem;
+    margin: 0;
+  }
+  [data-edition="signature"].management-context .director-directory .admin-identity p { margin: 0; }
+  [data-edition="signature"].management-context .director-directory .admin-controls button { min-width: 0; padding-inline: .45rem; }
+}
+@media (max-width: 600px) {
+  [data-edition="signature"].management-context .director-directory .member-admin-row { padding-block: .7rem; }
+  [data-edition="signature"].management-context .directory-filters { gap: .65rem; }
+}

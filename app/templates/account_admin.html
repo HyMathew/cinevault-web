@@ -5,7 +5,7 @@
   <h1>Annuaire des membres</h1>
   <p class="directory-warning">Un changement de rôle ou de statut ferme les sessions du compte concerné.</p>
 </header>
-<form class="filters workspace-filters directory-filters" method="get" action="{{ url_for('accounts.administration') }}">
+<form class="filters workspace-filters directory-filters" method="get" action="{{ url_for('accounts.administration') }}" aria-label="Filtres des comptes">
   <div>
     <label for="member-prefix">Début de l’identifiant</label>
     <input id="member-prefix" name="prefix" type="search" value="{{ filters.get('prefix','') }}" maxlength="32">

@@ -309,6 +309,16 @@
   font-size: .9rem;
 }
 
+[data-edition="signature"] .directory-filters {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+[data-edition="signature"] .directory-filters :is(input, select) {
+  background: var(--bg);
+}
+
 .collection-sections,
 .collection-activity {
   display: flex;
@@ -320,8 +330,10 @@
 }
 
 .collection-activity {
+  margin: 22px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
   border-bottom: 0;
-  margin-bottom: 8px;
 }
 
 .collection-activity a {
@@ -360,9 +372,9 @@
 
 [data-edition="signature"] .entry-actions form .button.secondary {
   border-color: transparent;
-  color: var(--danger);
+  color: #f1baa9;
   text-decoration: underline;
-  padding-inline: 8px;
+  padding-inline: 0;
 }
 
 [data-edition="signature"] .entry-actions form .button:focus-visible {
@@ -453,10 +465,11 @@
 
 @media (max-width: 600px) {
   [data-edition="signature"] .header .nav {
-    gap: 8px;
+    gap: 12px;
   }
   [data-edition="signature"] .brand {
     gap: 5px;
+    font-size: 24px;
   }
   [data-edition="signature"] .navigation-menu > summary {
     padding-inline: 8px;

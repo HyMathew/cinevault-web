@@ -84,10 +84,10 @@
       {% set physical = entry.supports|select('in', ('blu-ray', 'dvd', 'vhs'))|list %}
       <li>
         <article class="collection-entry">
-          <a class="collector-case" href="{{ detail }}" aria-hidden="true" tabindex="-1"{% if physical %} data-support="{{ physical[0] }}"{% endif %}>
+          <div class="collector-case" aria-hidden="true"{% if physical %} data-support="{{ physical[0] }}"{% endif %}>
             {% if physical %}<span class="collector-format">{% for support in physical %}{{ supports.get(support, support) }}{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}
             <div class="cinema-poster">{{ poster_image(dict(movie, poster=posters.get(movie.id)), media, '64px' if view == 'list' else '(max-width: 680px) 40vw, 230px') }}</div>
-          </a>
+          </div>
           <div class="entry-content">
             <p class="entry-kind">{{ collection_kinds[entry.kind] }}{% if entry.list_name %} · {{ entry.list_name }}{% endif %}</p>
             <h2><a href="{{ detail }}">{{ movie.title }}</a></h2>

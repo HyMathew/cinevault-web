@@ -54,6 +54,7 @@
 [data-edition="signature"] .collector-rack[data-view="shelf"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: .95rem; }
 [data-edition="signature"] .collector-rack .collection-entry {
   display: grid;
+  position: relative;
   align-content: start;
   min-width: 0;
   height: 100%;
@@ -81,7 +82,8 @@
 .collector-case .cinema-poster { background: #1c2334; }
 .collector-film-meta, .collector-supports { color: var(--muted); }
 .collector-rack .entry-content h2 { text-wrap: balance; overflow-wrap: anywhere; }
-.collector-entry-menu { grid-column: 1 / -1; }
+.collector-rack .entry-content h2 a::after { content: ""; position: absolute; inset: 0; }
+.collector-entry-menu { grid-column: 1 / -1; position: relative; }
 .collector-entry-menu a { overflow-wrap: anywhere; }
 .collector-entry-menu .entry-actions { margin-top: .4rem; }
 [data-edition="signature"] .collector-rack[data-view="list"] { grid-template-columns: minmax(0, 1fr); }
@@ -107,5 +109,5 @@
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .collector-case { transition: transform 170ms cubic-bezier(.22,.70,.32,1); }
-  .collector-case:hover { transform: translateY(-3px); }
+  .collection-entry:has(h2 a:hover) .collector-case { transform: translateY(-3px); }
 }

@@ -20,8 +20,11 @@
           <p class="cinema-feature-availability{{ ' is-available' if film.available_count else '' }}">{{ 'Disponible au prêt' if film.available_count else 'Aucun exemplaire libre hors réservations' }}</p>
         {% endif %}
         <div class="actions">
-          {% if film %}<a class="button primary" href="{{ url_for('pages.detail', film_id=film.id) }}">Voir la fiche du film</a>{% endif %}
-          <a class="button {{ 'secondary' if film else 'primary' }}" href="{{ url_for('pages.catalogue') }}">Explorer le catalogue</a>
+          {% if film %}
+            <a class="button primary" href="{{ url_for('pages.detail', film_id=film.id) }}">Voir la fiche du film</a>
+          {% else %}
+            <a class="button primary" href="{{ url_for('pages.catalogue') }}">Explorer le catalogue</a>
+          {% endif %}
         </div>
         {% if media and media.backdrop %}{{ credits(media, backdrop=true) }}{% endif %}
       </div>

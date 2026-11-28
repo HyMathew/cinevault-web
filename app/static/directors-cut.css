@@ -38,6 +38,7 @@
   align-self: end;
   width: min(100%, 37rem);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: .85rem;
   padding: clamp(1.25rem, 4vw, 3rem) var(--spotlight-edge);
 }
@@ -48,6 +49,7 @@
   letter-spacing: -.025em;
   margin: .6rem 0 0;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .spotlight-edition {
   color: var(--spotlight-muted);
@@ -61,7 +63,7 @@
 .spotlight-caption .cinema-metadata { color: var(--spotlight-muted); }
 .spotlight-supports { color: var(--spotlight-muted); font-size: .89rem; margin: .35rem 0; }
 .spotlight-caption .cinema-feature-availability { margin-block: .25rem .75rem; }
-.spotlight-note > p:first-child { color: var(--spotlight-ink); max-width: 39ch; margin: 0 0 .35rem; }
+.spotlight-note > p:first-child { color: var(--spotlight-ink); max-width: 39ch; margin: 0 0 .35rem; overflow-wrap: anywhere; }
 .spotlight-note .actions { gap: .5rem; margin: 0; }
 .spotlight-note .cinema-credits { color: var(--spotlight-muted); }
 .spotlight-choices {
@@ -89,6 +91,7 @@
   border-color: var(--spotlight-accent);
 }
 .spotlight-number { color: var(--spotlight-accent); font-variant-numeric: tabular-nums; }
+.spotlight-choices a > span:last-child { max-width: 22ch; overflow-wrap: anywhere; }
 .spotlight-panel:not(.spotlight-panel--still) {
   min-height: 20rem;
   background: linear-gradient(124deg, #21161b, #36222a);
@@ -151,7 +154,7 @@
 @media (max-width: 700px) {
   .spotlight-panel .cinema-hero-frame {
     grid-row: 1;
-    height: clamp(11.5rem, 62vw, 22rem);
+    height: clamp(11.5rem, 56vw, 22rem);
   }
   .spotlight-panel--still::after {
     grid-row: 1;
@@ -161,9 +164,16 @@
     grid-row: 2;
     width: 100%;
     padding-top: .35rem;
+    padding-bottom: .7rem;
+    gap: .55rem;
   }
   .spotlight-title h1 { font-size: clamp(3rem, 12vw, 5.2rem); }
-  .spotlight-choices { padding-bottom: .2rem; }
+  .spotlight-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: .65rem;
+    row-gap: 0;
+  }
   .spotlight-panel:not(.spotlight-panel--still) { grid-template-columns: 1fr; min-height: 0; }
   .spotlight-panel:not(.spotlight-panel--still) .spotlight-caption { padding-top: 1.75rem; }
   .director-era-films { grid-template-columns: repeat(2, minmax(0, 1fr)); }

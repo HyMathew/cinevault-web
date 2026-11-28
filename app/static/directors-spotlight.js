@@ -12,7 +12,7 @@
   let selection = 0;
   let animation;
 
-  async function select(id, url, force = false) {
+  async function select(id, url) {
     const ticket = ++selection;
     const current = stage.firstElementChild;
     if (!panels.has(id) || current.dataset.spotlightPanel === id) return;
@@ -25,7 +25,10 @@
       try {
         await frame.decode();
       } catch {
-        if (!force && ticket === selection && url) location.assign(url);
+        if (ticket === selection) {
+          if (url) location.assign(url);
+          else location.reload();
+        }
         return;
       }
     }
@@ -59,7 +62,8 @@
     });
   }
   window.addEventListener("popstate", () => {
-    const id = new URL(location.href).searchParams.get("spotlight") || choices[0].dataset.spotlightChoice;
-    void select(id, null, true);
+    const requested = new URL(location.href).searchParams.get("spotlight");
+    const id = panels.has(requested) ? requested : choices[0].dataset.spotlightChoice;
+    void select(id, null);
   });
 })();

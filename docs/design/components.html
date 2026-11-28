@@ -3,20 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Composants Cinémascope · CineVault</title>
+  <title>Composants Director’s Cut · CineVault</title>
   <link rel="stylesheet" href="../../app/static/style.css">
   <link rel="stylesheet" href="../../app/static/masterclass.css">
   <link rel="stylesheet" href="../../app/static/cinema-fonts/fonts.css">
   <link rel="stylesheet" href="../../app/static/overdrive.css">
+  <link rel="stylesheet" href="../../app/static/directors-cut.css">
+  <link rel="stylesheet" href="../../app/static/directors-collector.css">
+  <link rel="stylesheet" href="../../app/static/directors-operations.css">
 </head>
 <body class="member-context" data-edition="signature">
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="header"><div class="nav wrap"><span class="brand"><span class="brand-aperture" aria-hidden="true"></span>CineVault</span></div></header>
   <main id="contenu" class="wrap">
     <header class="workspace-head">
-      <h1>Composants Cinémascope</h1>
+      <h1>Composants Director’s Cut</h1>
       <p>Exemples statiques de présentation et de focus. Les actions de prêt et de collection s’exercent dans l’application.</p>
     </header>
+    <section class="workspace-section" aria-labelledby="discovery">
+      <h2 id="discovery">Découverte et supports</h2>
+      <div class="director-spotlight">
+        <nav class="spotlight-choices" aria-label="Exemple de choix éditorial">
+          <a href="#selections" aria-current="true"><span class="spotlight-number" aria-hidden="true">01</span><span>Tears of Steel</span></a>
+          <a href="#selections"><span class="spotlight-number" aria-hidden="true">02</span><span>Le Voyage dans la Lune</span></a>
+        </nav>
+      </div>
+      <nav id="selections" class="director-timeline" aria-label="Exemples d’ancres par décennie">
+        <a href="#editions"><strong>1900</strong><span>Exemple</span></a>
+        <a href="#editions"><strong>2010</strong><span>Exemple</span></a>
+      </nav>
+      <h3 id="editions">Éditions et exemplaires</h3>
+      <ul class="director-supports"><li>DVD</li><li>Blu-ray</li></ul>
+      <details class="collector-entry-menu"><summary>Actions de la collection</summary><p><a href="#editions">Éditions et exemplaires du catalogue</a></p></details>
+    </section>
     <section class="workspace-section" aria-labelledby="actions">
       <h2 id="actions">Actions</h2>
       <div class="actions">

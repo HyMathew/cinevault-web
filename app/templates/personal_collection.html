@@ -1,73 +1,129 @@
-{% extends 'base.html' %}{% block title %}Ma collection · CineVault{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Ma collection · CineVault{% endblock %}
 {% from '_cinema_media.html' import poster_image with context %}
 {% block content %}
-<header class="workspace-head workspace-heading personal-library-head">
-  <div><h1>Ma collection</h1><p>Vos films et vos listes personnelles.</p></div>
-</header>
-<nav class="collection-sections" aria-label="Raccourcis de ma collection">
-  <a href="{{ url_for('personal.collection_list') }}"{% if not query.get('kind') and not query.get('list_name') %} aria-current="page"{% endif %}>Tout</a>
-  <a href="{{ url_for('personal.collection_list',kind='favorite') }}"{% if query.get('kind') == 'favorite' %} aria-current="page"{% endif %}>Favoris</a>
-  <a href="{{ url_for('personal.collection_list',kind='watchlist') }}"{% if query.get('kind') == 'watchlist' %} aria-current="page"{% endif %}>Films à voir</a>
-  <a href="{{ url_for('personal.collection_list',kind='custom') }}"{% if query.get('kind') == 'custom' %} aria-current="page"{% endif %}>Listes</a>
-</nav>
-<details class="collection-controls"{% if query.get('list_name') or query.get('kind') in ['owned', 'watched'] %} open{% endif %}>
-<summary>Autres filtres</summary>
-<form class="filters workspace-filters{{ '' if show_list_name else ' collection-filters-kind-only' }}" method="get">
-  <div>
-    <label for="kind">Afficher</label>
-    <select id="kind" name="kind">
-      <option value="">Toute ma collection</option>
-      {% for kind,label in collection_kinds.items() %}<option value="{{ kind }}" {% if query.get('kind') == kind %}selected{% endif %}>{{ label }}</option>{% endfor %}
-    </select>
-  </div>
-  {% if show_list_name %}
-    <div><label for="list_name">Nom de liste</label><input id="list_name" name="list_name" value="{{ query.get('list_name','') }}" maxlength="80"></div>
-  {% endif %}
-  <button class="button secondary">Filtrer</button>
-  {% if query.get('kind') or query.get('list_name') %}
-    <a href="{{ url_for('personal.collection_list') }}">Effacer les filtres</a>
-  {% endif %}
-</form>
-</details>
-<p class="result-line">{{ result.total }} entrée{{ 's' if result.total != 1 else '' }}</p>
-{% if result.entries %}
-  <div class="cinema-collection">
+<div class="collector-room">
+  {% set cover = namespace(films=[], ids=[]) %}
   {% for entry in result.entries %}
     {% set movie = result.movies[entry.movie_id] %}
     {% set media = demo_media_for(movie) %}
-    <article class="collection-entry">
-      <div class="cinema-poster">{{ poster_image(dict(movie, poster=posters.get(movie.id)), media, '105px') }}</div>
-      <div class="entry-content">
-        <p class="entry-kind">{{ collection_kinds[entry.kind] }}{% if entry.list_name %} · {{ entry.list_name }}{% endif %}</p>
-        <h2><a href="{{ url_for('pages.detail',film_id=movie.id) }}">{{ movie.title }}</a></h2>
-        <p>{{ movie.director }} · {{ movie.year }}</p>
-        {% if entry.supports %}<p>Vos supports : {% for support in entry.supports %}{{ supports.get(support,support) }}{{ ', ' if not loop.last else '' }}{% endfor %}</p>{% endif %}
-      </div>
-      <div class="actions entry-actions">
-        {% if entry.kind in ['owned','custom'] %}<a class="button secondary" href="{{ url_for('personal.entry_form',entry_id=entry.id) }}">Modifier cette entrée</a>{% endif %}
-        <form method="post" action="{{ url_for('personal.delete_entry',entry_id=entry.id) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <input type="hidden" name="version" value="{{ entry._etag }}">
-          <button class="button secondary quiet-danger">Retirer de {{ entry.list_name or collection_kinds[entry.kind] }}</button>
-        </form>
-      </div>
-    </article>
+    {% if cover.films|length < 3 and movie.id not in cover.ids and ((media and media.poster) or posters.get(movie.id)) %}
+      {% set cover.films = cover.films + [(movie, media)] %}
+      {% set cover.ids = cover.ids + [movie.id] %}
+    {% endif %}
   {% endfor %}
-  </div>
-{% else %}
-  <div class="empty">
-    {% if query.get('kind') or query.get('list_name') %}
-      <h2>Aucune entrée pour ces filtres.</h2><p>Essayez un autre type ou nom de liste.</p><a href="{{ url_for('personal.collection_list') }}">Tout afficher</a>
-    {% else %}
-      <h2>Une place pour vos coups de cœur.</h2><p>Ouvrez un film du catalogue pour l’ajouter à vos favoris, aux films vus, à ceux à voir ou à une liste personnelle.</p><a href="{{ url_for('pages.catalogue') }}">Explorer les films</a>
+  {% set kind = query.get('kind') %}
+  {% set view_query = {'view': 'list'} if view == 'list' else {} %}
+  <header class="collector-header{% if not cover.films %} collector-header--quiet{% endif %}">
+    <div class="collector-intro">
+      <h1>Ma collection</h1>
+      <p>Vos films possédés, vos favoris et vos envies de cinéma.</p>
+      {% if result.total %}
+      <p class="collector-total">{{ result.total }} entrée{{ 's' if result.total != 1 else '' }}{% if query.get('list_name') %} · {{ query.list_name }}{% elif kind %} · {{ collection_kinds.get(kind, kind) }}{% endif %}</p>
+      {% endif %}
+    </div>
+    {% if cover.films %}
+      <div class="collector-cover" data-count="{{ cover.films|length }}" aria-hidden="true">
+        {% for movie, media in cover.films %}
+          <div class="collector-cover-poster">{{ poster_image(dict(movie, poster=posters.get(movie.id)), media, '(max-width: 680px) 26vw, 148px', eager=true) }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </header>
+
+  <nav class="collection-activity collector-activity" aria-label="Activité de prêt et découverte">
+    <a href="{{ url_for('lending.loan_list',scope='mine',status='active') }}">Prêts en cours</a>
+    <a href="{{ url_for('lending.loan_list',scope='mine') }}">Mes emprunts</a>
+    <a href="{{ url_for('lending.reservation_list',scope='mine') }}">Mes réservations</a>
+    <a href="{{ url_for('pages.catalogue') }}">Explorer le catalogue</a>
+  </nav>
+
+  <nav class="collection-sections collector-sections" aria-label="Raccourcis de ma collection">
+    <a href="{{ url_for('personal.collection_list', **view_query) }}"{% if not kind and not query.get('list_name') %} aria-current="page"{% endif %}>Tout</a>
+    <a href="{{ url_for('personal.collection_list', kind='owned', **view_query) }}"{% if kind == 'owned' %} aria-current="page"{% endif %}>Possédés</a>
+    <a href="{{ url_for('personal.collection_list', kind='favorite', **view_query) }}"{% if kind == 'favorite' %} aria-current="page"{% endif %}>Favoris</a>
+    <a href="{{ url_for('personal.collection_list', kind='watchlist', **view_query) }}"{% if kind == 'watchlist' %} aria-current="page"{% endif %}>Films à voir</a>
+    <a href="{{ url_for('personal.collection_list', kind='watched', **view_query) }}"{% if kind == 'watched' %} aria-current="page"{% endif %}>Films vus</a>
+    <a href="{{ url_for('personal.collection_list', kind='custom', **view_query) }}"{% if kind == 'custom' %} aria-current="page"{% endif %}>Listes</a>
+  </nav>
+
+  <div class="collector-toolbar">
+    <details class="collection-controls"{% if query.get('list_name') %} open{% endif %}>
+      <summary>Autres filtres</summary>
+      <form class="filters workspace-filters{{ '' if show_list_name else ' collection-filters-kind-only' }}" method="get">
+        {% if view == 'list' %}<input type="hidden" name="view" value="list">{% endif %}
+        {% if query.get('limit') %}<input type="hidden" name="limit" value="{{ query.limit }}">{% endif %}
+        <div>
+          <label for="kind">Afficher</label>
+          <select id="kind" name="kind">
+            <option value="">Toute ma collection</option>
+            {% for value, label in collection_kinds.items() %}<option value="{{ value }}"{% if kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        {% if show_list_name %}
+          <div><label for="list_name">Nom de liste</label><input id="list_name" name="list_name" value="{{ query.get('list_name','') }}" maxlength="80"></div>
+        {% endif %}
+        <button class="button secondary">Filtrer</button>
+        {% if kind or query.get('list_name') %}<a href="{{ url_for('personal.collection_list', **view_query) }}">Effacer les filtres</a>{% endif %}
+      </form>
+    </details>
+    {% if result.entries %}
+      <nav class="collector-view" aria-label="Présentation de la collection">
+        <a href="{{ url_for('personal.collection_list', **query) }}"{% if view == 'shelf' %} aria-current="page"{% endif %}>Étagère</a>
+        <a href="{{ url_for('personal.collection_list', view='list', **query) }}"{% if view == 'list' %} aria-current="page"{% endif %}>Liste</a>
+      </nav>
     {% endif %}
   </div>
-{% endif %}
-<nav class="actions pagination" aria-label="Pagination de ma collection">{% if result.offset > 0 %}{% set previous=dict(query,offset=[0,result.offset-result.limit]|max) %}<a class="button secondary" href="{{ url_for('personal.collection_list',**previous) }}">Précédent</a>{% endif %}{% if result.offset+result.limit < result.total %}{% set next=dict(query,offset=result.offset+result.limit) %}<a class="button secondary" href="{{ url_for('personal.collection_list',**next) }}">Suivant</a>{% endif %}</nav>
-<nav class="collection-activity" aria-label="Activité de prêt et découverte">
-  <a href="{{ url_for('lending.loan_list',scope='mine',status='active') }}">Prêts en cours</a>
-  <a href="{{ url_for('lending.loan_list',scope='mine') }}">Mes emprunts</a>
-  <a href="{{ url_for('lending.reservation_list',scope='mine') }}">Mes réservations</a>
-  {% if result.entries %}<a href="{{ url_for('pages.catalogue') }}">Explorer le catalogue</a>{% endif %}
-</nav>
+
+  {% if result.entries %}
+    <ul class="cinema-collection collector-rack" data-view="{{ view }}" aria-label="Films de ma collection">
+    {% for entry in result.entries %}
+      {% set movie = result.movies[entry.movie_id] %}
+      {% set media = demo_media_for(movie) %}
+      {% set detail = url_for('pages.detail', film_id=movie.id) %}
+      {% set physical = entry.supports|select('in', ('blu-ray', 'dvd', 'vhs'))|list %}
+      <li>
+        <article class="collection-entry">
+          <a class="collector-case" href="{{ detail }}" aria-hidden="true" tabindex="-1"{% if physical %} data-support="{{ physical[0] }}"{% endif %}>
+            {% if physical %}<span class="collector-format">{% for support in physical %}{{ supports.get(support, support) }}{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}
+            <div class="cinema-poster">{{ poster_image(dict(movie, poster=posters.get(movie.id)), media, '64px' if view == 'list' else '(max-width: 680px) 40vw, 230px') }}</div>
+          </a>
+          <div class="entry-content">
+            <p class="entry-kind">{{ collection_kinds[entry.kind] }}{% if entry.list_name %} · {{ entry.list_name }}{% endif %}</p>
+            <h2><a href="{{ detail }}">{{ movie.title }}</a></h2>
+            <p class="collector-film-meta">{{ movie.director }} · {{ movie.year }}</p>
+            {% if entry.supports %}<p class="collector-supports">Vos supports · {% for support in entry.supports %}{{ supports.get(support,support) }}{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
+          </div>
+          <details class="collector-entry-menu">
+            <summary>Actions<span class="visually-hidden"> pour {{ movie.title }}</span></summary>
+            <div class="entry-actions">
+              <a href="{{ detail }}#editions">Éditions et exemplaires du catalogue</a>
+              {% if entry.kind in ['owned','custom'] %}<a href="{{ url_for('personal.entry_form',entry_id=entry.id) }}">Modifier cette entrée</a>{% endif %}
+              <form method="post" action="{{ url_for('personal.delete_entry',entry_id=entry.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="version" value="{{ entry._etag }}">
+                <button class="button secondary quiet-danger">Retirer de {{ entry.list_name or collection_kinds[entry.kind] }}</button>
+              </form>
+            </div>
+          </details>
+        </article>
+      </li>
+    {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty collector-empty">
+      {% if kind or query.get('list_name') %}
+        <h2>Aucune entrée pour ces filtres.</h2><p>Essayez un autre type ou nom de liste.</p><a href="{{ url_for('personal.collection_list', **view_query) }}">Tout afficher</a>
+      {% else %}
+        <h2>Une place pour vos coups de cœur.</h2><p>Ouvrez un film du catalogue pour l’ajouter à vos favoris, aux films vus, à ceux à voir ou à une liste personnelle.</p><a class="button primary" href="{{ url_for('pages.catalogue') }}">Explorer les films</a>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if result.offset > 0 or result.offset + result.limit < result.total %}
+    <nav class="actions pagination" aria-label="Pagination de ma collection">
+      {% if result.offset > 0 %}<a class="button secondary" href="{{ url_for('personal.collection_list', **dict(query, offset=[0,result.offset-result.limit]|max, view=view)) }}">Précédent</a>{% endif %}
+      {% if result.offset+result.limit < result.total %}<a class="button secondary" href="{{ url_for('personal.collection_list', **dict(query, offset=result.offset+result.limit, view=view)) }}">Suivant</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
 {% endblock %}

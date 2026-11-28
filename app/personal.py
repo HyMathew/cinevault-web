@@ -34,6 +34,9 @@ def no_cache(response):
 @signed_in
 def collection_list():
     query = request.args.to_dict()
+    view = query.pop("view", "shelf")
+    if view not in ("shelf", "list") or len(request.args.getlist("view")) > 1:
+        abort(422)
     kind = query.get("kind", "")
     show_list_name = kind in ("", "custom")
     if not show_list_name and kind in KINDS:
@@ -49,6 +52,7 @@ def collection_list():
         posters=posters,
         query=query,
         show_list_name=show_list_name,
+        view=view,
     )
 
 

@@ -545,7 +545,12 @@ body[data-edition="signature"].management-context {
 }
 
 @media (max-width: 360px) {
+  [data-edition="signature"].management-context :is(.directory-filters, .admin-controls) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   [data-edition="signature"].management-context :is(.directory-filters, .admin-controls) select {
+    padding-inline: .35rem;
     font-size: .875rem;
   }
 }

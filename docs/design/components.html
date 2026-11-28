@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Composants CineVault Signature</title>
+  <link rel="stylesheet" href="../../app/static/style.css">
+  <link rel="stylesheet" href="../../app/static/masterclass.css">
+</head>
+<body class="member-context" data-edition="signature">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="header"><div class="nav wrap"><span class="brand"><span class="brand-aperture" aria-hidden="true"></span>CineVault</span></div></header>
+  <main id="contenu" class="wrap">
+    <header class="workspace-head">
+      <h1>Composants Signature</h1>
+      <p>Exemples visuels sur des données fictives. Les contrôles présentent leur apparence et leur focus.</p>
+    </header>
+    <section class="workspace-section" aria-labelledby="actions">
+      <h2 id="actions">Actions</h2>
+      <div class="actions">
+        <button type="button" class="button primary">Demander un prêt</button>
+        <button type="button" class="button secondary">Ajouter à ma collection</button>
+        <button type="button" class="button secondary quiet-danger">Retirer cette entrée</button>
+      </div>
+    </section>
+    <section class="workspace-section" aria-labelledby="filters">
+      <h2 id="filters">Champs et filtres</h2>
+      <div class="filters workspace-filters">
+        <div><label for="catalogue-query">Titre, réalisateur ou acteur</label><input id="catalogue-query" type="search"></div>
+        <div><label for="catalogue-support">Support</label><select id="catalogue-support"><option>Tous les supports</option><option>DVD</option><option>Blu-ray</option></select></div>
+        <button type="button" class="button primary">Rechercher</button>
+      </div>
+      <details class="collection-controls"><summary>Autres filtres</summary><p>Trier ou affiner la recherche.</p></details>
+    </section>
+    <section class="workspace-section" aria-labelledby="availability">
+      <h2 id="availability">Disponibilité</h2>
+      <div class="borrowing">
+        <p>1 exemplaire · DVD</p>
+        <p class="film-availability">1 disponible hors réservations.</p>
+      </div>
+      <p class="notice">Votre demande de prêt a été envoyée à la vidéothèque.</p>
+      <div class="alert"><p>Cette demande a changé. Consultez son état avant de poursuivre.</p></div>
+    </section>
+    <section class="workspace-section" aria-labelledby="entries">
+      <h2 id="entries">Résultat et état vide</h2>
+      <article class="collection-entry">
+        <div class="entry-content"><p class="entry-kind">Favoris</p><h3>Dernière séance à Belleville</h3><p>Nora Vidal · 2024</p></div>
+      </article>
+      <div class="empty"><h3>Aucun film trouvé.</h3><p>Essayez un autre titre ou assouplissez les filtres.</p></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,4 +1,18 @@
-# Design de CineVault
+# CineVault · Salle de projection
+
+CineVault est une vidéothèque de films physiques. La découverte et la disponibilité précèdent la demande de prêt. Les parcours de gestion privilégient la lecture répétée, les statuts et les actions explicites.
+
+La piste retenue vient des trois prototypes du 28 novembre, exécutés sur les huit mêmes films fictifs. La piste A donnait trop de place aux affiches absentes. La piste B rendait les résultats rapides à lire mais son rail comprimait les données sur tablette. La piste C donne à l’accueil un paysage de cinéma et à la fiche une composition en deux colonnes. Le catalogue emprunte à B la densité de lecture sur mobile et réduit la place des visuels indisponibles. Le poste de gestion conserve ses tables et ses formulaires natifs.
+
+Les surfaces utilisent un papier sombre à nuance bordeaux, un ivoire chaud et un cuivre clair pour l’action principale. Les liens et contrôles secondaires restent sobres. Les titres éditoriaux utilisent Georgia et les contrôles une sans-serif système. Les dimensions suivent une progression de 4, 8, 12, 16, 24, 32 et 48 px. Les compteurs et dates utilisent des chiffres tabulaires. Les informations de statut sont présentes en texte. Les noms et titres longs restent lisibles.
+
+L’image de salle est une illustration originale générée pour CineVault et compressée localement. Elle indique l’univers de la vidéothèque. Les affiches des fiches gardent leurs sources et attributions propres.
+
+Les routes, liens de secours, formulaires GET et POST, droits, contrôles CSRF et clients API continuent à porter les parcours. JavaScript reste réservé aux améliorations progressives existantes.
+
+## Référence Signature gelée du 12 novembre
+
+Les valeurs ci-dessous décrivent le candidat Signature historique.
 
 Référence canonique pour les prochains lots de présentation. État décrit : WEB
 `7d602d3`, 12 novembre 2026. Ce fichier conserve les choix acceptés ; les
@@ -7,7 +21,7 @@ serveur restent les preuves de l'implémentation. Toute évolution acceptée doi
 garder ce document cohérent avec le produit, sans changer silencieusement sa
 direction ni ses règles métier.
 
-## Identité et densité
+### Identité et densité
 
 **Archive cinématographique contemporaine** : noir chaud, ivoire, ambre,
 titres éditoriaux et contrôles sobres. Le contenu et les tâches structurent
@@ -30,7 +44,7 @@ les champs par tâche : film et synopsis, exemplaire et état, attribution et
 proposition de métadonnées préremplit un formulaire ; elle n'enregistre rien à
 elle seule. Les recommandations montrent leurs raisons et les points reçus.
 
-## Valeurs effectives
+### Valeurs effectives
 
 La cascade CSS contient des règles historiques puis les blocs CineVault 2.
 Lire les dernières règles applicables avant de réutiliser une valeur.
@@ -58,7 +72,7 @@ Le descriptif d'infrastructure v1, référencé au commit `f3d10cb`, précède c
 état. Ses tailles et mesures de contraste datées ne décrivent pas automatiquement
 la présentation v2 et ne doivent pas être recopiées comme mesures actuelles.
 
-## Composants et adaptation
+### Composants et adaptation
 
 Conserver liens pour naviguer, boutons pour agir, labels associés aux champs,
 `fieldset`/`legend` pour les groupes, listes et tableaux avec leurs intitulés.
@@ -94,7 +108,7 @@ Contrôler 320, 390, 768 et 1280 px, textes longs, états vides et erreurs : ces
 largeurs sont des points de vérification, pas une garantie universelle de reflow.
 Conserver la règle `prefers-reduced-motion: reduce` existante.
 
-## États métier et médias
+### États métier et médias
 
 La fiche place l’état du stock et l’action de prêt avant les crédits de
 l’affiche dans l’ordre clavier. Le nombre d’exemplaires et leurs supports
@@ -127,7 +141,7 @@ charge l'image Wikimedia directement. Sans affiche disponible, utiliser le
 [repli typographique](app/templates/_poster_fallback.html), sans image inventée ;
 le titre complet reste accessible dans le contenu de la fiche ou du catalogue.
 
-## Vérification d'un prochain lot
+### Vérification d'un prochain lot
 
 Suivre les [contrôles qualité](docs/quality.md), puis inspecter les parcours
 touchés, clavier, reflow et états d'erreur. Dater les captures et préciser si

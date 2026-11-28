@@ -120,6 +120,7 @@ def detail(film_id):
         )
     catalogue_url = url_for("pages.catalogue")
     return_to = request.args.get("return_to", catalogue_url)
+    management_view = False
     try:
         target = urlsplit(return_to)
         pairs = parse_qsl(target.query, keep_blank_values=True, max_num_fields=8)
@@ -135,6 +136,9 @@ def detail(film_id):
             and not set(keys) - {"q", "genre", "year", "support", "sort", "limit", "offset", "view"}
             and dict(pairs).get("view", "member") in ("member", "manage")
         )
+        if enterprise() and valid_return and dict(pairs).get("view") == "manage":
+            management_view = bool(g.user and g.user["role"] in ("manager", "admin"))
+            valid_return = management_view
     except ValueError:
         valid_return = False
     if not valid_return:
@@ -145,6 +149,7 @@ def detail(film_id):
         own_reservations=own_reservations,
         own_loans=own_loans,
         return_to=return_to,
+        management_view=management_view,
     )
 
 

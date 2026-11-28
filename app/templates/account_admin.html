@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 {% block title %}Administration · CineVault{% endblock %}
 {% block content %}
-<header class="workspace-head">
-  <h1>Les membres.</h1>
+<header class="workspace-head directory-heading">
+  <h1>Annuaire des membres</h1>
   <p>Un changement de rôle ou de statut ferme les sessions du compte concerné.</p>
 </header>
 <form class="filters workspace-filters directory-filters" method="get" action="{{ url_for('accounts.administration') }}">
@@ -58,7 +58,15 @@
       </form>
     </article>
   {% else %}
-    <div class="empty"><h2>Aucun compte à afficher.</h2><p>{{ 'Essayez un autre identifiant, rôle ou statut.' if filters else 'Aucun résultat n’a été fourni pour cette page.' }}</p></div>
+    <div class="empty">
+      <h2>Aucun compte à afficher.</h2>
+      {% if filters %}
+        <p>Essayez un autre identifiant, rôle ou statut.</p>
+        <a href="{{ url_for('accounts.administration') }}">Effacer les filtres</a>
+      {% elif accounts.offset %}
+        <a href="{{ url_for('accounts.administration') }}">Revenir à la première page</a>
+      {% endif %}
+    </div>
   {% endfor %}
   {% if accounts.offset or accounts.offset+accounts.limit < accounts.total %}
     <nav class="actions pagination" aria-label="Pagination des comptes">

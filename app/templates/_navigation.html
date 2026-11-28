@@ -4,6 +4,9 @@
 {% set endpoint = request.endpoint %}
 {% if management %}
   {% set primary = [(url_for('pages.catalogue',view='manage'),'Inventaire',endpoint == 'pages.catalogue'),(url_for('lending.loan_list',scope='all'),'Emprunts',endpoint == 'lending.loan_list'),(url_for('lending.reservation_list',scope='all'),'Réservations',endpoint == 'lending.reservation_list'),(url_for('insights.dashboard',scope='all'),'Statistiques',endpoint == 'insights.dashboard')] %}
+  {% if g.user.role == 'admin' %}
+    {% set primary = primary + [(url_for('accounts.administration'), 'Annuaire', endpoint == 'accounts.administration')] %}
+  {% endif %}
 {% elif enterprise and g.user %}
   {% set primary = [(url_for('pages.catalogue'),'Catalogue',endpoint == 'pages.catalogue'),(url_for('personal.collection_list'),'Ma collection',endpoint == 'personal.collection_list'),(url_for('insights.dashboard'),'Mon espace',endpoint == 'insights.dashboard')] %}
 {% else %}
@@ -21,7 +24,6 @@
     {% if enterprise and g.user %}
       {% if management %}
         {{ nav_link(url_for('transfer.catalogue'),'Import / export',endpoint == 'transfer.catalogue') }}
-        {% if g.user.role == 'admin' %}{{ nav_link(url_for('accounts.administration'),'Administration',endpoint == 'accounts.administration') }}{% endif %}
         {{ nav_link(url_for('pages.catalogue'),'Espace membre') }}
       {% else %}
         {{ nav_link(url_for('insights.discover'),'Découvrir',endpoint == 'insights.discover') }}

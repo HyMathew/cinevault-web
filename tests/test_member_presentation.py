@@ -147,6 +147,23 @@ def test_filtered_catalogue_return_stays_local(accounts):
     assert b"&lt;script&gt;" in returned.data
 
 
+def test_film_back_uses_inventory_context_only_for_management_roles(accounts):
+    client, api = accounts
+    setup_catalogue(api)
+    query = {"return_to": "/films?view=manage&year=2024"}
+
+    public_page = client.get("/films/film-id", query_string=query).text
+    assert '<div class="back"><a href="/films">' in public_page
+    assert 'class="member-context"' in public_page
+
+    client.set_cookie("cinevault_auth", TOKEN)
+    api.me.return_value = {**PROFILE, "role": "manager"}
+    inventory_page = client.get("/films/film-id", query_string=query).text
+    assert 'href="/films?view=manage&amp;year=2024"' in inventory_page
+    assert 'class="management-context"' in inventory_page
+    assert "Retour à l’inventaire" in inventory_page
+
+
 def test_manager_default_lending_context_agrees_with_scope(accounts):
     client, api = accounts
     setup_catalogue(api)

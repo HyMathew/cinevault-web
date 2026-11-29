@@ -1,10 +1,11 @@
 {% extends 'base.html' %}{% block title %}{{ film.titre }} · CineVault{% endblock %}
-{% from '_cinema_media.html' import credits, demo_image, poster_image with context %}
+{% from '_cinema_media.html' import chroma_key, credits, demo_image, poster_image with context %}
 {% block content %}
 {% set media = demo_media_for(film) %}
 {% set has_poster = (media and media.poster) or film.poster %}
 <div class="back"><a href="{{ return_to }}">← {{ return_label }}</a></div>
-<article class="member-detail" data-poster="{{ 'available' if has_poster else 'missing' }}"{% if media and media.backdrop %} data-chroma="{{ media.backdrop.variants[-1].path }}"{% endif %}>
+{% set chroma = chroma_key(media, still=true) %}
+<article class="member-detail" data-poster="{{ 'available' if has_poster else 'missing' }}"{% if chroma %} data-chroma="{{ chroma }}"{% endif %}>
   {% if media and media.backdrop %}<div class="film-scene">{{ demo_image(media.backdrop, eager=true, sizes="100vw") }}</div>{% endif %}
   <header class="film-heading">
     {% if has_poster %}<div class="cinema-poster detail-poster movie-poster" data-director-poster="{{ film.id }}">{{ poster_image(film, media, '(max-width: 600px) 104px, 208px', 'Affiche de ' ~ film.titre, eager=true) }}</div>{% endif %}

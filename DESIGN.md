@@ -1,5 +1,11 @@
 # CineVault · The Final Cut
 
+## Chroma · Magnum Opus
+
+Chroma associe une palette précalculée à l’empreinte des médias du démonstrateur. Les 60 affiches et 10 photogrammes éligibles produisent 70 règles de style. Le Spotlight et la fiche emploient le photogramme en priorité. La collection et le boîtier emploient l’affiche présente. Le fond du Spotlight accompagne la transition. Sous mouvement réduit, le nouveau fond est immédiat.
+
+La couleur est réservée aux surfaces et aux accents éditoriaux. Les libellés et couleurs de circulation restent ceux de l’interface. Les médias absents, à faible couleur ou incompatibles utilisent une palette neutre. Le navigateur reçoit une feuille CSS locale sur les routes concernées en mode démonstration. La palette est résolue selon le contenu vérifié de l’image et ne dépend d’aucun style injecté dans le HTML.
+
 The Final Cut rapproche le photogramme projeté et la notice de prêt dans un diptyque. Une palette bornée par image colore le fond éditorial. L’Atlas représente les effectifs et les lacunes du fonds. L’étagère privilégie les actions directes et réserve le boîtier en relief à une consultation explicite. Le Studio rassemble les files de travail et la disponibilité de l’inventaire.
 
 Le [référentiel de départ](docs/design/FINAL_CUT_BASELINE.md) et le [système de mouvement The Final Cut](docs/design/FINAL_CUT_MOTION_SYSTEM.md) décrivent la progression.

@@ -36,6 +36,8 @@
     metadata = card.querySelector(".collector-film-meta").textContent.trim();
     supports = card.querySelector(".collector-format").textContent.trim();
     model.dataset.support = caseFace.dataset.support;
+    if (caseFace.dataset.chroma) model.dataset.chroma = caseFace.dataset.chroma;
+    else delete model.dataset.chroma;
     heading.textContent = film;
     for (const node of dialog.querySelectorAll("[data-vault-title]")) node.textContent = film;
     for (const node of dialog.querySelectorAll("[data-vault-support]")) node.textContent = supports;
@@ -59,6 +61,7 @@
   image.addEventListener("error", () => {
     if (!hasPoster) return;
     hasPoster = false;
+    delete model.dataset.chroma;
     image.hidden = true;
     monogram.hidden = false;
     if (model.dataset.vaultFace === "front") showFace("front");

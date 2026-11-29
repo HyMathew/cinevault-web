@@ -40,6 +40,7 @@
     if (ticket !== selection) return;
     stopMotion();
     const outgoing = current.querySelector(".cinema-hero-frame img");
+    const previousSurface = getComputedStyle(current).backgroundColor;
     const active = document.activeElement;
     if (current.contains(active)) {
       choices.find(choice => choice.dataset.spotlightChoice === id)?.focus();
@@ -57,8 +58,12 @@
       const options = {duration: 350, easing: "cubic-bezier(.21,.72,.27,1)"};
       const entry = frame.animate([{opacity: 0, transform: "scale(1.045)"}, {opacity: 1, transform: "scale(1)"}], options);
       const exit = outgoing.animate([{transform: "scale(1)"}, {transform: "scale(1.018)"}], options);
+      const surface = next.animate([
+        {backgroundColor: previousSurface},
+        {backgroundColor: getComputedStyle(next).backgroundColor},
+      ], options);
       entry.finished.then(() => outgoing.remove(), () => {});
-      animations = [entry, exit];
+      animations = [entry, exit, surface];
     }
   }
 

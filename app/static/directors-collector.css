@@ -58,7 +58,7 @@
   display: grid;
   grid-template-rows: minmax(1.15rem, auto) auto;
   color: var(--rack-text);
-  background: var(--rack-surface);
+  background: var(--chroma-surface, var(--rack-surface));
   border: 1px solid var(--case-edge);
   border-inline-start: .4rem solid var(--case-edge);
   border-radius: .25rem;
@@ -169,7 +169,7 @@
   display: grid;
   backface-visibility: hidden;
   overflow: hidden;
-  background: #3e3038;
+  background: var(--chroma-surface, #3e3038);
   color: var(--rack-text);
   border: 1px solid var(--case-edge);
   border-radius: .19rem;

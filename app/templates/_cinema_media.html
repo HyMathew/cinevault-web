@@ -18,6 +18,13 @@
   {% endif %}
 {%- endmacro %}
 
+{% macro chroma_key(media, still=false) -%}
+  {%- if media -%}
+    {%- set picture = (media.backdrop if still and media.backdrop else media.poster) -%}
+    {%- if picture -%}{{ picture.variants[0].sha256 }}{%- endif -%}
+  {%- endif -%}
+{%- endmacro %}
+
 {% macro credits(media, poster=false, backdrop=false) -%}
   {% if media and ((poster and media.poster) or (backdrop and media.backdrop)) %}
     <details class="cinema-credits">

@@ -79,6 +79,9 @@ def test_demo_media_bind_by_identity_and_only_serve_allowlisted_webp(tmp_path):
     page = client.get("/")
     assert page.status_code == 200
     assert b"/demo-media/fixture-320.webp" in page.data
+    assert b"/static/demo-chroma.css" in page.data
+    digest = manifest["films"]["fixture"]["poster"]["variants"][0]["sha256"]
+    assert f'data-chroma="{digest}"'.encode() in page.data
     assert b"comptes de test" in page.data
     assert b"manifest.json" not in page.data
     with client.get("/demo-media/fixture-320.webp") as image:

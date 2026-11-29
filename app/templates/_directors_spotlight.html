@@ -1,7 +1,8 @@
-{% from '_cinema_media.html' import credits, demo_image, poster_image with context %}
+{% from '_cinema_media.html' import chroma_key, credits, demo_image, poster_image with context %}
 {% macro spotlight_panel(film, initial=false) -%}
   {% set media = demo_media_for(film) if film else none %}
-  <div class="spotlight-panel{{ ' spotlight-panel--still' if media and media.backdrop else '' }}" data-spotlight-panel="{{ film.id if film else '' }}"{% if media and media.backdrop %} data-chroma="{{ media.backdrop.variants[-1].path }}"{% endif %}>
+  {% set chroma = chroma_key(media, still=true) %}
+  <div class="spotlight-panel{{ ' spotlight-panel--still' if media and media.backdrop else '' }}" data-spotlight-panel="{{ film.id if film else '' }}"{% if chroma %} data-chroma="{{ chroma }}"{% endif %}>
     {% if media and media.backdrop %}
       <div class="cinema-hero-frame">{{ demo_image(media.backdrop, eager=initial, sizes="(max-width: 760px) 100vw, 62vw") }}</div>
     {% endif %}

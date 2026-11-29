@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% block title %}Ma collection · CineVault{% endblock %}
-{% from '_cinema_media.html' import poster_image with context %}
+{% from '_cinema_media.html' import chroma_key, poster_image with context %}
 {% block content %}
 <div class="collector-room">
   {% set kind = query.get('kind') %}
@@ -63,11 +63,12 @@
     {% for entry in result.entries %}
       {% set movie = result.movies[entry.movie_id] %}
       {% set media = demo_media_for(movie) %}
+      {% set chroma = chroma_key(media) %}
       {% set detail = url_for('pages.detail', film_id=movie.id) %}
       {% set physical = entry.supports|select('in', ('blu-ray', 'dvd', 'vhs'))|list %}
       <li>
         <article class="collection-entry">
-          <div class="collector-case" aria-hidden="true"{% if physical %} data-support="{{ physical[0] }}"{% endif %}>
+          <div class="collector-case" aria-hidden="true"{% if physical %} data-support="{{ physical[0] }}"{% endif %}{% if chroma %} data-chroma="{{ chroma }}"{% endif %}>
             {% if physical %}<span class="collector-format">{% for support in physical %}{{ supports.get(support, support) }}{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}
             <div class="cinema-poster">{{ poster_image(dict(movie, poster=posters.get(movie.id)), media, '64px' if view == 'list' else '(max-width: 680px) 40vw, 230px') }}</div>
           </div>

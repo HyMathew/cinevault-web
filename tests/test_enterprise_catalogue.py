@@ -72,19 +72,34 @@ def test_atlas_exposes_gaps_and_keeps_decade_filter_local(accounts):
 
 def test_screening_skips_unknown_duration_and_reads_public_stock(accounts, monkeypatch):
     client, api = accounts
-    short = {**FILM, "id": "short", "titre": "Court", "available_count": 1,
-             "availability_by_support": {"blu-ray": 1}}
-    unknown = {**short, "id": "unknown", "titre": "Duree inconnue"}
-    reserved = {**short, "id": "reserved", "titre": "Reserve", "available_count": 0,
-                "availability_by_support": {"blu-ray": 0}}
-    dvd = {**reserved, "id": "dvd", "titre": "DVD seulement", "available_count": 1}
-    unchecked = {**FILM, "id": "unchecked", "titre": "Sans stock par support",
-                 "available_count": 1}
-    api.search.return_value = {
-        "films": [short, unknown, reserved, dvd, unchecked], "total": 5, "limit": 100, "offset": 0,
+    short = {
+        **FILM,
+        "id": "short",
+        "titre": "Court",
+        "available_count": 1,
+        "availability_by_support": {"blu-ray": 1},
     }
-    monkeypatch.setitem(client.application.jinja_env.globals, "demo_media_for",
-                        lambda film: {"runtime": 12} if film["id"] != "unknown" else None)
+    unknown = {**short, "id": "unknown", "titre": "Duree inconnue"}
+    reserved = {
+        **short,
+        "id": "reserved",
+        "titre": "Reserve",
+        "available_count": 0,
+        "availability_by_support": {"blu-ray": 0},
+    }
+    dvd = {**reserved, "id": "dvd", "titre": "DVD seulement", "available_count": 1}
+    unchecked = {**FILM, "id": "unchecked", "titre": "Sans stock par support", "available_count": 1}
+    api.search.return_value = {
+        "films": [short, unknown, reserved, dvd, unchecked],
+        "total": 5,
+        "limit": 100,
+        "offset": 0,
+    }
+    monkeypatch.setitem(
+        client.application.jinja_env.globals,
+        "demo_media_for",
+        lambda film: {"runtime": 12} if film["id"] != "unknown" else None,
+    )
     page = client.get("/seance?duration=20&available=1&support=blu-ray")
     assert page.status_code == 200
     assert b"12 min sur 20 min" in page.data and b"1 film pour cette" in page.data

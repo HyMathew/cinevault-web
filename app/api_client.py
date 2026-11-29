@@ -236,8 +236,12 @@ class APIClient:
         return result
 
     def search(
-        self, include_posters=False, *, include_availability=False,
-        include_availability_by_support=False, **query,
+        self,
+        include_posters=False,
+        *,
+        include_availability=False,
+        include_availability_by_support=False,
+        **query,
     ):
         params = {key: value for key, value in query.items() if value != ""}
         projection = None
@@ -252,10 +256,9 @@ class APIClient:
                 )
             except APIError as exc:
                 legacy = exc.fields == {"query": "Paramètres invalides."}
-                unknown_projection = (
-                    include_availability_by_support
-                    and exc.fields == {"include": "Projection inconnue."}
-                )
+                unknown_projection = include_availability_by_support and exc.fields == {
+                    "include": "Projection inconnue."
+                }
                 if exc.status != 422 or not (legacy or unknown_projection):
                     raise
                 result = self.request("GET", "/api/v1/movies", params=params)
@@ -279,7 +282,8 @@ class APIClient:
                     and isinstance(counts, dict)
                     and counts.keys() == SUPPORTS.keys()
                     and all(
-                        type(count) is int and 0 <= count <= limit
+                        type(count) is int
+                        and 0 <= count <= limit
                         and (not count or support in film["copy_supports"])
                         for support, count in counts.items()
                     )

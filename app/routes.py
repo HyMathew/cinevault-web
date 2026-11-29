@@ -118,19 +118,29 @@ def home():
 def explorer():
     if not enterprise():
         abort(404)
-    if set(request.args) - ATLAS_QUERY_KEYS or any(len(request.args.getlist(key)) != 1 for key in request.args):
+    if set(request.args) - ATLAS_QUERY_KEYS or any(
+        len(request.args.getlist(key)) != 1 for key in request.args
+    ):
         abort(422)
     query = {key: value for key, value in request.args.items() if value}
     decade = query.get("decade")
     available = query.get("available")
-    if decade and (not decade.isascii() or not decade.isdecimal() or len(decade) != 4
-                   or not 1880 <= int(decade) <= 2100 or int(decade) % 10):
+    if decade and (
+        not decade.isascii()
+        or not decade.isdecimal()
+        or len(decade) != 4
+        or not 1880 <= int(decade) <= 2100
+        or int(decade) % 10
+    ):
         abort(422)
     if available and available != "1":
         abort(422)
     support = query.get("support")
     result = api().search(
-        include_availability=True, include_posters=True, sort="year", limit=100,
+        include_availability=True,
+        include_posters=True,
+        sort="year",
+        limit=100,
         **({"include_availability_by_support": True} if support else {}),
         **{key: value for key, value in query.items() if key not in ("decade", "available")},
     )
@@ -147,9 +157,16 @@ def explorer():
         if not decade or period == int(decade):
             decades.setdefault(period, []).append(film)
     return render_template(
-        "directors_explorer.html", **result, decades=decades, query=query, counts=counts,
-        stock=stock, unknown_stock=unknown_stock,
-        periods=periods, peak=max(counts.values(), default=0), filtered_count=len(films),
+        "directors_explorer.html",
+        **result,
+        decades=decades,
+        query=query,
+        counts=counts,
+        stock=stock,
+        unknown_stock=unknown_stock,
+        periods=periods,
+        peak=max(counts.values(), default=0),
+        filtered_count=len(films),
         overview_complete=result["offset"] == 0 and result["total"] <= result["limit"],
     )
 
@@ -164,7 +181,9 @@ def availability_for(films, support):
 def screening():
     if not enterprise():
         abort(404)
-    if set(request.args) - SCREENING_QUERY_KEYS or any(len(request.args.getlist(key)) != 1 for key in request.args):
+    if set(request.args) - SCREENING_QUERY_KEYS or any(
+        len(request.args.getlist(key)) != 1 for key in request.args
+    ):
         abort(422)
     query = {key: value for key, value in request.args.items() if value}
     duration = query.get("duration")
@@ -180,7 +199,10 @@ def screening():
     stock = {}
     if query:
         result = api().search(
-            include_availability=True, include_posters=True, sort="-year", limit=100,
+            include_availability=True,
+            include_posters=True,
+            sort="-year",
+            limit=100,
             **({"include_availability_by_support": True} if support else {}),
             **{key: value for key, value in query.items() if key in ("genre", "support", "year")},
         )

@@ -11,21 +11,24 @@ def test_only_static_frontend_assets_negotiate_gzip():
     })
     client = app.test_client()
     resource = "/static/overdrive.css"
-    compressed = client.get(resource, headers={"Accept-Encoding": "gzip"})
-    identity = client.get(resource, headers={"Accept-Encoding": "gzip;q=0.3, identity;q=1"})
-    assert compressed.headers["Content-Encoding"] == "gzip"
-    assert "Content-Encoding" not in identity.headers
-    assert compressed.headers["Vary"] == identity.headers["Vary"] == "Accept-Encoding"
-    assert gzip.decompress(compressed.data) == identity.data
-    assert compressed.headers["ETag"] != identity.headers["ETag"]
+    with (
+        client.get(resource, headers={"Accept-Encoding": "gzip"}) as compressed,
+        client.get(resource, headers={"Accept-Encoding": "gzip;q=0.3, identity;q=1"}) as identity,
+    ):
+        assert compressed.headers["Content-Encoding"] == "gzip"
+        assert "Content-Encoding" not in identity.headers
+        assert compressed.headers["Vary"] == identity.headers["Vary"] == "Accept-Encoding"
+        assert gzip.decompress(compressed.data) == identity.data
+        assert compressed.headers["ETag"] != identity.headers["ETag"]
+        etag, prefix = compressed.headers["ETag"], identity.data[:10]
     cached = client.get(resource, headers={
         "Accept-Encoding": "gzip",
-        "If-None-Match": compressed.headers["ETag"],
+        "If-None-Match": etag,
     })
     assert cached.status_code == 304 and cached.headers["Vary"] == "Accept-Encoding"
-    part = client.get(resource, headers={"Accept-Encoding": "gzip", "Range": "bytes=0-9"})
-    assert part.status_code == 206 and part.data == identity.data[:10]
-    assert "Content-Encoding" not in part.headers
+    with client.get(resource, headers={"Accept-Encoding": "gzip", "Range": "bytes=0-9"}) as part:
+        assert part.status_code == 206 and part.data == prefix
+        assert "Content-Encoding" not in part.headers
 
     login = client.get("/connexion", headers={"Accept-Encoding": "gzip"})
     assert login.status_code == 200 and "Content-Encoding" not in login.headers

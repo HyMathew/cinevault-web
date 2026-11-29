@@ -81,10 +81,10 @@ def test_demo_media_bind_by_identity_and_only_serve_allowlisted_webp(tmp_path):
     assert b"/demo-media/fixture-320.webp" in page.data
     assert b"comptes de test" in page.data
     assert b"manifest.json" not in page.data
-    image = client.get("/demo-media/fixture-320.webp")
-    assert image.status_code == 200
-    assert image.mimetype == "image/webp"
-    assert image.headers["X-Content-Type-Options"] == "nosniff"
+    with client.get("/demo-media/fixture-320.webp") as image:
+        assert image.status_code == 200
+        assert image.mimetype == "image/webp"
+        assert image.headers["X-Content-Type-Options"] == "nosniff"
     assert client.get("/demo-media/unknown.webp").status_code == 404
     assert client.get("/recherche/films?q=film").json["films"][0]["poster_url"] == (
         "/demo-media/fixture-320.webp"

@@ -29,7 +29,7 @@
       {% if not overview_complete %}<p>Sélection calculée sur les 100 résultats les plus récents. Affinez le genre, l’année ou le support pour consulter plus précisément le fonds.</p>{% endif %}
       {% if match_count > matches|length %}<p>Les {{ matches|length }} premiers films par année de sortie sont affichés.</p>{% endif %}
       {% if unknown_duration %}<p>{{ unknown_duration }} film{{ 's' if unknown_duration != 1 }} écarté{{ 's' if unknown_duration != 1 }} dont la durée n’est pas renseignée.</p>{% endif %}
-      {% if query.get('support') and query.get('available') %}<p>Le support figure au catalogue. L’exemplaire libre peut être sur un autre support.</p>{% endif %}
+      {% if query.get('available') and unknown_stock %}<p>Certains films ont une disponibilité inconnue et sont écartés de la sélection.</p>{% endif %}
       {% if matches %}
         <ul class="screening-programme">
           {% for film in matches %}
@@ -44,7 +44,10 @@
                   {% if query.get('genre') %}<li>Genre {{ query.genre }}</li>{% endif %}
                   {% if query.get('year') %}<li>Sorti en {{ film.annee }}</li>{% endif %}
                   {% if query.get('support') %}<li>{{ supports[query.support] }} au catalogue</li>{% endif %}
-                  {% if film.available_count is defined and film.available_count > 0 %}<li>{{ film.available_count }} exemplaire{{ 's' if film.available_count != 1 }} libre{{ 's' if film.available_count != 1 }}</li>{% endif %}
+                  {% set free = stock[film.id] %}
+                  {% if free %}
+                    <li>{{ free }} exemplaire{{ 's' if free != 1 }} libre{{ 's' if free != 1 }}{% if query.get('support') %} en {{ supports[query.support] }}{% endif %}</li>
+                  {% endif %}
                 </ul>
               </div>
             </li>

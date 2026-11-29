@@ -10,6 +10,7 @@ from urllib.parse import quote, urlsplit
 import requests
 from flask import has_request_context, request
 
+from .forms import SUPPORTS
 from .response_contracts import _text, allows_no_content, related_movies, valid_response
 from .telemetry import record_api_request_id
 
@@ -234,16 +235,28 @@ class APIClient:
             result["external_id"] = data["external_id"]
         return result
 
-    def search(self, include_posters=False, *, include_availability=False, **query):
+    def search(
+        self, include_posters=False, *, include_availability=False,
+        include_availability_by_support=False, **query,
+    ):
         params = {key: value for key, value in query.items() if value != ""}
-        if include_availability:
+        projection = None
+        if include_availability_by_support is True:
+            projection = "availability-by-support"
+        elif include_availability:
+            projection = "availability"
+        if projection:
             try:
                 result = self.request(
-                    "GET", "/api/v1/movies", params={**params, "include": "availability"}
+                    "GET", "/api/v1/movies", params={**params, "include": projection}
                 )
             except APIError as exc:
-                # Older APIs reject the unknown include parameter before reading any films.
-                if exc.status != 422 or exc.fields != {"query": "Paramètres invalides."}:
+                legacy = exc.fields == {"query": "Paramètres invalides."}
+                unknown_projection = (
+                    include_availability_by_support
+                    and exc.fields == {"include": "Projection inconnue."}
+                )
+                if exc.status != 422 or not (legacy or unknown_projection):
                     raise
                 result = self.request("GET", "/api/v1/movies", params=params)
         else:
@@ -252,11 +265,26 @@ class APIClient:
             self.movie_view(m, summary=result["copy_summaries"][m["id"]]) for m in result["movies"]
         ]
         availability = result.get("availability")
-        if include_availability and isinstance(availability, dict):
-            for film in films:
+        per_support = result.get("availability_by_support")
+        for film in films:
+            if projection and isinstance(availability, dict):
                 count = availability.get(film["id"])
                 if type(count) is int and 0 <= count <= film["copy_count"]:
                     film["available_count"] = count
+            if include_availability_by_support and isinstance(per_support, dict):
+                counts = per_support.get(film["id"])
+                limit = film.get("available_count")
+                if (
+                    limit is not None
+                    and isinstance(counts, dict)
+                    and counts.keys() == SUPPORTS.keys()
+                    and all(
+                        type(count) is int and 0 <= count <= limit
+                        and (not count or support in film["copy_supports"])
+                        for support, count in counts.items()
+                    )
+                ):
+                    film["availability_by_support"] = counts
         if include_posters:
             posters = self.posters([film["id"] for film in films if film.get("external_source")])
             for film in films:

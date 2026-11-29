@@ -17,7 +17,7 @@
     <label class="atlas-check"><input type="checkbox" name="available" value="1"{% if query.get('available') %} checked{% endif %}> Film empruntable</label>
     <button class="button primary">Appliquer</button>
   </form>
-  {% if query.get('support') and query.get('available') %}<p class="director-explorer-count">Le support figure au catalogue. L’exemplaire libre peut être sur un autre support.</p>{% endif %}
+  {% if query.get('available') and unknown_stock %}<p class="director-explorer-count">Certains films ont une disponibilité inconnue et sont écartés des résultats.</p>{% endif %}
   {% if counts %}
     <section class="atlas-map" aria-labelledby="atlas-map-title">
       <h2 id="atlas-map-title">{{ 'Répartition des films' if overview_complete else 'Répartition sur cette page' }}</h2>
@@ -55,7 +55,7 @@
               <div class="cinema-card-copy">
                 <h4><a class="cinema-card-link" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.explorer', **query)) }}">{{ film.titre }}</a></h4>
                 <p>{{ film.annee }} <span>{{ film.realisateur }}</span></p>
-                {% if film.available_count is defined and film.available_count %}<p class="director-available">Disponible au prêt</p>{% endif %}
+                {% if stock[film.id] %}<p class="director-available">Disponible au prêt{% if query.get('support') %} en {{ supports[query.support] }}{% endif %}</p>{% endif %}
               </div>
             </li>
           {% endfor %}

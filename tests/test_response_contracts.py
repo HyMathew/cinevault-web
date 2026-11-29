@@ -220,6 +220,45 @@ def test_availability_opt_in_keeps_real_filter_errors_visible(monkeypatch):
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize("dvd_count", [0, True, 2])
+def test_screening_ignores_global_or_unvalidated_stock_for_a_support(monkeypatch, dvd_count):
+    identity = MOVIE["id"]
+    valid_projection = dvd_count == 0
+    valid_counts = {"numerique": 0, "dvd": dvd_count, "blu-ray": 1, "vhs": 0, "autre": 0}
+    body = {
+        **MOVIES,
+        "movies": [MOVIE],
+        "copy_summaries": {identity: {"count": 2, "supports": ["blu-ray", "dvd"]}},
+        "availability": {identity: 1},
+        "availability_by_support": {identity: valid_counts},
+        "total": 1,
+    }
+    calls = catalogue_transport(monkeypatch, [(200, body)])
+    result = web_client(True).get("/seance?support=blu-ray&available=1")
+    assert result.status_code == 200
+    assert ("Synthetic film" in result.text) is valid_projection
+    assert ("disponibilité inconnue" in result.text) is not valid_projection
+    assert calls[0][2]["include"] == "availability-by-support"
+
+
+def test_screening_of_an_old_api_reports_unknown_support_availability(monkeypatch):
+    identity = MOVIE["id"]
+    body = {
+        **MOVIES,
+        "movies": [MOVIE],
+        "copy_summaries": {identity: {"count": 1, "supports": ["dvd"]}},
+        "total": 1,
+    }
+    rejected = {
+        "error": {"message": "Données invalides.", "fields": {"include": "Projection inconnue."}}
+    }
+    calls = catalogue_transport(monkeypatch, [(422, rejected), (200, body)])
+    result = web_client(True).get("/seance?support=dvd&available=1")
+    assert result.status_code == 200
+    assert "Synthetic film" not in result.text and "disponibilité inconnue" in result.text
+    assert calls[1][2] == {"sort": "-year", "limit": 100, "support": "dvd"}
+
+
 @pytest.mark.parametrize(
     "payload",
     [[], {**MOVIES, "offset": None}, {**MOVIES, "movies": [{"id": "missing-title"}]}],

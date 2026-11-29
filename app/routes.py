@@ -128,13 +128,17 @@ def explorer():
         abort(422)
     if available and available != "1":
         abort(422)
+    support = query.get("support")
     result = api().search(
         include_availability=True, include_posters=True, sort="year", limit=100,
+        **({"include_availability_by_support": True} if support else {}),
         **{key: value for key, value in query.items() if key not in ("decade", "available")},
     )
     films = result["films"]
+    stock = availability_for(films, support)
+    unknown_stock = any(count is None for count in stock.values())
     if available:
-        films = [film for film in films if film.get("available_count", 0) > 0]
+        films = [film for film in films if stock[film["id"]]]
     counts = Counter(film["annee"] // 10 * 10 for film in films)
     periods = range(min(counts), max(counts) + 10, 10) if counts else ()
     decades = {}
@@ -144,9 +148,16 @@ def explorer():
             decades.setdefault(period, []).append(film)
     return render_template(
         "directors_explorer.html", **result, decades=decades, query=query, counts=counts,
+        stock=stock, unknown_stock=unknown_stock,
         periods=periods, peak=max(counts.values(), default=0), filtered_count=len(films),
         overview_complete=result["offset"] == 0 and result["total"] <= result["limit"],
     )
+
+
+def availability_for(films, support):
+    if support:
+        return {film["id"]: film.get("availability_by_support", {}).get(support) for film in films}
+    return {film["id"]: film.get("available_count") for film in films}
 
 
 @pages.get("/seance")
@@ -158,6 +169,7 @@ def screening():
     query = {key: value for key, value in request.args.items() if value}
     duration = query.get("duration")
     available = query.get("available")
+    support = query.get("support")
     if duration and duration not in ("20", "45", "90", "120"):
         abort(422)
     if available and available != "1":
@@ -165,15 +177,18 @@ def screening():
     matches = []
     unknown_duration = 0
     overview_complete = True
+    stock = {}
     if query:
         result = api().search(
             include_availability=True, include_posters=True, sort="-year", limit=100,
+            **({"include_availability_by_support": True} if support else {}),
             **{key: value for key, value in query.items() if key in ("genre", "support", "year")},
         )
         overview_complete = result["total"] <= result["limit"]
         artwork = current_app.jinja_env.globals["demo_media_for"]
+        stock = availability_for(result["films"], support)
         for film in result["films"]:
-            if available and not film.get("available_count"):
+            if available and not stock[film["id"]]:
                 continue
             media = artwork(film)
             runtime = media.get("runtime") if media else None
@@ -184,6 +199,7 @@ def screening():
                 matches.append(film)
     return render_template(
         "final_screening.html", query=query, matches=matches[:12], match_count=len(matches),
+        stock=stock, unknown_stock=any(count is None for count in stock.values()),
         unknown_duration=unknown_duration, overview_complete=overview_complete,
     )
 

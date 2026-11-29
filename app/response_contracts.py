@@ -49,21 +49,41 @@ def _page(value):
     return _fields(value, total=_integer, limit=_integer, offset=_integer)
 
 
+def _edition(value):
+    return _fields(value, id=_text, label=_text, support=_text) and all(
+        key not in value or check(value[key])
+        for key, check in (("publisher", _text), ("publication_year", _integer), ("ean", _text))
+    )
+
+
 def _movie(value):
-    return _fields(
-        value,
-        id=_text,
-        title=_text,
-        year=_integer,
-        director=_text,
-        actors=_array(_text),
-        synopsis=_text,
-        genres=_array(_text),
-        _etag=_text,
-    ) and (
-        "external_source" not in value
-        or value["external_source"] is None
-        or _fields(value["external_source"], qid=_text, revision=_integer, retrieved_at=_integer)
+    return (
+        _fields(
+            value,
+            id=_text,
+            title=_text,
+            year=_integer,
+            director=_text,
+            actors=_array(_text),
+            synopsis=_text,
+            genres=_array(_text),
+            _etag=_text,
+        )
+        and (
+            "external_source" not in value
+            or value["external_source"] is None
+            or _fields(
+                value["external_source"], qid=_text, revision=_integer, retrieved_at=_integer
+            )
+        )
+        and (
+            "editions" not in value
+            or (
+                _array(_edition)(value["editions"])
+                and len(value["editions"]) <= 40
+                and len({item["id"] for item in value["editions"]}) == len(value["editions"])
+            )
+        )
     )
 
 
@@ -103,7 +123,7 @@ def _legacy_movie(value):
 def _copy(value):
     return _fields(
         value, id=_text, movie_id=_text, support=_text, location=_text, condition=_text, _etag=_text
-    )
+    ) and ("edition_id" not in value or _text(value["edition_id"]))
 
 
 def _profile(value):

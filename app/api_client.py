@@ -225,6 +225,7 @@ class APIClient:
             "copy_count": summary["count"],
             "copy_supports": summary["supports"],
             "copies": copies or [],
+            "editions": movie.get("editions", []),
         } | ({"external_source": movie["external_source"]} if "external_source" in movie else {})
 
     @staticmethod
@@ -239,6 +240,8 @@ class APIClient:
         }
         if "external_id" in data:
             result["external_id"] = data["external_id"]
+        if "editions" in data:
+            result["editions"] = data["editions"]
         return result
 
     def search(

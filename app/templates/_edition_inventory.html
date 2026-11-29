@@ -1,0 +1,67 @@
+<section class="film-copies director-editions" id="editions" aria-labelledby="editions-title">
+  <h2 id="editions-title">Éditions et exemplaires</h2>
+  <p>{{ film.copy_count }} exemplaire{{ 's' if film.copy_count != 1 else '' }} de cette œuvre dans la vidéothèque.</p>
+  {% if edition_inventory %}
+    <nav class="edition-jump" aria-label="Accès par édition et exemplaire">
+      <ul class="director-supports">
+        {% for group in edition_inventory %}
+          <li><a href="#{{ group.anchor }}">{{ group.edition.label if group.edition else supports.get(group.support, group.support) ~ ' · édition non renseignée' }}</a></li>
+        {% endfor %}
+      </ul>
+      {% if film.copy_count %}
+        <ol class="edition-copy-index" aria-label="Exemplaires">
+          {% for group in edition_inventory %}
+            {% for entry in group.entries %}
+              <li><a href="#exemplaire-{{ entry['copy'].id }}">Exemplaire {{ entry.number }}</a></li>
+            {% endfor %}
+          {% endfor %}
+        </ol>
+      {% endif %}
+    </nav>
+  {% endif %}
+  <div class="edition-inventory">
+    {% for group in edition_inventory %}
+      <section class="edition-format" aria-labelledby="{{ group.anchor }}">
+        <header>
+          <h3 id="{{ group.anchor }}" tabindex="-1">{{ group.edition.label if group.edition else 'Édition non renseignée' }}</h3>
+          <p>{{ supports.get(group.support, group.support) }} · {{ group.entries|length }} exemplaire{{ 's' if group.entries|length != 1 else '' }}</p>
+        </header>
+        {% if group.edition %}
+          <p class="edition-publication">{{ group.edition.publisher or 'Éditeur non renseigné' }}{% if group.edition.publication_year %} · {{ group.edition.publication_year }}{% endif %}</p>
+          {% if group.edition.ean %}<p class="edition-publication">EAN <span class="edition-barcode">{{ group.edition.ean }}</span></p>{% endif %}
+          {% if can_manage %}<a class="button secondary" href="{{ url_for('pages.edition_form', film_id=film.id, edition_id=group.edition.id) }}">Modifier cette édition</a>{% endif %}
+        {% endif %}
+        {% for entry in group.entries %}
+          {% set copy = entry['copy'] %}
+          <article class="edition-copy" aria-labelledby="exemplaire-{{ copy.id }}">
+            <h4 id="exemplaire-{{ copy.id }}" tabindex="-1">Exemplaire {{ entry.number }}</h4>
+            <dl>
+              <div><dt>Emplacement</dt><dd>{{ copy.location or 'Non renseigné' }}</dd></div>
+              <div><dt>État matériel</dt><dd>{{ {'unknown':'Non renseigné','good':'Bon état','damaged':'Abîmé'}.get(copy.condition, 'Non renseigné') }}</dd></div>
+            </dl>
+            {% if can_manage %}
+              <div class="actions">
+                <a class="button secondary" href="{{ url_for('pages.copy_form',film_id=film.id,copy_id=copy.id) }}">Modifier cet exemplaire</a>
+                <form method="post" action="{{ url_for('pages.delete_copy',film_id=film.id,copy_id=copy.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="version" value="{{ copy._etag }}">
+                  <button class="button secondary">Retirer cet exemplaire</button>
+                </form>
+              </div>
+            {% endif %}
+          </article>
+        {% else %}
+          <p>Aucun exemplaire enregistré pour cette édition.</p>
+        {% endfor %}
+      </section>
+    {% else %}
+      <div class="empty"><p>Aucun exemplaire enregistré pour ce film.</p></div>
+    {% endfor %}
+  </div>
+  {% if can_manage %}
+    <div class="actions">
+      <a class="button primary" href="{{ url_for('pages.copy_form', film_id=film.id) }}">Ajouter un exemplaire</a>
+      <a class="button secondary" href="{{ url_for('pages.edition_form', film_id=film.id) }}">Ajouter une édition</a>
+    </div>
+  {% endif %}
+</section>

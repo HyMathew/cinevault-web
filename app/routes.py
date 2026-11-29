@@ -1,7 +1,7 @@
 import secrets
 from collections import Counter
 from urllib.parse import parse_qsl, urlsplit
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from flask import (
     Blueprint,
@@ -18,12 +18,22 @@ from flask import (
 
 from .api_client import APIError
 from .atlas import metadata_for, relation_choices
+from .edition_presenter import edition_groups
 from .forms import list_values, validate, validate_names
 
 pages = Blueprint("pages", __name__)
 ATLAS_QUERY_KEYS = {
-    "q", "genre", "year", "support", "offset", "decade", "available",
-    "pivot", "via", "country", "duration",
+    "q",
+    "genre",
+    "year",
+    "support",
+    "offset",
+    "decade",
+    "available",
+    "pivot",
+    "via",
+    "country",
+    "duration",
 }
 SCREENING_QUERY_KEYS = {"genre", "support", "duration", "year", "decade", "available"}
 
@@ -432,6 +442,7 @@ def detail(film_id):
         return_to=return_to,
         return_label=return_label,
         management_view=management_view,
+        edition_inventory=edition_groups(film) if enterprise() else [],
     )
 
 
@@ -587,6 +598,72 @@ def delete(film_id):
     return render_template("delete.html", film=film)
 
 
+@pages.route("/films/<film_id>/editions/nouvelle", methods=["GET", "POST"])
+@pages.route("/films/<film_id>/editions/<edition_id>/modifier", methods=["GET", "POST"])
+def edition_form(film_id, edition_id=None):
+    if not enterprise():
+        abort(404)
+    require_manager()
+    film = api().get(film_id)
+    if film is None:
+        abort(404)
+    editions = film.get("editions", [])
+    existing = next((item for item in editions if item["id"] == edition_id), None)
+    if edition_id and existing is None:
+        abort(404)
+    values, version = existing or {}, film["_etag"]
+    message, status = None, 200
+    if request.method == "POST":
+        values = {
+            key: request.form.get(key, "").strip()
+            for key in ("label", "support", "publisher", "publication_year", "ean")
+        }
+        version = request.form.get("version", "")
+        label, support, year = values["label"], values["support"], values["publication_year"]
+        if (
+            not label
+            or support not in ("dvd", "blu-ray", "vhs", "autre")
+            or (year and (len(year) != 4 or not year.isascii() or not year.isdecimal()))
+        ):
+            message, status = "Vérifiez le libellé, le support et l’année.", 422
+        else:
+            updated = {
+                "id": edition_id or str(uuid4()),
+                "label": label,
+                "support": support,
+                **{field: values[field] for field in ("publisher", "ean") if values[field]},
+            }
+            if year:
+                updated["publication_year"] = int(year)
+            replacement = (
+                [updated if item["id"] == edition_id else item for item in editions]
+                if edition_id
+                else [*editions, updated]
+            )
+            try:
+                api().update(
+                    film_id, {**film, "editions": replacement}, token=auth_token(), version=version
+                )
+            except APIError as exc:
+                if exc.status not in (409, 412, 422, 428, 503):
+                    raise
+                details = exc.fields.get("editions") if exc.status == 422 else None
+                message, status = details or str(exc), exc.status
+            else:
+                return redirect(
+                    url_for("pages.detail", film_id=film_id, _anchor=f"edition-{updated['id']}"),
+                    code=303,
+                )
+    return render_template(
+        "enterprise_edition_form.html",
+        film=film,
+        values=values,
+        version=version,
+        editing=edition_id is not None,
+        message=message,
+    ), status
+
+
 @pages.route("/films/<film_id>/exemplaires/nouveau", methods=["GET", "POST"])
 @pages.route("/films/<film_id>/exemplaires/<copy_id>/modifier", methods=["GET", "POST"])
 def copy_form(film_id, copy_id=None):
@@ -609,6 +686,8 @@ def copy_form(film_id, copy_id=None):
         if not copy_id and not values.get("operation_key"):
             abort(400, description="Rouvrez le formulaire avant de créer un exemplaire.")
         data = {k: request.form.get(k, "") for k in ("support", "location", "condition")}
+        if film.get("editions") and "edition_id" in request.form:
+            data["edition_id"] = request.form["edition_id"] or None
         try:
             if copy_id:
                 api().update_copy(auth_token(), copy_id, data, request.form.get("version", ""))
@@ -622,7 +701,7 @@ def copy_form(film_id, copy_id=None):
             if exc.status not in (422, 409, 412, 428, 503):
                 raise
             message = {
-                422: "Vérifiez les champs.",
+                422: str(exc),
                 409: "Ce formulaire a déjà servi avec d’autres valeurs. Vérifiez la fiche puis ouvrez un nouveau formulaire.",
                 412: "Cet exemplaire a changé. Rechargez-le avant de réessayer.",
                 428: "Rechargez cet exemplaire avant de réessayer.",

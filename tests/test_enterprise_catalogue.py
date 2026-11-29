@@ -54,6 +54,74 @@ def test_public_catalogue_filters_pagination_and_no_management(accounts):
     assert client.get("/films/film-id/modifier").status_code == 403
 
 
+def test_detail_distinguishes_editions_on_the_same_support_and_legacy_stock(accounts):
+    client, api = accounts
+    setup_catalogue(api)
+    original = FILM["copies"][0]
+    api.get.return_value = {
+        **FILM,
+        "editions": [
+            {
+                "id": "restored",
+                "label": "Intégrale restaurée",
+                "support": "blu-ray",
+                "publisher": "Éditeur A",
+                "publication_year": 2004,
+            },
+            {"id": "archive", "label": "Archives", "support": "blu-ray"},
+        ],
+        "copy_count": 3,
+        "copies": [
+            {**original, "id": "copy-a", "edition_id": "restored"},
+            {**original, "id": "copy-b", "location": "B", "edition_id": "archive"},
+            {**original, "id": "copy-old", "location": ""},
+        ],
+    }
+    response = client.get("/films/film-id")
+    assert response.status_code == 200
+    assert (
+        'href="#edition-restored"' in response.text and 'href="#edition-archive"' in response.text
+    )
+    assert "Intégrale restaurée" in response.text and "Archives" in response.text
+    assert "Éditeur A" in response.text and "2004" in response.text
+    assert "Édition non renseignée" in response.text
+    for identifier in ("copy-a", "copy-b", "copy-old"):
+        assert f'href="#exemplaire-{identifier}"' in response.text
+    assert 'href="/films/film-id/modifier"' not in response.text
+
+
+def test_edition_editor_sends_the_film_version_and_keeps_existing_editions(accounts):
+    client, api = accounts
+    setup_catalogue(api)
+    previous = {"id": "restored", "label": "Intégrale restaurée", "support": "blu-ray"}
+    api.get.return_value = {**FILM, "editions": [previous]}
+    route = "/films/film-id/editions/nouvelle"
+    assert client.get(route).status_code == 403
+    api.me.return_value = {**PROFILE, "role": "manager"}
+    client.set_cookie("cinevault_auth", TOKEN)
+    token = csrf(client.get(route))
+    response = client.post(
+        route,
+        data={
+            "csrf_token": token,
+            "version": '"movie-version"',
+            "label": "Dossier d’archives",
+            "support": "blu-ray",
+            "publisher": "",
+            "publication_year": "",
+            "ean": "",
+        },
+    )
+    assert response.status_code == 303
+    sent_id, payload = api.update.call_args.args
+    assert sent_id == "film-id" and payload["titre"] == FILM["titre"]
+    assert payload["editions"][0] == previous
+    new = payload["editions"][1]
+    assert set(new) == {"id", "label", "support"} and new["label"] == "Dossier d’archives"
+    assert new["id"] != previous["id"]
+    assert api.update.call_args.kwargs == {"token": TOKEN, "version": '"movie-version"'}
+
+
 def test_atlas_exposes_gaps_and_keeps_decade_filter_local(accounts):
     client, api = accounts
     older = {**FILM, "id": "older", "titre": "Un film de 1902", "annee": 1902}

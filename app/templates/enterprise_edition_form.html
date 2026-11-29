@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Modifier' if editing else 'Ajouter' }} une édition · CineVault{% endblock %}
+{% block content %}
+<div class="back"><a href="{{ url_for('pages.detail', film_id=film.id, _anchor='editions') }}">← Retour aux éditions de {{ film.titre }}</a></div>
+<section class="management-page compact-page">
+  <header class="workspace-head">
+    <p class="form-context">{{ film.titre }}</p>
+    <h1>{{ 'Modifier l’édition' if editing else 'Ajouter une édition commerciale' }}</h1>
+  </header>
+  {% if message %}<div class="alert" role="alert">{{ message }}</div>{% endif %}
+  <form method="post" class="management-form compact-editor">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="version" value="{{ version }}">
+    <div class="field">
+      <label for="edition-label">Libellé</label>
+      <input id="edition-label" name="label" value="{{ values.get('label', '') }}" maxlength="160" required>
+    </div>
+    <div class="field">
+      <label for="edition-support">Support</label>
+      <select id="edition-support" name="support" required>
+        <option value="">Choisir un support</option>
+        {% for support in ('dvd', 'blu-ray', 'vhs', 'autre') %}
+          <option value="{{ support }}"{% if values.get('support') == support %} selected{% endif %}>{{ supports[support] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="edition-publisher">Éditeur (facultatif)</label>
+      <input id="edition-publisher" name="publisher" value="{{ values.get('publisher', '') }}" maxlength="160">
+    </div>
+    <div class="field">
+      <label for="edition-year">Année de publication (facultative)</label>
+      <input id="edition-year" name="publication_year" value="{{ values.get('publication_year', '') }}" inputmode="numeric" pattern="[0-9]{4}" maxlength="4">
+    </div>
+    <div class="field">
+      <label for="edition-ean">EAN-13 (facultatif)</label>
+      <input id="edition-ean" name="ean" value="{{ values.get('ean', '') }}" inputmode="numeric" pattern="[0-9]{13}" maxlength="13">
+    </div>
+    <button class="button primary">{{ 'Enregistrer' if editing else 'Ajouter l’édition' }}</button>
+    <a class="button secondary" href="{{ url_for('pages.detail', film_id=film.id, _anchor='editions') }}">Annuler</a>
+  </form>
+</section>
+{% endblock %}

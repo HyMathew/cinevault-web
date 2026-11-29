@@ -73,8 +73,8 @@ def test_detail_distinguishes_editions_on_the_same_support_and_legacy_stock(acco
         "copy_count": 3,
         "copies": [
             {**original, "id": "copy-a", "edition_id": "restored"},
-            {**original, "id": "copy-b", "location": "B", "edition_id": "archive"},
             {**original, "id": "copy-old", "location": ""},
+            {**original, "id": "copy-b", "location": "B", "edition_id": "archive"},
         ],
     }
     response = client.get("/films/film-id")
@@ -85,8 +85,8 @@ def test_detail_distinguishes_editions_on_the_same_support_and_legacy_stock(acco
     assert "Intégrale restaurée" in response.text and "Archives" in response.text
     assert "Éditeur A" in response.text and "2004" in response.text
     assert "Édition non renseignée" in response.text
-    for identifier in ("copy-a", "copy-b", "copy-old"):
-        assert f'href="#exemplaire-{identifier}"' in response.text
+    for number, identifier in enumerate(("copy-a", "copy-b", "copy-old"), start=1):
+        assert f'href="#exemplaire-{identifier}">Exemplaire {number}</a>' in response.text
     assert 'href="/films/film-id/modifier"' not in response.text
 
 

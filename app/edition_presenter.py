@@ -12,7 +12,7 @@ def edition_groups(film):
         for item in film.get("editions", [])
     }
     unassigned = {}
-    for number, copy in enumerate(film.get("copies", []), start=1):
+    for copy in film.get("copies", []):
         group = editions.get(copy.get("edition_id"))
         if group is None or group["support"] != copy["support"]:
             support = copy["support"]
@@ -25,5 +25,9 @@ def edition_groups(film):
                     "entries": [],
                 },
             )
-        group["entries"].append({"copy": copy, "number": number})
-    return [*editions.values(), *(unassigned[key] for key in sorted(unassigned))]
+        group["entries"].append({"copy": copy})
+    groups = [*editions.values(), *(unassigned[key] for key in sorted(unassigned))]
+    entries = (entry for group in groups for entry in group["entries"])
+    for number, entry in enumerate(entries, start=1):
+        entry["number"] = number
+    return groups

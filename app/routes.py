@@ -1,6 +1,7 @@
 import secrets
 from collections import Counter
 from urllib.parse import parse_qsl, urlsplit
+from uuid import UUID
 
 from flask import (
     Blueprint,
@@ -16,11 +17,15 @@ from flask import (
 )
 
 from .api_client import APIError
+from .atlas import metadata_for, relation_choices
 from .forms import list_values, validate, validate_names
 
 pages = Blueprint("pages", __name__)
-ATLAS_QUERY_KEYS = {"q", "genre", "year", "support", "offset", "decade", "available"}
-SCREENING_QUERY_KEYS = {"genre", "support", "duration", "year", "available"}
+ATLAS_QUERY_KEYS = {
+    "q", "genre", "year", "support", "offset", "decade", "available",
+    "pivot", "via", "country", "duration",
+}
+SCREENING_QUERY_KEYS = {"genre", "support", "duration", "year", "decade", "available"}
 
 
 def api():
@@ -125,6 +130,10 @@ def explorer():
     query = {key: value for key, value in request.args.items() if value}
     decade = query.get("decade")
     available = query.get("available")
+    duration = query.get("duration")
+    country = query.get("country", "").strip().casefold()
+    pivot_id = query.get("pivot")
+    via = query.get("via")
     if decade and (
         not decade.isascii()
         or not decade.isdecimal()
@@ -133,22 +142,65 @@ def explorer():
         or int(decade) % 10
     ):
         abort(422)
-    if available and available != "1":
+    if (available and available != "1") or (duration and duration not in ("20", "45", "90", "120")):
         abort(422)
+    if len(country) > 80 or (via and not pivot_id):
+        abort(422)
+    pivot, choices, relationship = None, {}, None
+    if pivot_id:
+        try:
+            if str(UUID(pivot_id)) != pivot_id:
+                abort(422)
+        except ValueError:
+            abort(422)
+        pivot = api().atlas_pivot(pivot_id)
+        choices = relation_choices(pivot)
+        via = via or next(iter(choices))
+        relationship = choices.get(via)
+        if relationship is None:
+            abort(422)
+        query["via"] = via
     support = query.get("support")
+    parameters = {
+        key: query[key] for key in ("q", "genre", "year", "support", "offset") if key in query
+    }
+    conflicting_filter = False
+    if relationship:
+        _, value, field = relationship
+        old_value = query.get(field)
+        conflicting_filter = bool(old_value and old_value.strip().casefold() != value.casefold())
+        parameters[field] = value
+        if decade and field != "decade":
+            parameters["decade"] = decade
     result = api().search(
         include_availability=True,
         include_posters=True,
         sort="year",
         limit=100,
         **({"include_availability_by_support": True} if support else {}),
-        **{key: value for key, value in query.items() if key not in ("decade", "available")},
+        **parameters,
     )
-    films = result["films"]
+    if conflicting_filter:
+        result = {**result, "films": [], "total": 0}
+    films = [film for film in result["films"] if film["id"] != pivot_id]
     stock = availability_for(films, support)
     unknown_stock = any(count is None for count in stock.values())
     if available:
         films = [film for film in films if stock[film["id"]]]
+    artwork = current_app.jinja_env.globals["demo_media_for"]
+    metadata = {film["id"]: metadata_for(film, artwork) for film in films}
+    excludes_metadata = 0
+    if country or duration:
+        excludes_metadata = sum(
+            bool((country and not value["country"]) or (duration and value["runtime"] is None))
+            for value in metadata.values()
+        )
+        films = [
+            film
+            for film in films
+            if (not country or (metadata[film["id"]]["country"] or "").casefold() == country)
+            and (not duration or 0 < (metadata[film["id"]]["runtime"] or 0) <= int(duration))
+        ]
     counts = Counter(film["annee"] // 10 * 10 for film in films)
     periods = range(min(counts), max(counts) + 10, 10) if counts else ()
     decades = {}
@@ -164,6 +216,12 @@ def explorer():
         counts=counts,
         stock=stock,
         unknown_stock=unknown_stock,
+        pivot=pivot,
+        choices=choices,
+        relationship=relationship,
+        neighbors=films,
+        metadata=metadata,
+        excludes_metadata=excludes_metadata,
         periods=periods,
         peak=max(counts.values(), default=0),
         filtered_count=len(films),
@@ -189,9 +247,18 @@ def screening():
     duration = query.get("duration")
     available = query.get("available")
     support = query.get("support")
+    decade = query.get("decade")
     if duration and duration not in ("20", "45", "90", "120"):
         abort(422)
     if available and available != "1":
+        abort(422)
+    if decade and (
+        not decade.isascii()
+        or len(decade) != 4
+        or not decade.isdecimal()
+        or not 1880 <= int(decade) <= 2100
+        or int(decade) % 10
+    ):
         abort(422)
     matches = []
     unknown_duration = 0
@@ -204,7 +271,11 @@ def screening():
             sort="-year",
             limit=100,
             **({"include_availability_by_support": True} if support else {}),
-            **{key: value for key, value in query.items() if key in ("genre", "support", "year")},
+            **{
+                key: value
+                for key, value in query.items()
+                if key in ("genre", "support", "year", "decade")
+            },
         )
         overview_complete = result["total"] <= result["limit"]
         artwork = current_app.jinja_env.globals["demo_media_for"]
@@ -329,9 +400,9 @@ def detail(film_id):
     management_view = False
     try:
         target = urlsplit(return_to)
-        pairs = parse_qsl(target.query, keep_blank_values=True, max_num_fields=9)
-        keys = [key for key, _ in pairs]
         destination = paths.get(target.path) if enterprise() or target.path == catalogue_url else None
+        pairs = parse_qsl(target.query, keep_blank_values=True, max_num_fields=len(destination[1]) if destination else 9)
+        keys = [key for key, _ in pairs]
         valid_return = (
             len(request.args.getlist("return_to")) <= 1
             and not any(ord(char) < 32 or ord(char) == 127 for char in return_to)

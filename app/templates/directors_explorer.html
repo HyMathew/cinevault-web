@@ -5,19 +5,43 @@
   <header class="director-explorer-head atlas-header">
     <div>
       <h1>Atlas du cinéma</h1>
-      <p>Parcourez la collection par époque. La carte indique aussi les décennies absentes du fonds.</p>
+      <p>Parcourez le fonds par époque, puis suivez les liens d’un film par ses crédits, son genre ou sa décennie.</p>
     </div>
     <a class="button secondary" href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a>
   </header>
-  <form class="filters workspace-filters atlas-filters" aria-label="Filtres de l’Atlas">
+  <details class="atlas-filter-panel">
+    <summary>Filtres de l’Atlas</summary>
+    <form class="filters workspace-filters atlas-filters" aria-label="Filtres de l’Atlas" action="{{ url_for('pages.explorer') }}{{ '#liens-de-film' if pivot else '#films-par-epoque' }}">
+    {% for key in ('pivot', 'via', 'decade') if query.get(key) %}<input type="hidden" name="{{ key }}" value="{{ query[key] }}">{% endfor %}
     <div><label for="atlas-query">Titre, réalisateur ou acteur</label><input id="atlas-query" name="q" type="search" maxlength="200" value="{{ query.get('q', '') }}"></div>
     <div><label for="atlas-genre">Genre</label><input id="atlas-genre" name="genre" maxlength="80" value="{{ query.get('genre', '') }}"></div>
     <div><label for="atlas-year">Année</label><input id="atlas-year" name="year" type="number" min="1888" max="2100" value="{{ query.get('year', '') }}"></div>
     <div><label for="atlas-support">Support au catalogue</label><select id="atlas-support" name="support"><option value="">Tous les supports</option>{% for code, name in supports.items() %}<option value="{{ code }}"{% if query.get('support') == code %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></div>
+    {% if config.CINEVAULT_DEMO_MEDIA %}
+      <div><label for="atlas-country">Pays</label><input id="atlas-country" name="country" maxlength="80" value="{{ query.get('country','') }}"></div>
+      <div><label for="atlas-duration">Durée maximale</label><select id="atlas-duration" name="duration"><option value="">Toutes les durées</option>{% for minutes in ('20','45','90','120') %}<option value="{{ minutes }}"{% if query.get('duration') == minutes %} selected{% endif %}>{{ minutes }} min</option>{% endfor %}</select></div>
+    {% endif %}
     <label class="atlas-check"><input type="checkbox" name="available" value="1"{% if query.get('available') %} checked{% endif %}> Film empruntable</label>
     <button class="button primary">Appliquer</button>
-  </form>
+    </form>
+  </details>
+  {% if query.get('q') or query.get('genre') or query.get('year') or query.get('support') or query.get('available') or query.get('country') or query.get('duration') %}
+    <ul class="atlas-active-filters" aria-label="Filtres appliqués">
+      {% if query.get('q') %}<li>Recherche · {{ query.q }}</li>{% endif %}
+      {% if query.get('genre') %}<li>Genre · {{ query.genre }}</li>{% endif %}
+      {% if query.get('year') %}<li>Année · {{ query.year }}</li>{% endif %}
+      {% if query.get('support') %}<li>{{ supports[query.support] }}</li>{% endif %}
+      {% if query.get('available') %}<li>Empruntable</li>{% endif %}
+      {% if query.get('country') %}<li>Pays · {{ query.country }}</li>{% endif %}
+      {% if query.get('duration') %}<li>{{ query.duration }} min maximum</li>{% endif %}
+      <li><a href="{{ url_for('pages.explorer', pivot=query.get('pivot'), via=query.get('via'), decade=query.get('decade')) }}">Effacer les filtres</a></li>
+    </ul>
+  {% endif %}
   {% if query.get('available') and unknown_stock %}<p class="director-explorer-count">Certains films ont une disponibilité inconnue et sont écartés des résultats.</p>{% endif %}
+  {% if excludes_metadata %}<p class="atlas-note">{{ excludes_metadata }} film{{ 's' if excludes_metadata != 1 }} sans pays ou durée renseignés pour les critères demandés sur cette page.</p>{% endif %}
+  {% if pivot %}
+    {% include '_atlas_network.html' %}
+  {% else %}
   {% if counts %}
     <section class="atlas-map" aria-labelledby="atlas-map-title">
       <h2 id="atlas-map-title">{{ 'Répartition des films' if overview_complete else 'Répartition sur cette page' }}</h2>
@@ -54,8 +78,9 @@
               <div class="cinema-poster">{{ poster_image(film, demo_media_for(film), '(max-width: 700px) 43vw, 170px') }}</div>
               <div class="cinema-card-copy">
                 <h4><a class="cinema-card-link" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.explorer', **query)) }}">{{ film.titre }}</a></h4>
-                <p>{{ film.annee }} <span>{{ film.realisateur }}</span></p>
+                <p>{{ film.annee }} <span>{{ film.realisateur }}</span>{% if metadata[film.id].country %} · {{ metadata[film.id].country }}{% endif %}{% if metadata[film.id].runtime %} · {{ metadata[film.id].runtime }} min{% endif %}</p>
                 {% if stock[film.id] %}<p class="director-available">Disponible au prêt{% if query.get('support') %} en {{ supports[query.support] }}{% endif %}</p>{% endif %}
+                <a class="atlas-repivot" href="{{ url_for('pages.explorer', **dict(query, pivot=film.id, via=None, offset=None)) }}#liens-de-film">Explorer ses liens<span class="visually-hidden"> autour de {{ film.titre }}</span></a>
               </div>
             </li>
           {% endfor %}
@@ -65,11 +90,12 @@
   {% else %}
     <p class="empty">Aucun film à cet endroit de l’Atlas. <a href="{{ url_for('pages.explorer') }}">Voir l’ensemble du fonds</a></p>
   {% endif %}
+  </section>
+  {% endif %}
   {% if offset or offset + limit < total %}
     <nav class="actions pagination" aria-label="Pages de l’exploration">
       {% if offset %}<a class="button secondary" href="{{ url_for('pages.explorer', **dict(query, offset=[0, offset - limit]|max)) }}">Page précédente</a>{% endif %}
       {% if offset + limit < total %}<a class="button primary" href="{{ url_for('pages.explorer', **dict(query, offset=offset + limit)) }}">Page suivante</a>{% endif %}
     </nav>
   {% endif %}
-  </section>
 {% endblock %}

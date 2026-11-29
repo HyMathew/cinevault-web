@@ -1,0 +1,57 @@
+{% from '_cinema_media.html' import poster_image with context %}
+<section id="liens-de-film" class="atlas-network" aria-labelledby="atlas-network-title" tabindex="-1">
+  <header class="atlas-network-heading">
+    <div>
+      <h2 id="atlas-network-title">De film en film</h2>
+      <p>Les liens suivent les crédits et les dates du catalogue.</p>
+    </div>
+    <a href="{{ url_for('pages.explorer', **dict(query, pivot=None, via=None, offset=None)) }}">Revenir à la frise</a>
+  </header>
+  <div class="atlas-network-grid">
+    <article class="atlas-pivot" aria-labelledby="atlas-pivot-title">
+      {% set media = demo_media_for(pivot) %}
+      <div class="atlas-pivot-poster">{{ poster_image(pivot, media, '(max-width: 690px) 82px, 170px') }}</div>
+      <div>
+        <p class="atlas-pivot-label">Film de départ</p>
+        <h3 id="atlas-pivot-title">{{ pivot.titre }}</h3>
+        <p>{{ pivot.annee }} · {{ pivot.realisateur }}</p>
+        <a href="{{ url_for('pages.detail', film_id=pivot.id, return_to=url_for('pages.explorer', **query)) }}">Voir sa fiche</a>
+      </div>
+    </article>
+    <div class="atlas-branch">
+      <form name="atlas-relation" class="atlas-relation-form" aria-label="Choisir un lien" action="{{ url_for('pages.explorer') }}#liens-de-film">
+        {% for name, value in query.items() if name not in ('via', 'offset') %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+        <div>
+          <label for="atlas-via">Lien à suivre</label>
+          <select id="atlas-via" name="via">
+            {% for key, choice in choices.items() %}
+              <option value="{{ key }}"{% if query.via == key %} selected{% endif %}>{{ choice[0] }} · {{ choice[1] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="button secondary" type="submit">Suivre le lien</button>
+      </form>
+      <h3 class="atlas-branch-title">{{ relationship[0] }} <span>{{ relationship[1] }}</span></h3>
+      {% if not overview_complete %}<p class="atlas-note">Les liens affichés concernent cette page de résultats.</p>{% endif %}
+      {% if not neighbors %}
+        <p class="atlas-note">Aucun autre film pour ce lien et ces filtres.</p>
+      {% else %}
+        <ul class="atlas-neighbors" aria-label="Films reliés à {{ pivot.titre }}">
+          {% for film in neighbors %}
+            {% set media = demo_media_for(film) %}
+            <li>
+              <div class="atlas-neighbor-poster">{{ poster_image(film, media, '58px') }}</div>
+              <div class="atlas-neighbor-main">
+                <h4><a href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.explorer', **query)) }}">{{ film.titre }}</a></h4>
+                <p>{{ film.annee }} · {{ film.realisateur }}{% if metadata[film.id].country %} · {{ metadata[film.id].country }}{% endif %}{% if metadata[film.id].runtime %} · {{ metadata[film.id].runtime }} min{% endif %}</p>
+                <p class="atlas-neighbor-reason">{{ relationship[0] }} · {{ relationship[1] }}</p>
+                {% if stock[film.id] %}<p class="director-available">Disponible au prêt{% if query.get('support') %} en {{ supports[query.support] }}{% endif %}</p>{% endif %}
+                <a class="atlas-repivot" href="{{ url_for('pages.explorer', **dict(query, pivot=film.id, via=None, offset=None)) }}#liens-de-film">Explorer ses liens<span class="visually-hidden"> autour de {{ film.titre }}</span></a>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+</section>

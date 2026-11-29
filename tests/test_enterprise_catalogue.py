@@ -123,9 +123,59 @@ def test_detail_keeps_discovery_return_local_with_known_filters(accounts):
     assert b'href="/explorer?decade=1900&amp;genre=Drame"' in atlas.data
     selection = client.get("/films/film-id", query_string={"return_to": "/seance?duration=20"})
     assert b'href="/seance?duration=20"' in selection.data
-    for target in ("//example.org/explorer", "/explorer?view=manage", "/seance?duration=20&duration=45"):
+    for target in (
+        "//example.org/explorer",
+        "/explorer?view=manage",
+        "/seance?duration=20&duration=45",
+    ):
         rejected = client.get("/films/film-id", query_string={"return_to": target})
-        assert b'Retour au catalogue' in rejected.data and b'href="/films"' in rejected.data
+        assert b"Retour au catalogue" in rejected.data and b'href="/films"' in rejected.data
+
+
+def test_atlas_preserves_pivot_and_explains_exact_credits(accounts):
+    client, api = accounts
+    pivot = {
+        **FILM,
+        "id": "013ad74e-326e-4c3c-a5e4-c7079890da75",
+        "titre": "Charlot patine",
+        "annee": 1916,
+        "acteurs": ["Eric Campbell"],
+    }
+    neighbor = {
+        **pivot,
+        "id": "142ab303-fea9-4e43-8aea-a900c73086db",
+        "titre": "Charlot chef de rayon",
+    }
+    api.atlas_pivot.return_value = pivot
+    api.search.return_value = {"films": [pivot, neighbor], "total": 2, "limit": 100, "offset": 0}
+    query = {"pivot": pivot["id"], "via": "actor:Eric Campbell"}
+    page = client.get("/explorer", query_string=query)
+    assert page.status_code == 200
+    assert "Interprète en commun · Eric Campbell" in page.text
+    assert "Charlot chef de rayon" in page.text
+    assert 'aria-label="Films reliés à Charlot patine"' in page.text
+    assert f"pivot={neighbor['id']}" in page.text
+    assert api.search.call_args.kwargs["actor"] == "Eric Campbell"
+    assert "pivot" not in api.search.call_args.kwargs
+    assert (
+        client.get("/explorer", query_string={**query, "via": "actor:Charlie Chaplin"}).status_code
+        == 422
+    )
+    assert client.get("/explorer", query_string={"via": "decade"}).status_code == 422
+
+
+def test_screening_requests_a_server_side_decade(accounts):
+    client, api = accounts
+    api.search.return_value = {
+        "films": [{**FILM, "available_count": 1}],
+        "total": 1,
+        "limit": 100,
+        "offset": 0,
+    }
+    page = client.get("/seance?decade=2020")
+    assert page.status_code == 200 and "Années 2020" in page.text
+    assert api.search.call_args.kwargs["decade"] == "2020"
+    assert client.get("/seance?decade=2021").status_code == 422
 
 
 def test_manager_forms_relay_version_and_preserve_stale_edits(accounts):

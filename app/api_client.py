@@ -142,9 +142,7 @@ class APIClient:
     def get(self, film_id, *, include_related=False):
         try:
             if self.enterprise:
-                path = "/api/v1/movies/" + quote(film_id, safe="")
-                projection = {"params": {"include": "related"}} if include_related else {}
-                movie = self.request("GET", path, **projection)
+                movie = self._public_movie(film_id, include_related=include_related)
                 copies = self.copies(film_id)
                 view = self.movie_view(movie, copies=copies)
                 if include_related:
@@ -160,6 +158,14 @@ class APIClient:
             if exc.status == 404:
                 return None
             raise
+
+    def _public_movie(self, film_id, *, include_related=False):
+        path = "/api/v1/movies/" + quote(film_id, safe="")
+        projection = {"params": {"include": "related"}} if include_related else {}
+        return self.request("GET", path, **projection)
+
+    def atlas_pivot(self, film_id):
+        return self.movie_view(self._public_movie(film_id))
 
     def create(self, data, token=""):
         if self.enterprise:

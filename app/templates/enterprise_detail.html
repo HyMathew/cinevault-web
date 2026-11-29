@@ -51,6 +51,7 @@
       {% else %}
         <p>Non renseignée</p>
       {% endif %}
+      <p><a href="{{ url_for('pages.explorer', pivot=film.id) }}#liens-de-film">Explorer les liens dans l’Atlas</a></p>
     </section>
     </div>
   </div>

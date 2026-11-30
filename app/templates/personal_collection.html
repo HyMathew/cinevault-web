@@ -26,7 +26,7 @@
     <a href="{{ url_for('personal.collection_list', kind='favorite', **view_query) }}"{% if kind == 'favorite' %} aria-current="page"{% endif %}>Favoris</a>
     <a href="{{ url_for('personal.collection_list', kind='watchlist', **view_query) }}"{% if kind == 'watchlist' %} aria-current="page"{% endif %}>Films à voir</a>
     <a href="{{ url_for('personal.collection_list', kind='watched', **view_query) }}"{% if kind == 'watched' %} aria-current="page"{% endif %}>Films vus</a>
-    <a href="{{ url_for('personal.collection_list', kind='custom', **view_query) }}"{% if kind == 'custom' %} aria-current="page"{% endif %}>Listes</a>
+    <a href="{{ url_for('personal.collection_shelves') }}">Mes listes</a>
   </nav>
 
   <div class="collector-toolbar">
@@ -106,7 +106,12 @@
     {% endif %}
   {% else %}
     <div class="empty collector-empty">
-      {% if kind or query.get('list_name') %}
+      {% if kind == 'custom' and query.get('list_name') %}
+        <h2>Aucune entrée pour ces filtres.</h2>
+        <p>Depuis la fiche d’un film, ouvrez « Ajouter à ma collection » et choisissez « Listes personnelles ».</p>
+        <a class="button primary" href="{{ url_for('pages.catalogue') }}">Explorer le catalogue</a>
+        <a href="{{ url_for('personal.collection_shelves') }}">Mes listes</a>
+      {% elif kind or query.get('list_name') %}
         <h2>Aucune entrée pour ces filtres.</h2><p>Essayez un autre type ou nom de liste.</p><a href="{{ url_for('personal.collection_list', **view_query) }}">Tout afficher</a>
       {% else %}
         <h2>Une place pour vos coups de cœur.</h2><p>Ouvrez un film du catalogue pour l’ajouter à vos favoris, aux films vus, à ceux à voir ou à une liste personnelle.</p><a class="button primary" href="{{ url_for('pages.catalogue') }}">Explorer les films</a>

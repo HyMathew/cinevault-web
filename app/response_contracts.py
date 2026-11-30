@@ -49,6 +49,42 @@ def _page(value):
     return _fields(value, total=_integer, limit=_integer, offset=_integer)
 
 
+def _collection_shelves(value):
+    def valid_shelf(item):
+        return _fields(item, kind=_text, name=_text, count=_integer, film_ids=_array(_text)) and (
+            len(item["film_ids"]) == min(3, item["count"]) == len(set(item["film_ids"]))
+        )
+
+    if not _page(value) or not _fields(
+        value,
+        sections=_array(valid_shelf),
+        custom=_array(valid_shelf),
+        movies=_mapping(_movie),
+        next_offset=_nullable(_integer),
+    ):
+        return False
+    if (
+        [item["kind"] for item in value["sections"]]
+        != ["owned", "favorite", "watched", "watchlist"]
+        or any(item["name"] for item in value["sections"])
+        or any(
+            item["kind"] != "custom" or not 1 <= len(item["name"]) <= 80 for item in value["custom"]
+        )
+        or not 1 <= value["limit"] <= 24
+        or len(value["custom"]) != max(0, min(value["limit"], value["total"] - value["offset"]))
+    ):
+        return False
+    end = value["offset"] + value["limit"]
+    identities = {
+        identity for item in (*value["sections"], *value["custom"]) for identity in item["film_ids"]
+    }
+    return (
+        value["next_offset"] == (end if end < value["total"] else None)
+        and identities == value["movies"].keys()
+        and all(movie["id"] == identity for identity, movie in value["movies"].items())
+    )
+
+
 def _edition(value):
     return _fields(value, id=_text, label=_text, support=_text) and all(
         key not in value or check(value[key])
@@ -376,6 +412,10 @@ def valid_response(method, path, value):
         return True
     if resource[0] == "movies" and method in ("GET", "POST", "PUT"):
         return _movie_list(value) if method == "GET" and len(resource) == 1 else _movie(value)
+    if resource == ["collections", "shelves"]:
+        if method == "POST":
+            return _fields(value, name=lambda name: _text(name) and 1 <= len(name) <= 80)
+        return _collection_shelves(value)
     if method != "GET":
         if resource == ["catalogue", "import"]:
             return _fields(

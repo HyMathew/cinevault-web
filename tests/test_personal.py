@@ -16,6 +16,44 @@ ENTRY = {
 }
 
 
+def test_private_shelves_are_server_rendered_and_creation_requires_csrf(accounts):
+    client, api = accounts
+    endpoint = "/ma-collection/listes"
+    assert client.get(endpoint).status_code == 303
+    api.collection_shelves.assert_not_called()
+    client.set_cookie("cinevault_auth", TOKEN)
+    api.collection_shelves.return_value = {
+        "sections": [],
+        "custom": [
+            {"kind": "custom", "name": "Solo", "count": 1, "film_ids": ["film-id"]},
+            {"kind": "custom", "name": "<Privé>", "count": 0, "film_ids": []},
+        ],
+        "movies": {"film-id": {"title": "Jaquette privée", "id": "film-id"}},
+        "total": 2,
+        "limit": 12,
+        "offset": 0,
+        "next_offset": None,
+    }
+    response = client.get(endpoint)
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+    assert "&lt;Privé&gt;" in response.text
+    assert 'data-cover-count="0"' in response.text
+    assert 'data-cover-count="1"' in response.text
+    assert "Jaquette privée" in response.text
+    assert "Affiche non disponible" in response.text
+    assert "/ma-collection?kind=custom&amp;list_name=Solo" in response.text
+    assert client.post(endpoint, data={"name": "Nuit"}).status_code == 400
+    api.declare_collection_shelf.assert_not_called()
+    assert (
+        client.post(
+            endpoint, data={"name": " Nuit ", "owner_id": "unrelated", "csrf_token": csrf(response)}
+        ).status_code
+        == 303
+    )
+    api.declare_collection_shelf.assert_called_once_with(TOKEN, "Nuit")
+
+
 def test_personal_pages_require_login_and_escape_private_content(accounts):
     client, api = accounts
     assert client.get("/ma-collection").status_code == 303

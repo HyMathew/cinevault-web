@@ -461,6 +461,12 @@ class APIClient:
             token, "GET", "/collections", params={k: v for k, v in query.items() if v != ""}
         )
 
+    def collection_shelves(self, token, **query):
+        return self.account_request(token, "GET", "/collections/shelves", params=query)
+
+    def declare_collection_shelf(self, token, name):
+        return self.account_request(token, "POST", "/collections/shelves", json={"name": name})
+
     def collection_entry(self, token, entry_id):
         return self.account_request(token, "GET", "/collections/" + quote(entry_id, safe=""))
 

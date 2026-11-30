@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% from '_cinema_media.html' import chroma_key, poster_image with context %}
+{% block title %}Mes listes · CineVault{% endblock %}
+{% macro jacket(group, movies, posters) %}
+  {% set films = group.film_ids %}
+  {% set name = group.name if group.kind == 'custom' else collection_kinds[group.kind] %}
+  {% set destination = url_for('personal.collection_list', kind=group.kind, list_name=group.name) if group.name else url_for('personal.collection_list', kind=group.kind) %}
+  {% set lead = demo_media_for(movies[films[0]]) if films else none %}
+  {% set chroma = chroma_key(lead) %}
+  <li class="shelf-slot" data-cover-count="{{ films|length }}"{% if chroma %} data-chroma="{{ chroma }}"{% endif %}>
+    <a class="shelf-jacket" href="{{ destination }}" aria-label="{{ name }}, {{ group.count }} film{{ 's' if group.count != 1 else '' }}">
+      {% if films %}
+        <div class="shelf-art" aria-hidden="true">
+          {% for identity in films %}
+            {% set movie = movies[identity] %}
+            <span class="shelf-poster">{{ poster_image(dict(movie, poster=posters.get(identity)), demo_media_for(movie), '(max-width: 39rem) 45vw, 12rem') }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <div class="shelf-caption">
+        <span class="shelf-name">{{ name }}</span>
+        <span class="shelf-count">{{ group.count }} film{{ 's' if group.count != 1 else '' }}</span>
+        <span class="shelf-arrow" aria-hidden="true">→</span>
+      </div>
+    </a>
+    {% if films %}
+      <p class="visually-hidden">Films en couverture pour {{ name }} · {% for identity in films %}{{ movies[identity].title }}{{ ' · ' if not loop.last }}{% endfor %}</p>
+    {% endif %}
+  </li>
+{% endmacro %}
+{% block content %}
+<div class="collector-room shelf-room">
+  <header class="collector-header">
+    <div class="collector-intro">
+      <a class="collector-label" href="{{ url_for('personal.collection_list') }}">← Ma collection</a>
+      <h1>Mes listes</h1>
+    </div>
+    <p class="collector-total"><strong>{{ result.total }}</strong> liste{{ 's' if result.total != 1 else '' }} personnelle{{ 's' if result.total != 1 else '' }}</p>
+  </header>
+
+  <section class="private-shelves" aria-labelledby="custom-shelves">
+    <h2 id="custom-shelves">Listes personnelles</h2>
+    <form class="shelf-create" method="post" action="{{ url_for('personal.collection_shelves') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field">
+        <label for="shelf-name">Nom de la nouvelle liste</label>
+        <input id="shelf-name" name="name" value="{{ name }}" maxlength="80" required{% if message %} aria-invalid="true" aria-describedby="shelf-error"{% endif %}>
+      </div>
+      <button class="button primary" type="submit">Créer la liste</button>
+      {% if message %}<p class="alert" role="alert" id="shelf-error">{{ message }}</p>{% endif %}
+    </form>
+    {% if result.custom %}
+      <ul class="shelf-grid" role="list">
+        {% for group in result.custom %}{{ jacket(group, result.movies, posters) }}{% endfor %}
+      </ul>
+    {% elif result.offset == 0 %}
+      <p class="shelf-hint">Créez une liste ici, puis ajoutez des films depuis leurs fiches.</p>
+    {% endif %}
+    {% if result.offset > 0 or result.next_offset is not none %}
+      <nav class="actions pagination" aria-label="Pagination des listes personnelles">
+        {% if result.offset > 0 %}<a class="button secondary" href="{{ url_for('personal.collection_shelves',offset=[0,result.offset-result.limit]|max,limit=result.limit) }}">Précédent</a>{% endif %}
+        {% if result.next_offset is not none %}<a class="button secondary" href="{{ url_for('personal.collection_shelves',offset=result.next_offset,limit=result.limit) }}">Suivant</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+
+  <section class="private-shelves" aria-labelledby="saved-shelves">
+    <h2 id="saved-shelves">Films enregistrés</h2>
+    <ul class="shelf-grid" role="list">
+      {% for group in result.sections %}{{ jacket(group, result.movies, posters) }}{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

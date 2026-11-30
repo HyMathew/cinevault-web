@@ -30,6 +30,45 @@ def no_cache(response):
     return response
 
 
+def collection_posters(movies):
+    identities = [identity for identity, movie in movies.items() if movie.get("external_source")]
+    return api().posters(identities) if identities else {}
+
+
+@bp.route("/ma-collection/listes", methods=["GET", "POST"])
+@signed_in
+def collection_shelves():
+    parameters = dict(request.args.items())
+    if parameters.keys() - {"limit", "offset"} or len(list(request.args.items(multi=True))) != len(
+        parameters
+    ):
+        abort(422)
+    name, message, status = "", None, 200
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        try:
+            api().declare_collection_shelf(token(), name)
+        except APIError as exc:
+            if exc.status not in (409, 422):
+                raise
+            status = exc.status
+            message = {
+                409: "Vous avez atteint la limite de 50 listes déclarées.",
+                422: "Saisissez un nom de 1 à 80 caractères.",
+            }[status]
+        else:
+            flash("Votre liste est prête.")
+            return redirect(url_for("personal.collection_shelves"), code=303)
+    result = api().collection_shelves(token(), **parameters)
+    return render_template(
+        "personal_shelves.html",
+        result=result,
+        posters=collection_posters(result["movies"]),
+        name=name,
+        message=message,
+    ), status
+
+
 @bp.get("/ma-collection")
 @signed_in
 def collection_list():
@@ -42,14 +81,10 @@ def collection_list():
     if not show_list_name and kind in KINDS:
         query.pop("list_name", None)
     result = api().collections(token(), **query)
-    poster_ids = [
-        film_id for film_id, movie in result["movies"].items() if movie.get("external_source")
-    ]
-    posters = api().posters(poster_ids) if poster_ids else {}
     return render_template(
         "personal_collection.html",
         result=result,
-        posters=posters,
+        posters=collection_posters(result["movies"]),
         query=query,
         show_list_name=show_list_name,
         view=view,

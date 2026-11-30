@@ -6,15 +6,24 @@
 {% else %}
 <header class="workspace-head collector-dashboard-head">
     <h1>Votre espace</h1>
-    <p>Retrouvez vos emprunts, vos réservations et votre collection.</p>
-    <div class="actions">
-      <a class="button primary" href="{{ url_for('personal.collection_list') }}">Ouvrir mon étagère</a>
-      <a class="button secondary" href="{{ url_for('insights.discover') }}">Découvrir des films</a>
-      {% if can_manage %}<a class="button secondary" href="{{ url_for('insights.dashboard',scope='all') }}">Statistiques de gestion</a>{% endif %}
-    </div>
 </header>
-<section class="workspace-section" aria-labelledby="personal-loans">
+<section class="workspace-section member-circulation" aria-labelledby="personal-loans">
   <div class="workspace-heading"><h2 id="personal-loans">Vos emprunts et réservations</h2><a href="{{ url_for('lending.loan_list',scope='mine') }}">Tous mes emprunts</a></div>
+  {% if result.personal.due_soon %}
+    <ol class="member-deadlines" role="list">
+      {% for item in result.personal.due_soon %}
+        <li{% if item.overdue %} class="member-deadline-overdue"{% endif %}>
+          <div class="member-deadline-date">
+            <time datetime="{{ item.due_at|iso_utc_date }}">{{ item.due_at|utc_date }}</time>
+            <span>{{ 'En retard' if item.overdue else 'Échéance UTC' }}</span>
+          </div>
+          <a href="{{ url_for('lending.loan_list', scope='mine', status='active', movie_id=item.movie_id) }}">{{ item.title }}</a>
+        </li>
+      {% endfor %}
+    </ol>
+  {% elif not result.personal.loans.get('active', 0) %}
+    <p class="member-deadlines-empty">Aucun prêt en cours.</p>
+  {% endif %}
   <dl class="metric-band" aria-label="Votre activité personnelle">
     <div><dt>En prêt</dt><dd><a href="{{ url_for('lending.loan_list',scope='mine',status='active') }}" aria-label="Voir mes prêts en cours : {{ result.personal.loans.get('active',0) }}">{{ result.personal.loans.get('active',0) }}</a></dd></div>
     <div><dt>Demandes en attente</dt><dd><a href="{{ url_for('lending.loan_list',scope='mine',status='pending') }}" aria-label="Voir mes demandes en attente : {{ result.personal.loans.get('pending',0) }}">{{ result.personal.loans.get('pending',0) }}</a></dd></div>
@@ -27,6 +36,13 @@
     <a href="{{ url_for('lending.reservation_list',scope='mine') }}">Mes réservations</a>
   </div>
 </section>
+<nav class="member-dashboard-shortcuts" aria-label="Accès à ma collection et à la découverte">
+  <a href="{{ url_for('personal.collection_list') }}">Mon étagère</a>
+  <a href="{{ url_for('personal.collection_list', kind='favorite') }}">Favoris</a>
+  <a href="{{ url_for('personal.collection_list', kind='watchlist') }}">À voir</a>
+  <a href="{{ url_for('insights.discover') }}">Découvrir des films</a>
+  {% if can_manage %}<a href="{{ url_for('insights.dashboard', scope='all') }}">Statistiques de gestion</a>{% endif %}
+</nav>
 <div class="workspace-columns">
   <section class="workspace-section" aria-labelledby="personal-collection">
     <div class="workspace-heading"><h2 id="personal-collection">Votre collection</h2><a href="{{ url_for('personal.collection_list') }}">Ouvrir ma collection</a></div>

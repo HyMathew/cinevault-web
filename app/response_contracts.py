@@ -351,7 +351,7 @@ def _statistics(value):
             recent_activity=_array(
                 lambda event: _fields(event, action=_text, timestamp=_activity_timestamp)
             ),
-        ),
+        ) and ("due_soon" not in item or _dashboard_deadlines(item["due_soon"])),
     ) and (
         "operations" not in value
         or _fields(
@@ -366,6 +366,16 @@ def _statistics(value):
             or _stock_by_support(value["operations"]["stock_by_support"], value["catalogue"])
         )
     )
+
+
+def _dashboard_deadlines(value):
+    return _array(
+        lambda row: _fields(
+            row, movie_id=_text, title=_text, due_at=_activity_timestamp, overdue=_boolean,
+        )
+    )(value) and len(value) <= 3 and [
+        (row["due_at"], row["movie_id"]) for row in value
+    ] == sorted({(row["due_at"], row["movie_id"]) for row in value})
 
 
 def _activity_timestamp(value):

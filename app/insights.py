@@ -40,6 +40,11 @@ def date_utc(value):
     return datetime.fromtimestamp(value, timezone.utc).strftime("%d/%m/%Y à %H:%M UTC")
 
 
+@bp.app_template_filter("iso_utc_date")
+def iso_utc_date(value):
+    return datetime.fromtimestamp(value, timezone.utc).date().isoformat()
+
+
 @bp.get("/mon-espace")
 @signed_in
 def dashboard():

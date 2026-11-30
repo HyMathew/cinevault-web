@@ -337,3 +337,36 @@
   .collector-case { transition: transform 170ms cubic-bezier(.22,.70,.32,1); }
   .collection-entry:has(h2 a:hover) .collector-case { transform: translateY(-3px); }
 }
+
+
+.member-circulation .member-deadlines {
+  margin: .55rem 0 1rem;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--line);
+}
+.member-deadlines li {
+  display: grid;
+  grid-template-columns: minmax(5.7rem, auto) minmax(0, 1fr);
+  gap: .75rem;
+  align-items: center;
+  min-height: 3.35rem;
+  padding: .2rem .5rem;
+  border-block-end: 1px solid var(--line);
+}
+.member-deadlines li:focus-within { background: var(--surface); }
+.member-deadline-date { display: grid; gap: .1rem; line-height: 1.2; }
+.member-deadline-date time { font-weight: 750; font-variant-numeric: tabular-nums; }
+.member-deadline-date span { color: var(--muted); font-size: .77rem; }
+.member-deadline-overdue { border-inline-start: .2rem solid var(--danger); }
+.member-deadline-overdue .member-deadline-date span { color: var(--danger); }
+.member-deadlines a, .member-dashboard-shortcuts a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+  text-underline-offset: .22em;
+}
+.member-deadlines a { justify-self: start; font-weight: 700; }
+.member-deadlines-empty { margin-block: .4rem 1rem; }
+.member-dashboard-shortcuts { display: flex; flex-wrap: wrap; gap: 0 1.15rem; margin-block: .6rem; }

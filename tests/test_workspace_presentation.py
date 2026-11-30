@@ -53,6 +53,25 @@ def test_dashboard_prioritizes_personal_actions_and_scopes_links(accounts):
     api.statistics.assert_called_once_with(TOKEN, "mine")
 
 
+def test_dashboard_presents_actual_due_titles_above_collection(accounts):
+    client, api = accounts
+    client.set_cookie("cinevault_auth", TOKEN)
+    data = stats()
+    data["personal"]["due_soon"] = [
+        {"movie_id": "road", "title": "<Plan> final", "due_at": 1741622399, "overdue": True}
+    ]
+    api.statistics.return_value = data
+    response = client.get("/mon-espace")
+    assert response.status_code == 200 and response.headers["Cache-Control"] == "no-store"
+    page = response.text
+    assert page.index("&lt;Plan&gt; final") < page.index("Votre collection")
+    assert 'href="/emprunts?scope=mine&amp;status=active&amp;movie_id=road"' in page
+    assert 'datetime="2025-03-10"' in page
+    assert "En retard" in page
+    assert 'href="/ma-collection?kind=favorite"' in page
+    assert 'href="/ma-collection?kind=watchlist"' in page
+
+
 def test_profile_names_the_settings_task_and_keeps_secret_fields(accounts):
     client, api = accounts
     client.set_cookie("cinevault_auth", TOKEN)

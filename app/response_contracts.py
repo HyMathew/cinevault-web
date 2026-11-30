@@ -6,6 +6,8 @@ responsible for business validation; optional posters retain their own fallback.
 
 from datetime import datetime, timezone
 
+from .forms import SUPPORTS
+
 
 def _text(value):
     if not isinstance(value, str):
@@ -296,6 +298,31 @@ def _metadata(value):
     )
 
 
+def _stock_by_support(groups, catalogue):
+    def valid_group(group):
+        return _fields(
+            group,
+            total=_integer,
+            on_loan=_integer,
+            damaged=_integer,
+            on_shelf=_integer,
+            minimum=_integer,
+            maximum=_integer,
+        ) and (
+            group["on_loan"] + group["damaged"] + group["on_shelf"] == group["total"]
+            and group["minimum"] <= group["maximum"] <= group["on_shelf"]
+        )
+
+    return (
+        _mapping(valid_group)(groups)
+        and SUPPORTS.keys() == groups.keys()
+        and all(group["total"] == catalogue["by_support"].get(key, 0) for key, group in groups.items())
+        and sum(group["total"] for group in groups.values()) == catalogue["copies"]
+        and sum(group["minimum"] for group in groups.values()) <= catalogue["available"]
+        <= sum(group["maximum"] for group in groups.values())
+    )
+
+
 def _statistics(value):
     counts = _mapping(_integer)
     return _fields(
@@ -333,6 +360,10 @@ def _statistics(value):
             overdue=_integer,
             waiting_reservations=_integer,
             activity_last_7_days=counts,
+        )
+        and (
+            "stock_by_support" not in value["operations"]
+            or _stock_by_support(value["operations"]["stock_by_support"], value["catalogue"])
         )
     )
 

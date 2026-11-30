@@ -98,6 +98,25 @@ def test_recommendation_reasons_are_escaped_and_manager_scope_explicit(accounts)
     assert "<form" not in studio
     assert "Vos emprunts et réservations" not in operations.text
     api.statistics.assert_called_once_with(TOKEN, "all")
+    assert "Disponibilité par support" not in operations.text
+
+    api.statistics.return_value["operations"]["stock_by_support"] = {
+        "blu-ray": {"total": 1, "on_loan": 0, "damaged": 0, "on_shelf": 1, "minimum": 0, "maximum": 1},
+        "dvd": {"total": 2, "on_loan": 1, "damaged": 0, "on_shelf": 1, "minimum": 0, "maximum": 1},
+        **dict.fromkeys(
+            ("vhs", "autre", "numerique"),
+            {"total": 0, "on_loan": 0, "damaged": 0, "on_shelf": 0, "minimum": 0, "maximum": 0},
+        ),
+    }
+    operations = client.get("/mon-espace?scope=all")
+    assert "Disponibilité par support" in operations.text
+    assert operations.text.count("0 à 1") == 2
+    assert 'href="/films?view=manage&amp;support=blu-ray"' in operations.text
+    assert 'href="/films?view=manage&amp;support=vhs"' not in operations.text
+    assert "Disponibilité par support" not in client.get("/mon-espace").text
+    api.me.return_value = PROFILE
+    assert client.get("/mon-espace?scope=all").status_code == 403
+
     api.recommendations.return_value = {
         "recommendations": [
             {

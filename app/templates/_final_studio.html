@@ -48,13 +48,19 @@
           <div><dt>{{ label }}</dt><dd><strong class="studio-count">{{ count }}</strong></dd></div>
         {% endfor %}
       </dl>
+      {% set stock_by_support = result.operations.stock_by_support if result.operations is defined else none %}
+      {% if stock_by_support is defined and stock_by_support is not none %}
+        {% include '_studio_support_stock.html' %}
+      {% endif %}
       <details class="studio-breakdown">
         <summary>Répartition du catalogue</summary>
-        <h3>Par support</h3>
-        {% if catalogue.copies %}
-          <dl class="studio-activity-rows">{% for support, count in catalogue.by_support.items() %}<div><dt>{{ supports.get(support, support) }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl>
-        {% else %}
-          <p>Aucun exemplaire.</p>
+        {% if stock_by_support is undefined or stock_by_support is none %}
+          <h3>Par support</h3>
+          {% if catalogue.copies %}
+            <dl class="studio-activity-rows">{% for support, count in catalogue.by_support.items() %}<div><dt>{{ supports.get(support, support) }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl>
+          {% else %}
+            <p>Aucun exemplaire.</p>
+          {% endif %}
         {% endif %}
         <h3>Par genre</h3>
         {% if catalogue.by_genre %}

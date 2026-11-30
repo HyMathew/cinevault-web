@@ -610,3 +610,34 @@ def test_ordinary_unicode_text_and_dictionary_keys_remain_renderable(monkeypatch
     payload["catalogue"]["by_genre"] = {"Comédie 🎬": 1}
     transport(monkeypatch, {("GET", "/api/v1/statistics"): (200, payload)})
     assert APIClient("http://offline.invalid").statistics("synthetic-token") == payload
+
+
+
+@pytest.mark.parametrize("broken", [None, "bound", "states", "missing_support", "catalogue", "available"])
+def test_optional_studio_stock_contract(monkeypatch, broken):
+    payload = deepcopy(STATISTICS)
+    payload["catalogue"].update(copies=1, available=1, by_support={"dvd": 1})
+    empty = {"total": 0, "on_loan": 0, "damaged": 0, "on_shelf": 0, "minimum": 0, "maximum": 0}
+    groups = {support: empty.copy() for support in ("blu-ray", "dvd", "vhs", "numerique", "autre")}
+    groups["dvd"].update(total=1, on_shelf=1, minimum=1, maximum=1)
+    payload["operations"] = {
+        "loans": {}, "overdue": 0, "waiting_reservations": 0,
+        "activity_last_7_days": {}, "stock_by_support": groups,
+    }
+    if broken == "bound":
+        groups["dvd"]["maximum"] = 2
+    elif broken == "states":
+        groups["dvd"]["damaged"] = 1
+    elif broken == "missing_support":
+        del groups["vhs"]
+    elif broken == "catalogue":
+        payload["catalogue"]["by_support"] = {"vhs": 1}
+    elif broken == "available":
+        payload["catalogue"]["available"] = 0
+    transport(monkeypatch, {("GET", "/api/v1/statistics"): (200, payload)})
+    client = APIClient("http://offline.invalid")
+    if broken is None:
+        assert client.statistics("synthetic-token", "all") == payload
+    else:
+        with pytest.raises(APIError):
+            client.statistics("synthetic-token", "all")

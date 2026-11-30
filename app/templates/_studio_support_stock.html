@@ -1,0 +1,39 @@
+<section class="studio-supports" aria-labelledby="studio-support-title">
+  <h3 id="studio-support-title">Disponibilité par support</h3>
+  {% if catalogue.copies %}
+    <p class="studio-note">La file d’attente concerne le film. Plusieurs supports peuvent donc correspondre au même prêt.</p>
+    <ul role="list" class="studio-support-list">
+      {% for support, label in supports.items() %}
+        {% set group = stock_by_support[support] %}
+        {% if group.total %}
+          <li>
+            <details class="studio-support">
+              <summary>
+                <span class="studio-support-label">{{ label }}</span>
+                <span class="studio-support-range">
+                  <strong>{{ group.minimum }}{% if group.minimum != group.maximum %} à {{ group.maximum }}{% endif %}</strong>
+                  {{ 'prêt possible' if group.maximum == 1 else 'prêts possibles' }}
+                </span>
+              </summary>
+              <dl class="studio-support-states">
+                {% for name, count in [('En rayon', group.on_shelf), ('En prêt', group.on_loan), ('Abîmés hors prêt', group.damaged)] %}
+                  <div><dt>{{ name }}</dt><dd>{{ count }}</dd></div>
+                {% endfor %}
+              </dl>
+              <a href="{{ url_for('pages.catalogue', view='manage', support=support) }}">Inventaire · {{ label }}</a>
+            </details>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+    {% set absent = namespace(labels=[]) %}
+    {% for support, label in supports.items() if not stock_by_support[support].total %}
+      {% set absent.labels = absent.labels + [label] %}
+    {% endfor %}
+    {% if absent.labels %}
+      <p class="studio-note">Supports sans exemplaire : {{ absent.labels | join(', ') }}.</p>
+    {% endif %}
+  {% else %}
+    <p class="studio-note">Aucun exemplaire.</p>
+  {% endif %}
+</section>

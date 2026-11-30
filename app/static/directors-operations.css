@@ -309,3 +309,14 @@
   align-items: center;
   min-height: 2.75rem;
 }
+
+
+.management-context .inventory-filter-summary {
+  color: var(--muted);
+  font-size: .85em;
+  margin-inline-start: .4rem;
+  overflow-wrap: anywhere;
+}
+.management-context .catalogue-search:has(.inventory-filter-summary) .catalogue-filters summary {
+  width: 100%;
+}

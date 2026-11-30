@@ -12,7 +12,7 @@
 {% block title %}{{ 'Inventaire' if management_view else 'Le catalogue' }} · CineVault{% endblock %}
 {% block content %}
 <section class="catalogue-intro section-heading">
-  <div><h1>{{ 'Inventaire' if management_view else 'Le catalogue' }}</h1>{% if management_view %}<p>Retrouvez les films et leurs exemplaires.</p>{% endif %}</div>
+  <div><h1>{{ 'Inventaire' if management_view else 'Le catalogue' }}</h1></div>
   {% if management_view %}<div class="inventory-heading-actions">
     <a class="button secondary" href="{{ url_for('scan.identify', return_to=url_for('pages.catalogue', _anchor='catalogue-results', **query)) }}">Identifier un exemplaire</a>
     <a class="button primary" href="{{ url_for('pages.film_form') }}">Ajouter un film</a></div>{% endif %}
@@ -42,8 +42,14 @@
       {% if not management_view %}<button class="button primary search-submit">Rechercher</button>{% endif %}
     </div>
   </div>
-  <details class="catalogue-filters"{% if secondary_active %} open{% endif %}>
-    <summary>Filtres{% if secondary_active %} actifs{% endif %}</summary>
+  <details class="catalogue-filters"{% if secondary_active and not management_view %} open{% endif %}>
+    <summary>Filtres{% if secondary_active %} actifs{% endif %}
+      {% if management_view and secondary_active %}
+        <span class="inventory-filter-summary">
+          {{ [query.get('genre'), query.get('year'), supports.get(query.get('support'))] | select | join(' · ') }}
+        </span>
+      {% endif %}
+    </summary>
     <div class="filter-fields">
       <div><label for="genre">Genre</label><input id="genre" name="genre" value="{{ query.get('genre','') }}" maxlength="80" placeholder="Science-fiction"></div>
       <div><label for="year">Année</label><input id="year" name="year" type="number" min="1888" max="2100" value="{{ query.get('year','') }}"></div>

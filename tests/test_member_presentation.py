@@ -206,6 +206,8 @@ def test_inventory_returns_from_copy_with_the_filtered_page_and_keeps_loan_state
     route = "/films?view=manage&support=blu-ray&limit=10&offset=10"
     catalogue = client.get(route)
     assert b"Identifier un exemplaire" in catalogue.data
+    assert '<details class="catalogue-filters">' in catalogue.text
+    assert re.search(r'inventory-filter-summary">\s*Blu-ray', catalogue.text)
     assert "#catalogue-results" in catalogue.text and "#editions-title" in catalogue.text
     assert "offset=20#catalogue-results" in catalogue.text
     origin = route + "#catalogue-results"

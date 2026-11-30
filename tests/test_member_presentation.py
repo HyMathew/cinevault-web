@@ -25,6 +25,25 @@ def test_member_catalogue_has_film_links_and_explicit_stock(accounts):
     api.search.assert_called_once_with(include_posters=True, include_availability=True)
 
 
+def test_catalogue_support_filter_projects_only_that_support(accounts):
+    client, api = accounts
+    film = {
+        **FILM, "copy_count": 2, "copy_supports": ["dvd", "blu-ray"], "available_count": 1,
+        "availability_by_support": {"blu-ray": 0, "dvd": 1},
+    }
+    api.search.return_value = {"films": [film], "limit": 24, "total": 1, "offset": 0}
+    bluray = client.get("/films?support=blu-ray")
+    assert "Aucun exemplaire libre" in bluray.text
+    assert "1 libre" not in bluray.text
+    assert "1 libre" in client.get("/films?support=dvd").text
+    film.pop("availability_by_support")
+    assert "Disponibilité à vérifier sur la fiche" in client.get("/films?support=dvd").text
+    assert api.search.call_args.kwargs == {
+        "include_posters": True, "include_availability": True,
+        "include_availability_by_support": True, "support": "dvd",
+    }
+
+
 def test_catalogue_displays_public_availability_in_both_views(accounts):
     client, api = accounts
     setup_catalogue(api)

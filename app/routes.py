@@ -315,7 +315,11 @@ def catalogue():
         if view == "manage":
             require_manager()
         api_query = {key: value for key, value in query.items() if key not in ("view", "display")}
-        result = api().search(include_posters=True, include_availability=True, **api_query)
+        support = query.get("support")
+        result = api().search(
+            include_posters=True, include_availability=True, **api_query,
+            **({"include_availability_by_support": True} if support else {}),
+        )
         demo = current_app.extensions.get("cinevault_demo_media")
         illustrated = any(
             film.get("poster")
@@ -326,6 +330,7 @@ def catalogue():
             "enterprise_catalogue.html",
             **result,
             query=query,
+            stock=availability_for(result["films"], support),
             poster_grid=display == "posters" or (display is None and illustrated),
             management_view=view == "manage",
         )

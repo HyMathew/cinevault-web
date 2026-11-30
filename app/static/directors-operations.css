@@ -226,7 +226,10 @@
   align-items: baseline;
   gap: .36rem;
   min-height: 2.75rem;
+  width: 100%;
   padding: .45rem .22rem;
+  border: 0;
+  border-radius: .22rem;
   list-style: none;
   cursor: pointer;
 }

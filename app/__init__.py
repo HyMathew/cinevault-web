@@ -29,6 +29,7 @@ _COMPRESSIBLE = frozenset({
     "quick-search.js",
     "directors-cut.css",
     "final-discovery.css",
+    "member-discover.css",
     "directors-spotlight.js",
     "directors-transition.css",
     "directors-transition.js",

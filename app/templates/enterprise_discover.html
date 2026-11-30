@@ -1,7 +1,80 @@
-{% extends 'base.html' %}{% block title %}Découvrir · CineVault{% endblock %}
-{% block content %}<header class="workspace-head"><h1>Découvrir</h1><p>Des suggestions expliquées, à partir de vos favoris, films vus, prêts retournés et liste à voir.</p></header>
-<form method="get" class="discovery-filter"><div class="field"><label for="preferred-genre">Un genre qui vous tente ?</label><input id="preferred-genre" name="genre" maxlength="80" value="{{ genres[0] if genres else '' }}" placeholder="Drame" aria-describedby="genre-help"><p class="hint" id="genre-help">Un genre exact du catalogue. Ce choix influence les suggestions de cette visite.</p></div><button class="button primary">Actualiser les suggestions</button> <a href="{{ url_for('insights.discover') }}">Effacer le choix</a></form>
-{% if not result.personalized %}<p class="notice" role="status">Vous n'avez pas encore de signal personnel. Voici des films par ordre de titre ; ajoutez des favoris ou choisissez un genre pour guider les suggestions.</p>{% endif %}
-{% if result.recommendations %}<p>{{ result.total }} film(s) à découvrir, {{ result.recommendations|length }} affiché(s). Les points servent à classer les similarités ; ce ne sont pas des probabilités.</p>{% for item in result.recommendations %}<article class="recommendation-entry"><div class="recommendation-content"><h2><a href="{{ url_for('pages.detail',film_id=item.movie.id) }}">{{ item.movie.title }}</a></h2><p>{{ item.movie.director }} · {{ item.movie.year }} · {{ item.available_copies }} exemplaire(s) disponible(s)</p>{% if item.reasons %}<p class="recommendation-reason">{{ item.reasons[0].label }}</p>{% endif %}</div><a class="button secondary" href="{{ url_for('pages.detail',film_id=item.movie.id) }}" aria-label="Voir le film : {{ item.movie.title }}">Voir le film</a><details class="recommendation-ranking"><summary>Détail du classement</summary><h3>Pourquoi ce film ?</h3><ul>{% for reason in item.reasons %}<li>{{ reason.label }} · {{ reason.points }} point(s)</li>{% endfor %}</ul><p>Total : {{ item.score }} point(s).</p></details></article>{% endfor %}{% else %}<section class="empty"><h2>Aucun film à suggérer</h2><p>Le catalogue est vide ou tous ses films sont déjà connus de votre espace.</p><a href="{{ url_for('pages.catalogue') }}">Consulter le catalogue</a></section>{% endif %}
-<details class="workspace-disclosure recommendation-method"><summary>Comment les points sont-ils calculés ?</summary><p>Un favori pèse 3, un film vu ou un prêt retourné 1. Les genres communs additionnent ces poids, avec un plafond de 5 par genre. Un réalisateur commun ajoute 2 points, les interprètes communs jusqu'à 2, un genre choisi 5 et la liste à voir 2. Les films déjà favoris, vus, possédés, demandés ou empruntés par vous sont écartés. Les collections des autres membres ne sont pas utilisées.</p></details>
+{% extends 'base.html' %}
+{% block title %}Découvrir · CineVault{% endblock %}
+{% block content %}
+<header class="workspace-head member-discovery-head">
+  <h1>Découvrir</h1>
+  <p>Choisissez un genre ou retrouvez des films proches de vos favoris, de vos films vus et de vos prêts retournés.</p>
+</header>
+<section class="member-discovery-preferences" aria-labelledby="preferences-title">
+  <h2 id="preferences-title">Vos choix pour cette recherche</h2>
+  {% if genres %}
+  <ul class="member-discovery-genres" aria-label="Genres choisis">
+    {% for genre in genres %}
+    <li><a href="{{ url_for('insights.discover', genre=genres[:loop.index0]+genres[loop.index:], _anchor='suggestions') }}">
+      {{ genre }} <span aria-hidden="true">×</span><span class="visually-hidden">, retirer ce genre</span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if genres|length < limit %}
+  <form method="get" class="discovery-filter" action="{{ url_for('insights.discover', _anchor='suggestions') }}">
+    {% for genre in genres %}<input type="hidden" name="genre" value="{{ genre }}">{% endfor %}
+    <div class="field">
+      <label for="preferred-genre">Ajouter un genre</label>
+      <input id="preferred-genre" name="genre" maxlength="80" placeholder="Drame" aria-describedby="genre-help">
+      <p class="hint" id="genre-help">Un genre exact du catalogue. Les genres choisis changent l’ordre des propositions.</p>
+    </div>
+    <button class="button primary">Actualiser les suggestions</button>
+  </form>
+  {% else %}
+  <p>Retirez un genre pour en ajouter un autre.</p>
+  {% endif %}
+  {% if genres %}<a href="{{ url_for('insights.discover', _anchor='suggestions') }}">Effacer les choix</a>{% endif %}
+</section>
+
+<section class="member-discovery-results" aria-labelledby="suggestions">
+  <h2 id="suggestions" tabindex="-1">Suggestions</h2>
+  {% if not result.personalized and result.recommendations %}
+  <p>Voici les films du catalogue par ordre de titre. Un genre choisi ou un favori peut modifier cet ordre.</p>
+  {% endif %}
+  {% if result.recommendations %}
+  <p>{{ result.total }} film{{ 's' if result.total != 1 }} à découvrir{% if result.total > result.recommendations|length %}, dont {{ result.recommendations|length }} affichés{% endif %}.</p>
+  {% for item in result.recommendations %}
+  {% set reasons = item.reasons|sort(attribute='points', reverse=true) %}
+  <article class="recommendation-entry">
+    <div class="recommendation-content">
+      <h3><a href="{{ url_for('pages.detail', film_id=item.movie.id, return_to=url_for('insights.discover', genre=genres, _anchor='suggestions')) }}" aria-label="{{ item.movie.title }} · Voir le film">{{ item.movie.title }}</a></h3>
+      {% if reasons and item.score > 0 %}<p class="recommendation-reason">{{ reasons[0].label }}</p>{% endif %}
+      <p class="member-discovery-facts"><span>{{ item.movie.director }} · {{ item.movie.year }}</span>
+        <span>{{ item.available_copies }} exemplaire{{ 's' if item.available_copies > 1 }} disponible{{ 's' if item.available_copies > 1 }}</span>
+      </p>
+    </div>
+    {% if reasons and item.score > 0 %}
+    <details class="recommendation-ranking">
+      <summary>Détail du classement</summary>
+      <ul>{% for reason in reasons %}<li>{{ reason.label }} · {{ reason.points }} point{{ 's' if reason.points != 1 }}</li>{% endfor %}</ul>
+      <p>Total : {{ item.score }} point{{ 's' if item.score != 1 }}.</p>
+    </details>
+    {% endif %}
+  </article>
+  {% endfor %}
+  {% else %}
+  <div class="empty">
+    <h3>Aucun film à suggérer</h3>
+    <p>Le catalogue est vide ou tous ses films sont déjà connus de votre espace.</p>
+    <a href="{{ url_for('pages.catalogue') }}">Consulter le catalogue</a>
+  </div>
+  {% endif %}
+</section>
+<details class="workspace-disclosure recommendation-method">
+  <summary>Comment les points sont-ils calculés ?</summary>
+  <p>Le classement privilégie les genres choisis, les similarités avec vos films de référence et les titres de votre liste à voir. Les points indiquent l’ordre des suggestions.</p>
+  <ul>
+    <li>Un genre choisi ajoute 5 points.</li>
+    <li>Un genre commun ajoute jusqu’à 5 points selon vos favoris, films vus et prêts retournés.</li>
+    <li>Un réalisateur commun ajoute 2 points, les interprètes en commun jusqu’à 2 points.</li>
+    <li>Un film de votre liste à voir reçoit 2 points.</li>
+  </ul>
+  <p>Le classement écarte vos favoris, films vus ou possédés et œuvres associées à une demande, un prêt actif ou un prêt retourné.</p>
+</details>
 {% endblock %}

@@ -1,0 +1,59 @@
+.member-discovery-head { padding-block-end: .75rem; }
+.member-discovery-preferences {
+  padding: clamp(.9rem, 2.5vw, 1.5rem);
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: .45rem;
+}
+.member-discovery-preferences h2, .member-discovery-results h2 { margin-block: 0 .5rem; }
+.member-discovery-preferences .discovery-filter {
+  gap: .65rem;
+  align-items: start;
+  margin-block: .7rem .55rem;
+  font-family: inherit;
+}
+.member-discovery-preferences .discovery-filter .field { min-width: 0; }
+.member-discovery-preferences .discovery-filter .button { margin-block-start: 2rem; }
+.member-discovery-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  padding: 0;
+  list-style: none;
+}
+.member-discovery-genres a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .65rem;
+  padding-inline: .7rem;
+  border: 1px solid var(--control-border);
+  border-radius: .3rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.member-discovery-results { margin-block-start: 1.55rem; }
+#suggestions { scroll-margin-top: 1rem; }
+.member-discovery-results .recommendation-entry {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 1rem 0 .8rem;
+  font-family: inherit;
+}
+.member-discovery-results .recommendation-entry:first-of-type {
+  padding-inline-start: .75rem;
+  border-inline-start: 3px solid var(--accent);
+}
+.member-discovery-results .recommendation-entry h3 {
+  margin-block: 0 .35rem;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  word-break: normal;
+}
+.member-discovery-results .recommendation-content p { margin-block: 0 .4rem; }
+.member-discovery-results .recommendation-reason { font-weight: 650; }
+.member-discovery-facts { display: flex; flex-wrap: wrap; column-gap: .9rem; }
+.member-discovery-results .recommendation-ranking p,
+.member-discovery-results .recommendation-ranking ul { margin-block: .3rem .5rem; }
+@media(max-width: 680px) {
+  .member-discovery-preferences .discovery-filter .button { margin-block-start: 0; }
+}

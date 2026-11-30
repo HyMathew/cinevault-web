@@ -21,6 +21,7 @@ from .api_client import APIError
 from .atlas import metadata_for, relation_choices
 from .edition_presenter import edition_comparison, edition_groups, inspectable_editions
 from .forms import list_values, validate, validate_names
+from .insights import PREFERRED_GENRE_LENGTH, PREFERRED_GENRE_LIMIT
 from .programme import programme
 
 pages = Blueprint("pages", __name__)
@@ -406,11 +407,13 @@ def quick_search():
 def detail(film_id):
     catalogue_url = url_for("pages.catalogue")
     home_url = url_for("pages.home")
+    discover_url = url_for("insights.discover")
     paths = {
         home_url: ("Retour au programme", set()),
         catalogue_url: ("Retour au catalogue", CATALOGUE_QUERY_KEYS),
         url_for("pages.explorer"): ("Retour à l’Atlas", ATLAS_QUERY_KEYS),
         url_for("pages.screening"): ("Retour à la séance", SCREENING_QUERY_KEYS),
+        discover_url: ("Retour aux suggestions", {"genre"}),
     }
     return_to = request.args.get("return_to", catalogue_url)
     return_label = paths[catalogue_url][0]
@@ -418,11 +421,22 @@ def detail(film_id):
     try:
         target = urlsplit(return_to)
         destination = paths.get(target.path) if enterprise() or target.path == catalogue_url else None
-        pairs = parse_qsl(target.query, keep_blank_values=True, max_num_fields=len(destination[1]) if destination else 9)
+        returning_to_discover = target.path == discover_url
+        fields_limit = len(destination[1]) if destination else 9
+        if returning_to_discover:
+            fields_limit = PREFERRED_GENRE_LIMIT
+        pairs = parse_qsl(target.query, keep_blank_values=True, max_num_fields=fields_limit)
         keys = [key for key, _ in pairs]
+        valid_parameters = len(keys) == len(set(keys))
         if target.path == home_url:
             anchor_is_valid = re.fullmatch(
                 r"programme-film-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", target.fragment,
+            )
+        elif returning_to_discover:
+            anchor_is_valid = target.fragment in ("", "suggestions")
+            valid_parameters = bool(g.user) and all(
+                0 < len(value) <= PREFERRED_GENRE_LENGTH and value.isprintable()
+                for _, value in pairs
             )
         elif target.path == catalogue_url and dict(pairs).get("view") == "manage":
             anchor_is_valid = target.fragment in ("", "catalogue-results")
@@ -435,7 +449,7 @@ def detail(film_id):
             and not target.netloc
             and anchor_is_valid
             and destination is not None
-            and len(keys) == len(set(keys))
+            and valid_parameters
             and not set(keys) - destination[1]
             and dict(pairs).get("view", "member") in ("member", "manage")
             and dict(pairs).get("display") in (None, "posters", "list")

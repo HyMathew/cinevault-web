@@ -167,3 +167,42 @@ def test_studio_empty_inventory_and_absent_operations(accounts):
     assert "<meter" not in page.text
     assert "Circulation des exemplaires" not in page.text
     api.statistics.assert_called_once_with(TOKEN, "all")
+
+
+def test_discovery_exposes_current_genres_and_preserves_result_context(accounts):
+    client, api = accounts
+    client.set_cookie("cinevault_auth", TOKEN)
+    api.recommendations.return_value = {
+        "recommendations": [{
+            "movie": {"id": "film-id", "title": "Les Lueurs", "director": "Camille", "year": 2024},
+            "available_copies": 2,
+            "score": 7,
+            "reasons": [
+                {"code": "similar_director", "label": "Réalisation commune", "points": 2},
+                {"code": "preferred_genre", "label": "Genre choisi : Fantastique", "points": 5},
+            ],
+        }],
+        "personalized": True,
+        "total": 1,
+        "limit": 12,
+        "method": "content-rules-v1",
+    }
+    api.get.return_value = {
+        "id": "film-id", "titre": "Les Lueurs", "realisateur": "Camille", "annee": 2024,
+        "acteurs": [], "genres": ["Fantastique"], "exemplaires": [],
+    }
+    page = client.get("/decouvrir", query_string=[("genre", " Fantastique "), ("genre", "Drame")])
+    assert page.status_code == 200
+    api.recommendations.assert_called_once_with(TOKEN, ["Fantastique", "Drame"])
+    assert page.headers["Cache-Control"] == "no-store"
+    assert 'href="/decouvrir?genre=Drame#suggestions"' in page.text
+    assert 'href="/decouvrir?genre=Fantastique#suggestions"' in page.text
+    assert page.text.index("Genre choisi : Fantastique") < page.text.index("Réalisation commune")
+    assert page.text.count('href="/films/film-id?return_to=') == 1
+    detail = client.get("/films/film-id", query_string={
+        "return_to": "/decouvrir?genre=Fantastique&genre=Drame#suggestions",
+    })
+    assert b'href="/decouvrir?genre=Fantastique&amp;genre=Drame#suggestions"' in detail.data
+    client.delete_cookie("cinevault_auth")
+    detail = client.get("/films/film-id", query_string={"return_to": "/decouvrir?genre=Drame#suggestions"})
+    assert b'href="/decouvrir?genre=Drame#suggestions"' not in detail.data

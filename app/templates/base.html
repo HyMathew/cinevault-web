@@ -24,6 +24,9 @@
     {% if request.endpoint in ['pages.explorer', 'pages.screening'] %}
       <link rel="stylesheet" href="{{ url_for('static', filename='final-discovery.css') }}">
     {% endif %}
+    {% if request.endpoint == 'insights.discover' %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='member-discover.css') }}">
+    {% endif %}
     {% if request.blueprint == 'scan' %}
       <link rel="stylesheet" href="{{ url_for('static', filename='inventory-scan.css') }}">
       {% if request.endpoint in ['scan.identify', 'scan.inspect_copy'] %}

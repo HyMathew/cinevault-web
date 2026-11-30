@@ -5,6 +5,8 @@ from flask import Blueprint, abort, g, render_template, request
 from .accounts import api, signed_in, token
 
 bp = Blueprint("insights", __name__)
+PREFERRED_GENRE_LIMIT = 10
+PREFERRED_GENRE_LENGTH = 80
 LOAN_LABELS = {
     "pending": "Demandes en attente",
     "active": "En prêt",
@@ -72,11 +74,17 @@ def discover():
     genres = request.args.getlist("genre")
     if (
         set(request.args) - {"genre"}
-        or len(genres) > 10
-        or any(len(genre) > 80 for genre in genres)
+        or len(genres) > PREFERRED_GENRE_LIMIT
+        or any(len(genre) > PREFERRED_GENRE_LENGTH for genre in genres)
     ):
         abort(422)
-    genres = [genre for genre in genres if genre]
+    selected = {}
+    for genre in genres:
+        value = genre.strip()
+        if value:
+            selected.setdefault(value.casefold(), value)
+    genres = list(selected.values())
     return render_template(
-        "enterprise_discover.html", result=api().recommendations(token(), genres), genres=genres
+        "enterprise_discover.html", result=api().recommendations(token(), genres),
+        genres=genres, limit=PREFERRED_GENRE_LIMIT,
     )

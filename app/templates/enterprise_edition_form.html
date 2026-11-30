@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}{{ 'Modifier' if editing else 'Ajouter' }} une édition · CineVault{% endblock %}
 {% block content %}
-<div class="back"><a href="{{ url_for('pages.detail', film_id=film.id, _anchor='editions') }}">← Retour aux éditions de {{ film.titre }}</a></div>
+<div class="back"><a href="{{ detail_url }}">← Retour aux éditions de {{ film.titre }}</a></div>
 <section class="management-page compact-page">
   <header class="workspace-head">
     <p class="form-context">{{ film.titre }}</p>
@@ -37,7 +37,7 @@
       <input id="edition-ean" name="ean" value="{{ values.get('ean', '') }}" inputmode="numeric" pattern="[0-9]{13}" maxlength="13">
     </div>
     <button class="button primary">{{ 'Enregistrer' if editing else 'Ajouter l’édition' }}</button>
-    <a class="button secondary" href="{{ url_for('pages.detail', film_id=film.id, _anchor='editions') }}">Annuler</a>
+    <a class="button secondary" href="{{ detail_url }}">Annuler</a>
   </form>
 </section>
 {% endblock %}

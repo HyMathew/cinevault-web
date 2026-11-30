@@ -2,7 +2,7 @@
 
 import re
 
-from test_accounts import PROFILE, TOKEN
+from test_accounts import PROFILE, TOKEN, csrf
 from test_accounts import accounts as accounts
 from test_enterprise_catalogue import FILM, setup_catalogue
 
@@ -222,6 +222,25 @@ def test_inventory_returns_from_copy_with_the_filtered_page_and_keeps_loan_state
     assert scan.status_code == 200 and origin.replace("&", "&amp;") in scan.text
     rejected = client.get("/inventaire/identifier", query_string={"return_to": "//example.invalid/films"})
     assert "example.invalid" not in rejected.text
+
+
+def test_inventory_copy_edit_retains_the_inventoried_work(accounts):
+    client, api = accounts
+    setup_catalogue(api)
+    api.me.return_value = {**PROFILE, "role": "manager"}
+    client.set_cookie("cinevault_auth", TOKEN)
+    origin = "/films?view=manage&support=blu-ray&limit=8&offset=8#catalogue-results"
+    args = {"return_to": origin}
+    form = client.get("/films/film-id/exemplaires/copy-id/modifier", query_string=args)
+    assert "offset%3D8%23catalogue-results" in form.text
+    updated = client.post(
+        "/films/film-id/exemplaires/copy-id/modifier", query_string=args,
+        data={"csrf_token": csrf(form), "support": "blu-ray", "location": "R2",
+              "condition": "damaged", "version": '"copy-version"'},
+    )
+    assert updated.status_code == 303
+    assert "offset%3D8%23catalogue-results" in updated.headers["Location"]
+    assert updated.headers["Location"].endswith("#exemplaire-copy-id")
 
 
 def test_manager_default_lending_context_agrees_with_scope(accounts):

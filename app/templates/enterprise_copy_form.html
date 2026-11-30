@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}{{ 'Modifier' if editing else 'Ajouter' }} un exemplaire · CineVault{% endblock %}
 {% block content %}
-<div class="back"><a href="{{ url_for('pages.detail', film_id=film.id) }}">← Retour à {{ film.titre }}</a></div>
+<div class="back"><a href="{{ detail_url }}">← Retour à {{ film.titre }}</a></div>
 <section class="management-page compact-page">
   <header class="workspace-head">
     <p class="form-context">{{ film.titre }}</p>
@@ -49,7 +49,7 @@
       </select>
     </div>
     <button class="button primary">{{ 'Enregistrer' if editing else 'Ajouter l’exemplaire' }}</button>
-    <a class="button secondary" href="{{ url_for('pages.detail', film_id=film.id) }}">Annuler</a>
+    <a class="button secondary" href="{{ detail_url }}">Annuler</a>
   </form>
 </section>
 {% endblock %}

@@ -303,3 +303,9 @@
   outline-offset: .24rem;
 }
 .management-context .edition-copy dd { color: var(--text); }
+
+.management-context .inventory-inline-return {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}

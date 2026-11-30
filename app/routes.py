@@ -64,6 +64,15 @@ def inventory_return_to(raw):
         return fallback
 
 
+def inventory_detail_url(film_id, *, anchor):
+    supplied = request.args.getlist("return_to")
+    context = inventory_return_to(supplied[0]) if len(supplied) == 1 else None
+    return url_for(
+        "pages.detail", film_id=film_id, return_to=context,
+        _anchor=anchor if context or anchor.startswith("edition-") or anchor == "editions" else None,
+    )
+
+
 def api():
     return current_app.extensions["cinevault_api"]
 
@@ -677,7 +686,7 @@ def edition_form(film_id, edition_id=None):
                 message, status = details or str(exc), exc.status
             else:
                 return redirect(
-                    url_for("pages.detail", film_id=film_id, _anchor=f"edition-{updated['id']}"),
+                    inventory_detail_url(film_id, anchor=f"edition-{updated['id']}"),
                     code=303,
                 )
     return render_template(
@@ -686,6 +695,7 @@ def edition_form(film_id, edition_id=None):
         values=values,
         version=version,
         editing=edition_id is not None,
+        detail_url=inventory_detail_url(film_id, anchor="editions"),
         message=message,
     ), status
 
@@ -699,6 +709,9 @@ def copy_form(film_id, copy_id=None):
     film = api().get(film_id)
     if film is None:
         abort(404)
+    detail_url = inventory_detail_url(
+        film_id, anchor=f"exemplaire-{copy_id}" if copy_id else "editions-title",
+    )
     values = (
         api().copy(copy_id) if copy_id else {"support": "", "location": "", "condition": "unknown"}
     )
@@ -739,14 +752,16 @@ def copy_form(film_id, copy_id=None):
                 values=values,
                 editing=bool(copy_id),
                 message=message,
+                detail_url=detail_url,
             ), exc.status
-        return redirect(url_for("pages.detail", film_id=film_id), code=303)
+        return redirect(detail_url, code=303)
     return render_template(
         "enterprise_copy_form.html",
         film=film,
         values=values,
         editing=bool(copy_id),
         message=message,
+        detail_url=detail_url,
     )
 
 
@@ -759,7 +774,7 @@ def delete_copy(film_id, copy_id):
     if copy["movie_id"] != film_id:
         abort(404)
     api().delete_copy(auth_token(), copy_id, request.form.get("version", ""))
-    return redirect(url_for("pages.detail", film_id=film_id), code=303)
+    return redirect(inventory_detail_url(film_id, anchor="editions-title"), code=303)
 
 
 @pages.get("/page-simple")

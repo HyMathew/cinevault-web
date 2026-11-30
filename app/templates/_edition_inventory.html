@@ -1,5 +1,8 @@
 <section class="film-copies director-editions" id="editions" aria-labelledby="editions-title">
   <h2 id="editions-title" tabindex="-1">Éditions et exemplaires</h2>
+  {% if management_view %}
+    <p><a class="inventory-inline-return" href="{{ return_to }}">Retrouver les résultats de l’inventaire</a></p>
+  {% endif %}
   <p>{{ film.copy_count }} exemplaire{{ 's' if film.copy_count != 1 else '' }} de cette œuvre dans la vidéothèque.</p>
   {% if edition_inventory %}
     <nav class="edition-jump" aria-label="Accès par édition et exemplaire">
@@ -35,7 +38,7 @@
           {% if group in edition_inspection %}
             <button class="button secondary" type="button" aria-haspopup="dialog" aria-controls="edition-case-dialog" data-open-edition-case="{{ group.edition.id }}" hidden>Inspecter le boîtier<span class="visually-hidden"> · {{ group.edition.label }}</span></button>
           {% endif %}
-          {% if can_manage %}<a class="button secondary" href="{{ url_for('pages.edition_form', film_id=film.id, edition_id=group.edition.id) }}">Modifier cette édition</a>{% endif %}
+          {% if can_manage %}<a class="button secondary" href="{{ url_for('pages.edition_form', film_id=film.id, edition_id=group.edition.id, return_to=return_to if management_view else none) }}">Modifier cette édition</a>{% endif %}
         {% endif %}
         {% for entry in group.entries %}
           {% set copy = entry['copy'] %}
@@ -48,9 +51,9 @@
             </dl>
             {% if can_manage %}
               <div class="actions">
-                <a class="button secondary" href="{{ url_for('pages.copy_form',film_id=film.id,copy_id=copy.id) }}">Modifier cet exemplaire</a>
+                <a class="button secondary" href="{{ url_for('pages.copy_form',film_id=film.id,copy_id=copy.id, return_to=return_to if management_view else none) }}">Modifier cet exemplaire</a>
                 <a class="button secondary" href="{{ url_for('scan.inspect_copy', copy_id=copy.id, return_to=return_to if management_view else none) }}">Identifier la copie</a>
-                <form method="post" action="{{ url_for('pages.delete_copy',film_id=film.id,copy_id=copy.id) }}">
+                <form method="post" action="{{ url_for('pages.delete_copy',film_id=film.id,copy_id=copy.id, return_to=return_to if management_view else none) }}">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                   <input type="hidden" name="version" value="{{ copy._etag }}">
                   <button class="button secondary">Retirer cet exemplaire</button>
@@ -68,8 +71,8 @@
   </div>
   {% if can_manage %}
     <div class="actions">
-      <a class="button primary" href="{{ url_for('pages.copy_form', film_id=film.id) }}">Ajouter un exemplaire</a>
-      <a class="button secondary" href="{{ url_for('pages.edition_form', film_id=film.id) }}">Ajouter une édition</a>
+      <a class="button primary" href="{{ url_for('pages.copy_form', film_id=film.id, return_to=return_to if management_view else none) }}">Ajouter un exemplaire</a>
+      <a class="button secondary" href="{{ url_for('pages.edition_form', film_id=film.id, return_to=return_to if management_view else none) }}">Ajouter une édition</a>
     </div>
   {% endif %}
   {% if edition_inspection %}{% include '_edition_inspector.html' %}{% endif %}

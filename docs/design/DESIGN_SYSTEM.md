@@ -1,5 +1,12 @@
 # Système visuel CineVault
 
+## Magnum Opus
+
+- En Lecture, les repères de l’Atlas, les collections et l’affiche gardent la palette publique. Le texte du compte ou du support reste lisible à côté du visuel.
+- En Studio, le registre compact présente l’œuvre et ses accès aux éditions. Dans le détail, l’état matériel, la circulation et la disponibilité restent trois informations distinctes. Le retour depuis une copie conserve le filtre et la page d’origine.
+- Dans l’espace membre, les échéances se lisent par ordre chronologique. Les libellés précisent le type d’opération et les données appartiennent au compte connecté.
+- La [galerie](components.html) reprend les feuilles de style de l’application dans les deux contextes. Le filtre et le détail proposent des données fictives, un chargement annulable et une reprise après erreur. Le message de statut reste en dehors de la zone de contenu occupée. Le focus ne se déplace qu’au moment où le bouton actif disparaît.
+
 ## The Final Cut
 
 - Le diptyque Spotlight sépare l’œuvre et sa notice. Réduire la hauteur du plan sur mobile et laisser les deux liens d’action rejoindre la rangée suivante si nécessaire.

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Composants The Final Cut · CineVault</title>
+  <title>Composants Magnum Opus · CineVault</title>
   <link rel="stylesheet" href="../../app/static/style.css">
   <link rel="stylesheet" href="../../app/static/masterclass.css">
   <link rel="stylesheet" href="../../app/static/cinema-fonts/fonts.css">
@@ -12,16 +12,58 @@
   <link rel="stylesheet" href="../../app/static/directors-collector.css">
   <link rel="stylesheet" href="../../app/static/directors-operations.css">
   <link rel="stylesheet" href="../../app/static/final-discovery.css">
+  <link rel="stylesheet" href="../../app/static/overdrive-management.css">
+  <link rel="stylesheet" href="component-gallery.css">
+  <script defer src="component-gallery.js"></script>
 </head>
 <body class="member-context" data-edition="signature">
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="header"><div class="nav wrap"><span class="brand"><span class="brand-aperture" aria-hidden="true"></span>CineVault</span></div></header>
   <main id="contenu" class="wrap">
     <header class="workspace-head">
-      <h1>Composants The Final Cut</h1>
-      <p>Exemples statiques de présentation et de focus. Les actions de prêt et de collection s’exercent dans l’application.</p>
+      <h1>Composants Magnum Opus</h1>
+      <p>Les exemples ci-dessous utilisent des données fictives et les styles de l’application.</p>
+      <div class="gallery-themes" role="group" aria-label="Présentation de la galerie" hidden>
+        <button class="button primary" type="button" data-context="member-context" aria-pressed="true">Lecture</button>
+        <button class="button secondary" type="button" data-context="management-context" aria-pressed="false">Studio</button>
+      </div>
     </header>
-    <section class="workspace-section" aria-labelledby="atlas">
+    <section class="workspace-section" aria-labelledby="gallery-interactions">
+      <h2 id="gallery-interactions">États interactifs</h2>
+      <noscript><p>Les démonstrations interactives nécessitent JavaScript. Les exemples de composants restent visibles.</p></noscript>
+      <div class="gallery-exercises" hidden>
+        <form class="gallery-example" data-filter-demo>
+          <h3>Recherche dans le fonds</h3>
+          <label for="gallery-query">Titre ou référence de copie</label>
+          <input id="gallery-query" type="search" aria-describedby="gallery-query-hint gallery-filter-error">
+          <p id="gallery-query-hint" class="hint">Essayez « Atelier », « CV-0042 » ou « VHS ».</p>
+          <p id="gallery-filter-error" class="field-error" hidden role="alert"></p>
+          <div class="actions">
+            <button class="button primary">Rechercher</button>
+            <button class="button secondary" type="reset">Effacer</button>
+          </div>
+          <p role="status" data-search-outcome></p>
+        </form>
+        <article class="gallery-example" data-detail-demo aria-labelledby="gallery-detail-title">
+          <h3 id="gallery-detail-title" tabindex="-1">Dossier d’exemplaire</h3>
+          <div class="actions">
+            <button class="button secondary" type="button" data-simulate="success">Consulter l’exemplaire</button>
+            <button class="button secondary" type="button" data-simulate="error">Simuler une indisponibilité</button>
+            <button class="button secondary" type="button" data-cancel hidden>Annuler le chargement</button>
+          </div>
+          <p role="status" data-detail-outcome></p>
+          <div class="gallery-copy-details">
+            <dl hidden>
+              <div><dt>Référence</dt><dd>CV-0042</dd></div>
+              <div><dt>Support</dt><dd>Blu-ray</dd></div>
+              <div><dt>État matériel</dt><dd>Bon état</dd></div>
+              <div><dt>Emplacement</dt><dd>Non renseigné</dd></div>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="workspace-section" aria-labelledby="atlas" data-gallery-context="member-context">
       <h2 id="atlas">Atlas et état sans film</h2>
       <ul class="atlas-periods">
         <li><a href="#selections" aria-current="true"><strong>1900</strong><span>1 film</span><meter value="1" max="3" aria-hidden="true"></meter></a></li>
@@ -30,7 +72,7 @@
       </ul>
       <p class="empty">Aucun film ne répond à ces critères.</p>
     </section>
-    <section class="workspace-section" aria-labelledby="discovery">
+    <section class="workspace-section" aria-labelledby="discovery" data-gallery-context="member-context">
       <h2 id="discovery">Découverte et supports</h2>
       <div class="director-spotlight">
         <nav class="spotlight-choices" aria-label="Exemple de choix éditorial">
@@ -46,11 +88,34 @@
       <ul class="director-supports"><li>DVD</li><li>Blu-ray</li></ul>
       <details class="collector-entry-menu"><summary>Actions de la collection</summary><p><a href="#editions">Éditions et exemplaires du catalogue</a></p></details>
     </section>
+    <section class="workspace-section" aria-labelledby="inventory" data-gallery-context="management-context" hidden>
+      <h2 id="inventory">Registre des exemplaires</h2>
+      <div class="table-scroll">
+        <table class="inventory-table">
+          <caption class="visually-hidden">Exemplaires d’une œuvre fictive</caption>
+          <thead><tr><th scope="col">Exemplaire</th><th scope="col">Support</th><th scope="col">État matériel</th><th scope="col">Circulation</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row"><a href="#gallery-detail-title">CV-0042</a></th>
+              <td><span class="cell-label">Support </span>Blu-ray</td>
+              <td><span class="cell-label">État matériel </span>Bon état</td>
+              <td><span class="cell-label">Circulation </span>Disponible</td>
+            </tr>
+            <tr>
+              <th scope="row">CV-0043</th>
+              <td><span class="cell-label">Support </span>DVD</td>
+              <td><span class="cell-label">État matériel </span>Abîmé</td>
+              <td><span class="cell-label">Circulation </span>En prêt</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
     <section class="workspace-section" aria-labelledby="actions">
       <h2 id="actions">Actions</h2>
       <div class="actions">
         <button type="button" class="button primary">Demander un prêt</button>
-        <button type="button" class="button secondary">Ajouter à ma collection</button>
+        <button type="button" class="button secondary" disabled>Collection indisponible</button>
         <button type="button" class="button secondary quiet-danger">Retirer cette entrée</button>
       </div>
     </section>
@@ -77,7 +142,7 @@
       <div class="cinema-collection">
         <article class="collection-entry">
           <div class="cinema-poster"><span class="cinema-missing"><span class="cinema-letter" aria-hidden="true">T</span><span>Affiche non disponible</span></span></div>
-          <div class="entry-content"><p class="entry-kind">Favoris</p><h3>Titre du film</h3><p>Réalisation et année</p></div>
+          <div class="entry-content"><p class="entry-kind">Favoris</p><h3>Les dernières lumières de l’atelier et le voyage des bobines dans le quartier du port</h3><p>Auteur de l’exemple · 1928</p></div>
         </article>
       </div>
       <div class="empty"><h3>Aucun film trouvé.</h3><p>Essayez un autre titre ou assouplissez les filtres.</p></div>

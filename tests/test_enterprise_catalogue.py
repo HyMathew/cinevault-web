@@ -83,6 +83,13 @@ def test_home_prioritizes_two_available_films_and_connects_editorial_groups(acco
         path = f'href="/films/{movie["id"]}'
         assert page.text.count(path + '"') + page.text.count(path + "?") == 1
     assert "Le Geste" in page.text and "Années 1920" in page.text
+    api.search.return_value["films"] = list(reversed(rows))
+    reversed_page = client.get("/")
+    selector = 'class="cinema-shelf editorial-programme"'
+    boundary = 'class="cinema-shelf cinema-shelf--available"'
+    first = page.text.split(selector, 1)[1].split(boundary, 1)[0]
+    second = reversed_page.text.split(selector, 1)[1].split(boundary, 1)[0]
+    assert first == second
 
 
 def test_catalogue_preserves_exact_editorial_filters(accounts):

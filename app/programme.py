@@ -6,7 +6,10 @@ from collections import Counter
 def programme(films, archive, spotlight, artwork):
     unique = {film["id"]: film for film in [*archive, *films]}
     shown = {film["id"] for film in spotlight}
-    pool = [film for identity, film in unique.items() if identity not in shown]
+    pool = sorted(
+        (film for identity, film in unique.items() if identity not in shown),
+        key=lambda film: (film["annee"], film["titre"].casefold(), film["realisateur"].casefold(), film["id"]),
+    )
     available = [film for film in pool if film.get("available_count", 0) > 0][:4]
     remaining = [film for film in pool if film not in available]
     decades = Counter(film["annee"] // 10 * 10 for film in remaining)

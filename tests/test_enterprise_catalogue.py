@@ -110,7 +110,7 @@ def test_empty_editorial_filter_can_be_discarded(accounts):
 def test_home_keeps_its_primary_page_when_the_archive_is_temporarily_unavailable(accounts):
     client, api = accounts
     primary = {"films": [FILM], "total": 19, "limit": 1, "offset": 0}
-    api.search.side_effect = [primary, APIError(503, "Banc temporaire")]
+    api.search.side_effect = [primary, APIError(502, "Banc temporaire")]
     page = client.get("/")
     assert page.status_code == 200
     assert FILM["titre"] in page.text

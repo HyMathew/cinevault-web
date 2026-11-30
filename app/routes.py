@@ -68,7 +68,7 @@ def home():
             try:
                 archive = api().search(include_availability=True, limit=12, sort="year")["films"]
             except APIError as exc:
-                if exc.status not in (429, 503):
+                if exc.status != 429 and not 500 <= exc.status < 600:
                     raise
                 current_app.logger.info("Le lot chronologique de l’accueil est temporairement indisponible.")
         featured = None

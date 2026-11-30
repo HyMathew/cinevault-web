@@ -3,7 +3,6 @@
 {% block content %}
 <header class="workspace-head directory-heading">
   <h1>Annuaire des membres</h1>
-  <p class="directory-warning">Un changement de rôle ou de statut ferme les sessions du compte concerné.</p>
 </header>
 <form class="filters workspace-filters directory-filters" method="get" action="{{ url_for('accounts.administration') }}" aria-label="Filtres des comptes">
   <div>
@@ -30,16 +29,30 @@
   <button class="button secondary">Filtrer les comptes</button>
   {% if filters %}<a href="{{ url_for('accounts.administration') }}">Effacer les filtres</a>{% endif %}
 </form>
-<p class="result-line" id="accounts-results">
+<p class="result-line" id="accounts-results" tabindex="-1">
   {{ accounts.total }} compte{{ 's' if accounts.total != 1 else '' }}{% if accounts.users and (accounts.offset or accounts.total > accounts.users|length) %} · {{ accounts.offset+1 }} à {{ accounts.offset+accounts.users|length }}{% endif %}
 </p>
 <section class="member-admin-list director-directory" aria-label="Gestion des comptes">
   {% if accounts.users %}
-    <div class="director-directory-columns" aria-hidden="true"><span>Compte</span><span>Rôle</span><span>Statut</span><span>Action</span></div>
+    <div class="director-directory-columns" aria-hidden="true"><span>Compte</span><span>Rôle</span><span>Statut</span><span>Réglages</span></div>
   {% endif %}
   {% for account in accounts.users %}
-    <article class="member-admin-row">
-      <div class="admin-identity"><h2 id="account-name-{{ account.id }}">{{ account.display_name }}</h2><p id="account-username-{{ account.id }}">{{ account.username }}</p></div>
+    {% set role_label = {'member':'Membre','manager':'Gestionnaire','admin':'Administrateur'}[account.role] %}
+    {% set state_label = 'Actif' if account.enabled else 'Désactivé' %}
+    <details class="member-admin-row directory-entry">
+      <summary class="directory-summary">
+        <span class="directory-identity">
+          <strong id="account-name-{{ account.id }}">{{ account.display_name }}</strong>
+          <span id="account-username-{{ account.id }}">{{ account.username }}</span>
+        </span>
+        <span class="directory-role">{{ role_label }}</span>
+        <span class="directory-status" data-enabled="{{ 'true' if account.enabled else 'false' }}">{{ state_label }}</span>
+        <span class="directory-edit">
+          <span class="directory-edit-open">Modifier</span>
+          <span class="directory-edit-close">Fermer</span>
+          <span aria-hidden="true" class="directory-caret">›</span>
+        </span>
+      </summary>
       <form class="admin-controls" data-director-submit aria-labelledby="account-name-{{ account.id }} account-username-{{ account.id }}" method="post" action="{{ url_for('accounts.admin_update', user_id=account.id, **context) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <div class="field">
@@ -58,8 +71,9 @@
           </select>
         </div>
         <button class="button secondary" aria-label="Enregistrer pour {{ account.username }}">Enregistrer</button>
+        <p class="directory-session-note">Un changement de rôle ou de statut ferme les sessions de ce compte.</p>
       </form>
-    </article>
+    </details>
   {% else %}
     <div class="empty">
       <h2>Aucun compte à afficher.</h2>
@@ -73,8 +87,8 @@
   {% endfor %}
   {% if accounts.offset or accounts.offset+accounts.limit < accounts.total %}
     <nav class="actions pagination" aria-label="Pagination des comptes">
-      {% if accounts.offset > 0 %}<a class="button secondary" href="{{ url_for('accounts.administration', offset=[0,accounts.offset-accounts.limit]|max, **filters) }}">Précédent</a>{% endif %}
-      {% if accounts.offset+accounts.limit < accounts.total %}<a class="button secondary" href="{{ url_for('accounts.administration', offset=accounts.offset+accounts.limit, **filters) }}">Suivant</a>{% endif %}
+      {% if accounts.offset > 0 %}<a class="button secondary" href="{{ url_for('accounts.administration', offset=[0,accounts.offset-accounts.limit]|max, _anchor='accounts-results', **filters) }}">Précédent</a>{% endif %}
+      {% if accounts.offset+accounts.limit < accounts.total %}<a class="button secondary" href="{{ url_for('accounts.administration', offset=accounts.offset+accounts.limit, _anchor='accounts-results', **filters) }}">Suivant</a>{% endif %}
     </nav>
   {% endif %}
 </section>

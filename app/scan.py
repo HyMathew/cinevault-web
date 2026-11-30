@@ -6,7 +6,7 @@ from flask import Blueprint, Response, render_template, request
 
 from .accounts import api, token
 from .api_client import APIError
-from .routes import require_manager
+from .routes import inventory_return_to, require_manager
 
 bp = Blueprint("scan", __name__, url_prefix="/inventaire")
 COPY_PREFIX = "CINEVAULT:COPY:"
@@ -23,11 +23,18 @@ def prevent_cache(response):
     return response
 
 
+def scan_page(**values):
+    return render_template(
+        "inventory_scan.html", return_inventory=inventory_return_to(request.args.get("return_to")),
+        **values,
+    )
+
+
 @bp.route("/identifier", methods=["GET", "POST"])
 def identify():
     require_manager()
     if request.method == "GET":
-        return render_template("inventory_scan.html")
+        return scan_page()
     code = request.form.get("code", "").strip()
     after = request.form.get("after")
     if (
@@ -39,8 +46,8 @@ def identify():
             and (not re.fullmatch(UUID_TEXT, after) or not EAN_CODE.fullmatch(code))
         )
     ):
-        return render_template(
-            "inventory_scan.html", message="Saisissez un identifiant de copie ou un EAN-13 valide."
+        return scan_page(
+            message="Saisissez un identifiant de copie ou un EAN-13 valide."
         ), 422
     try:
         result = api().inventory_lookup(token(), code, after=after)
@@ -52,8 +59,8 @@ def identify():
             if exc.status == 404
             else "Vérifiez l’identifiant ou le chiffre de contrôle de l’EAN."
         )
-        return render_template("inventory_scan.html", code=code, message=message), exc.status
-    return render_template("inventory_scan.html", code=code, result=result)
+        return scan_page(code=code, message=message), exc.status
+    return scan_page(code=code, result=result)
 
 
 def copy_result(copy_id):
@@ -68,7 +75,7 @@ def copy_result(copy_id):
 def inspect_copy(copy_id):
     require_manager()
     result = copy_result(copy_id)
-    return render_template("inventory_scan.html", result=result, code=str(copy_id))
+    return scan_page(result=result, code=str(copy_id))
 
 
 @bp.get("/exemplaires/<uuid:copy_id>/etiquette")

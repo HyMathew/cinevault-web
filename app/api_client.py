@@ -359,6 +359,21 @@ class APIClient:
     def copy(self, copy_id):
         return self.request("GET", "/api/v1/copies/" + quote(copy_id, safe=""))
 
+    def inventory_work(self, token, film_id):
+        try:
+            data = self.account_request(token, "GET", "/inventory/movies/" + quote(film_id, safe=""))
+        except APIError as error:
+            if error.status == 404:
+                return None
+            raise
+        if data["movie"]["id"] != film_id:
+            raise APIError(503, "Réponse invalide du service de données.")
+        film = self.movie_view(data["movie"], copies=data["copies"])
+        film["availability"] = data["stock"]
+        if film.get("external_source"):
+            film["poster"] = self.posters([film_id]).get(film_id)
+        return film
+
     def inventory_lookup(self, token, code, *, after=None):
         params = {"code": code}
         if after is not None:

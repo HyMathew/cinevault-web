@@ -85,7 +85,7 @@ def test_management_view_is_authorized_and_never_sent_to_api(accounts):
     assert b"Inventaire" in page.data and b"view=manage" in page.data
     assert b"<table" in page.data
     assert re.search(
-        r'href="[^"]*view=manage[^"]*genre=Drame[^"]*offset=24"[^>]*>Suivant',
+        r'href="[^"]*view=manage[^"]*genre=Drame[^"]*offset=24#catalogue-results"[^>]*>Suivant',
         page.get_data(as_text=True),
     )
     api.search.assert_called_once_with(
@@ -183,10 +183,45 @@ def test_film_back_uses_inventory_context_only_for_management_roles(accounts):
 
     client.set_cookie("cinevault_auth", TOKEN)
     api.me.return_value = {**PROFILE, "role": "manager"}
+    api.inventory_work.return_value = None
     inventory_page = client.get("/films/film-id", query_string=query).text
     assert 'href="/films?view=manage&amp;year=2024"' in inventory_page
     assert 'class="management-context"' in inventory_page
     assert "Retour à l’inventaire" in inventory_page
+
+
+def test_inventory_returns_from_copy_with_the_filtered_page_and_keeps_loan_state_distinct(accounts):
+    client, api = accounts
+    setup_catalogue(api)
+    api.me.return_value = {**PROFILE, "role": "manager"}
+    client.set_cookie("cinevault_auth", TOKEN)
+    copy = {**FILM["copies"][0], "condition": "damaged", "location": ""}
+    api.inventory_work.return_value = {
+        **FILM, "copies": [copy], "availability": {
+            "total": 1, "loaned": 1, "free": 0, "reserved": 0, "available": 0,
+            "free_copy_ids": [], "loaned_copy_ids": [copy["id"]],
+        },
+    }
+    api.search.return_value = {"films": [FILM], "total": 41, "limit": 10, "offset": 10}
+    route = "/films?view=manage&support=blu-ray&limit=10&offset=10"
+    catalogue = client.get(route)
+    assert b"Identifier un exemplaire" in catalogue.data
+    assert "#catalogue-results" in catalogue.text and "#editions-title" in catalogue.text
+    assert "offset=20#catalogue-results" in catalogue.text
+    origin = route + "#catalogue-results"
+    response = client.get("/films/film-id", query_string={"return_to": origin})
+    assert response.status_code == 200 and response.headers["Cache-Control"] == "no-store"
+    record = response.text.split('class="edition-copy"', 1)[1]
+    assert "<dt>État matériel</dt><dd>Abîmé</dd>" in record
+    assert "<dt>Disponibilité</dt><dd>En prêt</dd>" in record
+    assert "Emplacement non renseigné" in record
+    assert origin.replace("&", "&amp;") in response.text
+    api.inventory_work.assert_called_once_with(TOKEN, "film-id")
+    api.get.assert_not_called()
+    scan = client.get("/inventaire/identifier", query_string={"return_to": origin})
+    assert scan.status_code == 200 and origin.replace("&", "&amp;") in scan.text
+    rejected = client.get("/inventaire/identifier", query_string={"return_to": "//example.invalid/films"})
+    assert "example.invalid" not in rejected.text
 
 
 def test_manager_default_lending_context_agrees_with_scope(accounts):

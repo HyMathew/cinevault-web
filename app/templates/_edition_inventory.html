@@ -1,5 +1,5 @@
 <section class="film-copies director-editions" id="editions" aria-labelledby="editions-title">
-  <h2 id="editions-title">Éditions et exemplaires</h2>
+  <h2 id="editions-title" tabindex="-1">Éditions et exemplaires</h2>
   <p>{{ film.copy_count }} exemplaire{{ 's' if film.copy_count != 1 else '' }} de cette œuvre dans la vidéothèque.</p>
   {% if edition_inventory %}
     <nav class="edition-jump" aria-label="Accès par édition et exemplaire">
@@ -42,14 +42,14 @@
           <article class="edition-copy" aria-labelledby="exemplaire-{{ copy.id }}">
             <h4 id="exemplaire-{{ copy.id }}" tabindex="-1">Exemplaire {{ entry.number }}</h4>
             <dl>
-              <div><dt>Emplacement</dt><dd>{{ copy.location or 'Non renseigné' }}</dd></div>
+              <div><dt>Emplacement</dt><dd>{{ copy.location or 'Emplacement non renseigné' }}</dd></div>
               <div><dt>État matériel</dt><dd>{{ {'unknown':'Non renseigné','good':'Bon état','damaged':'Abîmé'}.get(copy.condition, 'Non renseigné') }}</dd></div>
               <div><dt>Disponibilité</dt><dd>{{ entry.availability }}</dd></div>
             </dl>
             {% if can_manage %}
               <div class="actions">
                 <a class="button secondary" href="{{ url_for('pages.copy_form',film_id=film.id,copy_id=copy.id) }}">Modifier cet exemplaire</a>
-                <a class="button secondary" href="{{ url_for('scan.inspect_copy', copy_id=copy.id) }}">Identifier la copie</a>
+                <a class="button secondary" href="{{ url_for('scan.inspect_copy', copy_id=copy.id, return_to=return_to if management_view else none) }}">Identifier la copie</a>
                 <form method="post" action="{{ url_for('pages.delete_copy',film_id=film.id,copy_id=copy.id) }}">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                   <input type="hidden" name="version" value="{{ copy._etag }}">

@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% block title %}Identifier un exemplaire · CineVault{% endblock %}
 {% block content %}
-<div class="back"><a href="{{ url_for('pages.catalogue', view='manage') }}">← Retour à l’inventaire</a></div>
+<div class="back"><a href="{{ return_inventory }}">← Retour à l’inventaire</a></div>
 <section class="management-page scan-workspace">
   <header class="workspace-head"><h1>Identifier un exemplaire</h1></header>
-  <form class="scan-search" method="post" action="{{ url_for('scan.identify') }}">
+  <form class="scan-search" method="post" action="{{ url_for('scan.identify', return_to=return_inventory) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <div class="field">
       <label for="scan-code">Code CineVault, UUID ou EAN-13</label>
@@ -48,7 +48,7 @@
           <a class="button primary" href="{{ url_for('lending.loan_list', scope='all', status='pending', movie_id=result.movie.id) }}">Voir les demandes de prêt</a>
         {% endif %}
       </div>
-      <p><a href="{{ url_for('pages.detail', film_id=result.movie.id, return_to=url_for('pages.catalogue', view='manage'), _anchor='exemplaire-' ~ entry.id) }}">Ouvrir le dossier de l’œuvre</a></p>
+      <p><a href="{{ url_for('pages.detail', film_id=result.movie.id, return_to=return_inventory, _anchor='exemplaire-' ~ entry.id) }}">Ouvrir le dossier de l’œuvre</a></p>
     </article>
   {% elif result and result.kind == 'edition' %}
     <section class="scan-record" aria-labelledby="scan-edition-title">
@@ -57,14 +57,14 @@
         <p>Ouvrez une édition pour choisir l’exemplaire à identifier.</p>
         <ul class="scan-matches">
           {% for item in result.matches %}
-            <li><a href="{{ url_for('pages.detail', film_id=item.movie.id, return_to=url_for('pages.catalogue', view='manage'), _anchor='edition-' ~ item.edition.id) }}">{{ item.edition.label }}</a><p>{{ item.movie.title }} · {{ supports.get(item.edition.support, item.edition.support) }}</p></li>
+            <li><a href="{{ url_for('pages.detail', film_id=item.movie.id, return_to=return_inventory, _anchor='edition-' ~ item.edition.id) }}">{{ item.edition.label }}</a><p>{{ item.movie.title }} · {{ supports.get(item.edition.support, item.edition.support) }}</p></li>
           {% endfor %}
         </ul>
       {% else %}
         <p>Aucune édition enregistrée pour cet EAN.</p>
       {% endif %}
       {% if result.next_after %}
-        <form method="post" action="{{ url_for('scan.identify') }}">
+        <form method="post" action="{{ url_for('scan.identify', return_to=return_inventory) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <input type="hidden" name="code" value="{{ code }}">
           <input type="hidden" name="after" value="{{ result.next_after }}">

@@ -641,3 +641,32 @@ def test_optional_studio_stock_contract(monkeypatch, broken):
     else:
         with pytest.raises(APIError):
             client.statistics("synthetic-token", "all")
+
+
+@pytest.mark.parametrize("bad", [None, "foreign", "overlap", "missing-free", "wrong-movie"])
+def test_inventory_response_requires_an_exact_complete_snapshot(monkeypatch, bad):
+    identity = "sample-copy"
+    copy = {
+        "id": identity, "movie_id": MOVIE["id"], "support": "dvd",
+        "condition": "good", "location": "", "_etag": '"copy-1"',
+    }
+    body = {"movie": MOVIE, "copies": [copy], "stock": {
+        "total": 1, "loaned": 0, "free": 1, "reserved": 0, "available": 1,
+        "loaned_copy_ids": [], "free_copy_ids": [identity],
+    }}
+    if bad == "foreign":
+        body["stock"].update(loaned_copy_ids=["unrelated"], loaned=1)
+    elif bad == "overlap":
+        body["stock"].update(loaned_copy_ids=[identity], loaned=1)
+    elif bad == "missing-free":
+        body["stock"].update(free_copy_ids=[], free=0, available=0)
+    elif bad == "wrong-movie":
+        copy["movie_id"] = "other-movie"
+    transport(monkeypatch, {("GET", "/api/v1/inventory/movies/" + MOVIE["id"]): (200, body)})
+    client = APIClient("http://offline.invalid", enterprise=True)
+    if bad is None:
+        result = client.inventory_work("synthetic-token", MOVIE["id"])
+        assert result["copies"] == [copy] and result["availability"] == body["stock"]
+    else:
+        with pytest.raises(APIError):
+            client.inventory_work("synthetic-token", MOVIE["id"])

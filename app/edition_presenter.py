@@ -32,6 +32,7 @@ def edition_groups(film):
     stock = film.get("availability", {})
     free = stock.get("free_copy_ids")
     free_ids = set(free or ())
+    loaned_ids = set(stock.get("loaned_copy_ids", ()))
     known = (
         free is not None
         and stock.get("total") == len(film.get("copies", []))
@@ -47,7 +48,9 @@ def edition_groups(film):
             )
         for entry in group["entries"]:
             copy = entry["copy"]
-            if copy["condition"] == "damaged":
+            if copy["id"] in loaned_ids:
+                entry["availability"] = "En prêt"
+            elif copy["condition"] == "damaged":
                 entry["availability"] = "Indisponible · abîmé"
             elif not known:
                 entry["availability"] = "À vérifier"

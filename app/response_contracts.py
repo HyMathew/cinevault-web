@@ -170,6 +170,27 @@ def _profile(value):
     )
 
 
+def _inventory_work(value):
+    if not _fields(value, movie=_movie, copies=_array(_copy), stock=lambda item: _fields(
+        item, total=_integer, loaned=_integer, free=_integer, reserved=_integer,
+        available=_integer, free_copy_ids=_array(_text), loaned_copy_ids=_array(_text),
+    )):
+        return False
+    copies = {row["id"]: row for row in value["copies"]}
+    stock = value["stock"]
+    loaned, free = set(stock["loaned_copy_ids"]), set(stock["free_copy_ids"])
+    return (
+        len(copies) == stock["total"] == len(value["copies"])
+        and all(row["movie_id"] == value["movie"]["id"] for row in copies.values())
+        and len(loaned) == stock["loaned"] == len(stock["loaned_copy_ids"])
+        and len(free) == stock["free"] == len(stock["free_copy_ids"])
+        and loaned <= copies.keys()
+        and free == {ident for ident, copy in copies.items()
+                     if ident not in loaned and copy["condition"] != "damaged"}
+        and stock["available"] == max(0, stock["free"] - stock["reserved"])
+    )
+
+
 def _inventory_lookup(value):
     def title(movie):
         return _fields(movie, id=_text, title=_text, year=_integer)
@@ -470,6 +491,8 @@ def valid_response(method, path, value):
         return True
     if resource[0] == "copies":
         return _fields(value, copies=_array(_copy)) if len(resource) == 1 else _copy(value)
+    if len(resource) == 3 and resource[:2] == ["inventory", "movies"]:
+        return _inventory_work(value)
     if resource == ["inventory", "lookup"]:
         return _inventory_lookup(value)
     if resource == ["availability"]:

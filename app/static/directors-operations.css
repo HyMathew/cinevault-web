@@ -290,3 +290,16 @@
   .studio .studio-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
   .studio .studio-history { grid-column: 1; }
 }
+
+.management-context .inventory-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-block: 0 .3rem;
+}
+.management-context :is(#catalogue-results, #editions-title) { scroll-margin-block-start: 1rem; }
+.management-context :is(#catalogue-results, #editions-title):target {
+  outline: 2px solid currentColor;
+  outline-offset: .24rem;
+}
+.management-context .edition-copy dd { color: var(--text); }

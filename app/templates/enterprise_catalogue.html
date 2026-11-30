@@ -13,7 +13,9 @@
 {% block content %}
 <section class="catalogue-intro section-heading">
   <div><h1>{{ 'Inventaire' if management_view else 'Le catalogue' }}</h1>{% if management_view %}<p>Retrouvez les films et leurs exemplaires.</p>{% endif %}</div>
-  {% if management_view %}<a class="button primary" href="{{ url_for('pages.film_form') }}">Ajouter un film</a>{% endif %}
+  {% if management_view %}<div class="inventory-heading-actions">
+    <a class="button secondary" href="{{ url_for('scan.identify', return_to=url_for('pages.catalogue', _anchor='catalogue-results', **query)) }}">Identifier un exemplaire</a>
+    <a class="button primary" href="{{ url_for('pages.film_form') }}">Ajouter un film</a></div>{% endif %}
 </section>
 {% set editorial_filters = [('Réalisé par', 'director'), ('Années', 'decade')] %}
 {% if query.get('director') or query.get('decade') %}
@@ -63,7 +65,7 @@
 </div>
 {% if films %}
   {% if management_view %}
-  <div class="table-scroll"><table class="inventory-table"><caption class="visually-hidden">Films de la vidéothèque</caption><thead><tr><th scope="col">Film</th><th scope="col">Réalisateur</th><th scope="col">Année</th><th scope="col">Exemplaires</th></tr></thead><tbody>{% for film in films %}<tr><th scope="row"><a href="{{ url_for('pages.detail',film_id=film.id,return_to=url_for('pages.catalogue',**query)) }}">{{ film.titre }}</a></th><td><span class="cell-label">Réalisateur : </span>{{ film.realisateur }}</td><td><span class="cell-label">Année : </span>{{ film.annee }}</td><td><span class="cell-label">Exemplaires : </span>{{ film.copy_count }}{% if film.copy_supports %} · {% for support in film.copy_supports %}{{ supports.get(support,support) }}{{ ', ' if not loop.last else '' }}{% endfor %}{% endif %}{{ lending_availability(stock[film.id]) }}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="table-scroll"><table class="inventory-table"><caption class="visually-hidden">Films de la vidéothèque</caption><thead><tr><th scope="col">Film</th><th scope="col">Réalisateur</th><th scope="col">Année</th><th scope="col">Exemplaires</th></tr></thead><tbody>{% for film in films %}<tr><th scope="row"><a href="{{ url_for('pages.detail',film_id=film.id,return_to=url_for('pages.catalogue',_anchor='catalogue-results',**query),_anchor='editions-title') }}">{{ film.titre }}</a></th><td><span class="cell-label">Réalisateur : </span>{{ film.realisateur }}</td><td><span class="cell-label">Année : </span>{{ film.annee }}</td><td><span class="cell-label">Exemplaires : </span>{{ film.copy_count }}{% if film.copy_supports %} · {% for support in film.copy_supports %}{{ supports.get(support,support) }}{{ ', ' if not loop.last else '' }}{% endfor %}{% endif %}{{ lending_availability(stock[film.id]) }}</td></tr>{% endfor %}</tbody></table></div>
   {% else %}
   <p class="catalogue-stock-legend">Les exemplaires libres excluent les réservations prioritaires.</p>
   <ul class="film-results{{ ' film-results--posters' if poster_grid else '' }}">
@@ -87,5 +89,5 @@
   </ul>
   {% endif %}
 {% else %}<div class="empty"><h2>{{ 'Aucun film trouvé.' if filters_active else 'Le catalogue est encore vide.' }}</h2><p>{{ 'Essayez un autre titre ou assouplissez les filtres.' if filters_active else 'Les films de la vidéothèque apparaîtront ici dès leur ajout.' }}</p>{% if filters_active %}<a href="{{ url_for('pages.catalogue',view='manage') if management_view else url_for('pages.catalogue') }}">Voir tout le catalogue</a>{% endif %}</div>{% endif %}
-{% if offset > 0 or offset+limit < total %}<nav class="actions pagination" aria-label="Pagination du catalogue">{% if offset > 0 %}{% set previous_query=dict(query,offset=[0,offset-limit]|max) %}<a class="button secondary" href="{{ url_for('pages.catalogue',**previous_query) }}">Précédent</a>{% endif %}{% if offset+limit < total %}{% set next_query=dict(query,offset=offset+limit) %}<a class="button secondary" href="{{ url_for('pages.catalogue',**next_query) }}">Suivant</a>{% endif %}</nav>{% endif %}
+{% if offset > 0 or offset+limit < total %}<nav class="actions pagination" aria-label="Pagination du catalogue">{% if offset > 0 %}{% set previous_query=dict(query,offset=[0,offset-limit]|max) %}<a class="button secondary" href="{{ url_for('pages.catalogue',_anchor='catalogue-results' if management_view else none,**previous_query) }}">Précédent</a>{% endif %}{% if offset+limit < total %}{% set next_query=dict(query,offset=offset+limit) %}<a class="button secondary" href="{{ url_for('pages.catalogue',_anchor='catalogue-results' if management_view else none,**next_query) }}">Suivant</a>{% endif %}</nav>{% endif %}
 {% endblock %}

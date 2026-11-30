@@ -38,6 +38,30 @@ ATLAS_QUERY_KEYS = {
     "duration",
 }
 SCREENING_QUERY_KEYS = {"genre", "support", "duration", "year", "decade", "available"}
+CATALOGUE_QUERY_KEYS = {
+    "q", "genre", "year", "support", "sort", "limit", "offset", "decade", "director", "view", "display",
+}
+
+
+def inventory_return_to(raw):
+    fallback = url_for("pages.catalogue", view="manage", _anchor="catalogue-results")
+    try:
+        if not raw or any(ord(char) < 32 or ord(char) == 127 for char in raw):
+            return fallback
+        target = urlsplit(raw)
+        if target.scheme or target.netloc or target.path != url_for("pages.catalogue"):
+            return fallback
+        pairs = parse_qsl(target.query, keep_blank_values=True, max_num_fields=len(CATALOGUE_QUERY_KEYS))
+        query = dict(pairs)
+        if (
+            query.get("view") != "manage" or len(query) != len(pairs) or query.keys() - CATALOGUE_QUERY_KEYS
+            or query.get("display") not in (None, "posters", "list")
+            or target.fragment not in ("", "catalogue-results")
+        ):
+            return fallback
+        return url_for("pages.catalogue", _anchor=target.fragment or None, **query)
+    except ValueError:
+        return fallback
 
 
 def api():
@@ -297,19 +321,9 @@ def screening():
 @pages.get("/films")
 def catalogue():
     if enterprise():
-        if set(request.args) - {
-            "q",
-            "genre",
-            "year",
-            "support",
-            "sort",
-            "limit",
-            "offset",
-            "decade",
-            "director",
-            "view",
-            "display",
-        } or any(len(request.args.getlist(key)) != 1 for key in request.args):
+        if set(request.args) - CATALOGUE_QUERY_KEYS or any(
+            len(request.args.getlist(key)) != 1 for key in request.args
+        ):
             abort(422)
         query = request.args.to_dict()
         view = query.get("view", "member")
@@ -381,23 +395,11 @@ def quick_search():
 
 @pages.get("/films/<film_id>")
 def detail(film_id):
-    film = api().get(film_id, include_related=True) if enterprise() else api().get(film_id)
-    if film is None:
-        abort(404)
-    own_reservations = {"reservations": [], "positions": {}, "ready_ids": [], "open_loan_ids": {}}
-    own_loans = []
-    if enterprise() and g.user:
-        own_loans = api().loans(
-            auth_token(), scope="mine", movie_id=film_id, status="open", limit=1
-        )["loans"]
-        own_reservations = api().reservations(
-            auth_token(), status="waiting", scope="mine", movie_id=film_id
-        )
     catalogue_url = url_for("pages.catalogue")
     home_url = url_for("pages.home")
     paths = {
         home_url: ("Retour au programme", set()),
-        catalogue_url: ("Retour au catalogue", {"q", "genre", "year", "support", "sort", "limit", "offset", "decade", "director", "view", "display"}),
+        catalogue_url: ("Retour au catalogue", CATALOGUE_QUERY_KEYS),
         url_for("pages.explorer"): ("Retour à l’Atlas", ATLAS_QUERY_KEYS),
         url_for("pages.screening"): ("Retour à la séance", SCREENING_QUERY_KEYS),
     }
@@ -413,6 +415,8 @@ def detail(film_id):
             anchor_is_valid = re.fullmatch(
                 r"programme-film-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", target.fragment,
             )
+        elif target.path == catalogue_url and dict(pairs).get("view") == "manage":
+            anchor_is_valid = target.fragment in ("", "catalogue-results")
         else:
             anchor_is_valid = not target.fragment
         valid_return = (
@@ -436,6 +440,20 @@ def detail(film_id):
         valid_return = False
     if not valid_return:
         return_to = catalogue_url
+    film = api().inventory_work(auth_token(), film_id) if management_view else None
+    if film is None:
+        film = api().get(film_id, include_related=True) if enterprise() else api().get(film_id)
+    if film is None:
+        abort(404)
+    own_reservations = {"reservations": [], "positions": {}, "ready_ids": [], "open_loan_ids": {}}
+    own_loans = []
+    if enterprise() and g.user:
+        own_loans = api().loans(
+            auth_token(), scope="mine", movie_id=film_id, status="open", limit=1
+        )["loans"]
+        own_reservations = api().reservations(
+            auth_token(), status="waiting", scope="mine", movie_id=film_id
+        )
     inventory = edition_groups(film) if enterprise() else []
     comparison = edition_comparison(
         inventory, request.args.get("compare_a"), request.args.get("compare_b")

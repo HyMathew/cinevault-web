@@ -10,8 +10,9 @@
   {% if genres %}
   <ul class="member-discovery-genres" aria-label="Genres choisis">
     {% for genre in genres %}
-    <li><a href="{{ url_for('insights.discover', genre=genres[:loop.index0]+genres[loop.index:], _anchor='suggestions') }}">
-      {{ genre }} <span aria-hidden="true">×</span><span class="visually-hidden">, retirer ce genre</span>
+    <li><a href="{{ url_for('insights.discover', genre=genres[:loop.index0]+genres[loop.index:], _anchor='suggestions') }}"
+           aria-label="{{ genre }} · Retirer ce genre">
+      {{ genre }} <span aria-hidden="true">×</span>
     </a></li>
     {% endfor %}
   </ul>

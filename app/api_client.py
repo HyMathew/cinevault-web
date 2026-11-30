@@ -148,7 +148,7 @@ class APIClient:
                 if include_related:
                     view["related"] = related_movies(movie.get("related"), film_id)
                 view["availability"] = self._availability(
-                    film_id, copy_stock=include_related and bool(view["editions"])
+                    film_id, copy_stock=include_related and bool(copies or view["editions"])
                 )
                 if view.get("external_source"):
                     view["poster"] = self.posters([film_id]).get(film_id)

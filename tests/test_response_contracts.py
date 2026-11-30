@@ -339,6 +339,44 @@ def test_detail_with_an_old_api_can_render_without_the_related_projection(monkey
     assert page.status_code == 200 and "Films apparentés" not in page.text
 
 
+@pytest.mark.parametrize("old_api", [False, True])
+def test_detail_requests_copy_stock_for_copies_without_an_edition(monkeypatch, old_api):
+    movie_id = MOVIE["id"]
+    copy = {"movie_id": movie_id, "location": "", "_etag": '"version"'}
+    copies = [
+        {**copy, "id": "copy-bluray", "support": "blu-ray", "condition": "good"},
+        {**copy, "id": "copy-dvd", "support": "dvd", "condition": "damaged"},
+    ]
+    stock = {"total": 2, "free": 1, "available": 1, "reserved": 0}
+    projected = [(200, {**stock, "free_copy_ids": ["copy-bluray"]})]
+    if old_api:
+        rejected = {
+            "error": {
+                "message": "Données invalides.",
+                "fields": {"include": "Projection inconnue."},
+            }
+        }
+        projected = [(422, rejected), (200, stock)]
+    calls = catalogue_transport(
+        monkeypatch,
+        [
+            (200, {**MOVIE, "editions": []}),
+            (200, {"copies": copies}),
+            *projected,
+        ],
+    )
+    page = web_client(True).get(f"/films/{movie_id}")
+
+    assert page.status_code == 200
+    expected = [{"movie_id": movie_id, "include": "copy-stock"}]
+    if old_api:
+        expected.append({"movie_id": movie_id})
+    assert [params for _, url, params in calls if url.endswith("/availability")] == expected
+    blu_ray, dvd = page.text.split('aria-labelledby="edition-dvd"', 1)
+    assert ("À vérifier" if old_api else "Disponible en rayon") in blu_ray
+    assert "Indisponible · abîmé" in dvd
+
+
 def test_malformed_creation_preserves_fields_and_never_replays_post(monkeypatch):
     calls = transport(monkeypatch, {("POST", "/api/films"): (201, {})})
     client = web_client()

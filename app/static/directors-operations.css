@@ -17,6 +17,7 @@
   align-items: center;
   gap: .25rem .7rem;
   min-height: 2.75rem;
+  width: 100%;
   padding: .55rem clamp(.75rem, 2vw, 1.15rem);
   cursor: pointer;
   list-style: none;
@@ -25,7 +26,7 @@
 .directory-summary:hover,
 .directory-entry[open] .directory-summary { background: #e6f1eb; }
 .directory-summary:focus-visible {
-  outline: 2px solid var(--manage-mark);
+  outline: 2px solid #573e68;
   outline-offset: -3px;
 }
 .directory-identity {
@@ -53,7 +54,7 @@
   align-items: center;
   justify-content: end;
   gap: .3rem;
-  color: var(--manage-mark);
+  color: #573e68;
   font-weight: 700;
 }
 .directory-caret { font-size: 1.15rem; line-height: 1; }
@@ -72,7 +73,7 @@
   margin: 0;
 }
 #accounts-results:target { scroll-margin-block-start: 6rem; }
-.management-context #accounts-results:focus-visible { outline: 2px solid var(--manage-mark); }
+.management-context #accounts-results:focus-visible { outline: 2px solid #573e68; }
 .management-context [data-director-submit][aria-busy="true"] button[type="submit"],
 .management-context [data-director-submit][aria-busy="true"] button[aria-disabled="true"] {
   cursor: progress;

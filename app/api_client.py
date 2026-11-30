@@ -345,6 +345,12 @@ class APIClient:
     def copy(self, copy_id):
         return self.request("GET", "/api/v1/copies/" + quote(copy_id, safe=""))
 
+    def inventory_lookup(self, token, code, *, after=None):
+        params = {"code": code}
+        if after is not None:
+            params["after"] = after
+        return self.account_request(token, "GET", "/inventory/lookup", params=params)
+
     def create_copy(self, token, data, operation_key=None):
         headers = {"Authorization": "Bearer " + token}
         if operation_key is not None:

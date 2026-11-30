@@ -42,6 +42,7 @@
             {% if can_manage %}
               <div class="actions">
                 <a class="button secondary" href="{{ url_for('pages.copy_form',film_id=film.id,copy_id=copy.id) }}">Modifier cet exemplaire</a>
+                <a class="button secondary" href="{{ url_for('scan.inspect_copy', copy_id=copy.id) }}">Identifier la copie</a>
                 <form method="post" action="{{ url_for('pages.delete_copy',film_id=film.id,copy_id=copy.id) }}">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                   <input type="hidden" name="version" value="{{ copy._etag }}">

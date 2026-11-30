@@ -1,5 +1,5 @@
 {% set enterprise = config.ENTERPRISE_ENABLED %}
-{% set management = enterprise and can_manage and (management_view|default(false) or request.endpoint in ['pages.film_form', 'pages.copy_form', 'pages.delete', 'transfer.catalogue', 'accounts.administration', 'metadata.search', 'metadata.preview', 'lending.approve'] or (request.endpoint in ['lending.loan_list', 'lending.reservation_list'] and request.args.get('scope') != 'mine') or (request.endpoint == 'insights.dashboard' and request.args.get('scope') == 'all')) %}
+{% set management = enterprise and can_manage and (management_view|default(false) or request.blueprint == 'scan' or request.endpoint in ['pages.film_form', 'pages.copy_form', 'pages.delete', 'transfer.catalogue', 'accounts.administration', 'metadata.search', 'metadata.preview', 'lending.approve'] or (request.endpoint in ['lending.loan_list', 'lending.reservation_list'] and request.args.get('scope') != 'mine') or (request.endpoint == 'insights.dashboard' and request.args.get('scope') == 'all')) %}
 <!doctype html>
 <html lang="fr">
 <head>
@@ -20,6 +20,9 @@
     {% endif %}
     {% if request.endpoint in ['pages.explorer', 'pages.screening'] %}
       <link rel="stylesheet" href="{{ url_for('static', filename='final-discovery.css') }}">
+    {% endif %}
+    {% if request.blueprint == 'scan' %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='inventory-scan.css') }}">
     {% endif %}
     {% if management %}
       <link rel="stylesheet" href="{{ url_for('static', filename='overdrive-management.css') }}">

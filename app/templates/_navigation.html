@@ -25,6 +25,7 @@
     </div>
     {% if enterprise and g.user %}
       {% if management %}
+        {{ nav_link(url_for('scan.identify'),'Identifier un exemplaire',request.blueprint == 'scan') }}
         {{ nav_link(url_for('transfer.catalogue'),'Import / export',endpoint == 'transfer.catalogue') }}
         {{ nav_link(url_for('pages.catalogue'),'Espace membre') }}
       {% else %}

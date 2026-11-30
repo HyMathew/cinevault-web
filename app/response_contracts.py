@@ -132,6 +132,35 @@ def _profile(value):
     )
 
 
+def _inventory_lookup(value):
+    def title(movie):
+        return _fields(movie, id=_text, title=_text, year=_integer)
+
+    if value.get("kind") == "edition":
+        return (
+            _fields(
+                value,
+                matches=_array(lambda match: _fields(match, movie=title, edition=_edition)),
+                next_after=_nullable(_text),
+            )
+            and len(value["matches"]) <= 400
+        )
+    return (
+        value.get("kind") == "copy"
+        and _fields(
+            value,
+            movie=title,
+            copy=_copy,
+            edition=_nullable(_edition),
+            state=lambda state: state in ("on_shelf", "on_loan", "damaged"),
+            active_loan_id=_nullable(_text),
+            work_waiting=_integer,
+            work_available=_integer,
+        )
+        and (value["state"] == "on_loan") == (value["active_loan_id"] is not None)
+    )
+
+
 def _entry(value):
     return _fields(
         value,
@@ -360,6 +389,8 @@ def valid_response(method, path, value):
         return True
     if resource[0] == "copies":
         return _fields(value, copies=_array(_copy)) if len(resource) == 1 else _copy(value)
+    if resource == ["inventory", "lookup"]:
+        return _inventory_lookup(value)
     if resource == ["availability"]:
         return _fields(value, available=_integer)
     if resource == ["users"]:

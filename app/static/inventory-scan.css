@@ -1,0 +1,54 @@
+.scan-workspace { max-width: 52rem; }
+.scan-search { display: flex; gap: .65rem; flex-wrap: wrap; align-items: start; }
+.scan-search .field { flex: 1 1 21rem; min-width: 0; }
+.scan-search .button { align-self: start; margin-top: 1.65rem; }
+.scan-record {
+  border: 1px solid var(--control-border);
+  border-inline-start: .25rem solid var(--control-border);
+  padding: clamp(.85rem, 2vw, 1.5rem);
+  margin-block: 1rem;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.scan-record header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; }
+.scan-record h2 { margin-block: 0 .4rem; }
+.scan-record h2 span { color: var(--muted); font-size: .75em; }
+.scan-record dt { color: var(--muted); }
+.scan-record dd { margin-inline-start: 0; }
+.scan-record dl > div { display: grid; grid-template-columns: minmax(6.5rem, 25%) minmax(0, 1fr); gap: .4rem; padding-block: .4rem; }
+.scan-state { font-weight: 700; }
+.scan-state[data-copy-state="on_shelf"] { color: var(--success); }
+.scan-matches { list-style: none; padding: 0; }
+.scan-matches li { border-block-start: 1px solid var(--control-border); padding-block: .65rem; }
+.scan-matches p { margin: .15rem 0; }
+.scan-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(7.25rem, 32%);
+  max-width: 32rem;
+  border: 1px solid #242424;
+  background: #fff;
+  color: #121212;
+  overflow-wrap: anywhere;
+}
+.scan-label-spine, .scan-label-fold { min-width: 0; padding: .65rem; }
+.scan-label-mark { font: 700 .82em/1.2 var(--mono, monospace); }
+.scan-label h2 { margin-block: .4rem; font-size: clamp(1.15rem, 3vw, 1.7rem); line-height: 1.1; }
+.scan-label p { margin-block: .38rem; }
+.scan-label-fold { display: grid; justify-items: center; align-content: center; gap: .4rem; border-inline-start: 1px dashed #5a5a5a; }
+.scan-label-fold img { display: block; inline-size: min(100%, 132px); block-size: auto; }
+.scan-label-fold code { text-align: center; font-size: .68em; }
+.scan-print-toolbar code { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .scan-search .button { margin-top: 0; }
+}
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: white; color: black; }
+  .header, .footer, .skip, .demo-banner, .back, .scan-print-toolbar { display: none; }
+  #contenu { width: auto; max-width: none; padding: 0; margin: 0; }
+  .scan-label { width: 110mm; min-height: 33mm; max-width: none; grid-template-columns: minmax(0, 1fr) 30mm; break-inside: avoid; }
+  .scan-label-spine, .scan-label-fold { padding: 3mm; }
+  .scan-label h2 { font-size: 11pt; }
+  .scan-label-fold img { width: 22mm; }
+  .scan-label-fold code { font-size: 6.4pt; }
+}

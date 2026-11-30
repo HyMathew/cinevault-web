@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Identifier un exemplaire · CineVault{% endblock %}
+{% block content %}
+<div class="back"><a href="{{ url_for('pages.catalogue', view='manage') }}">← Retour à l’inventaire</a></div>
+<section class="management-page scan-workspace">
+  <header class="workspace-head"><h1>Identifier un exemplaire</h1></header>
+  <form class="scan-search" method="post" action="{{ url_for('scan.identify') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="field">
+      <label for="scan-code">Code CineVault, UUID ou EAN-13</label>
+      <input id="scan-code" name="code" value="{{ code|default('') }}" required maxlength="51" autocomplete="off"
+             spellcheck="false" enterkeyhint="search" aria-describedby="scan-help">
+      <p id="scan-help" class="hint">Saisissez le code ou utilisez un lecteur qui envoie les frappes clavier, puis validez avec Entrée.</p>
+    </div>
+    <button class="button primary">Identifier</button>
+  </form>
+  {% if message %}<p class="alert" role="alert">{{ message }}</p>{% endif %}
+  {% if result and result.kind == 'copy' %}
+    {% set entry = result['copy'] %}
+    <article class="scan-record" aria-labelledby="scan-record-title">
+      <header>
+        <h2 id="scan-record-title">{{ result.movie.title }} <span>({{ result.movie.year }})</span></h2>
+        <p class="scan-state" data-copy-state="{{ result.state }}">{{ {'on_loan':'En prêt','damaged':'Indisponible · abîmé','on_shelf':'En rayon'}[result.state] }}</p>
+      </header>
+      <dl>
+        <div><dt>Exemplaire</dt><dd><code>{{ entry.id }}</code></dd></div>
+        <div><dt>Édition</dt><dd>{{ result.edition.label if result.edition else 'Édition non renseignée' }}</dd></div>
+        <div><dt>Support</dt><dd>{{ supports.get(entry.support, entry.support) }}</dd></div>
+        <div><dt>Emplacement</dt><dd>{{ entry.location or 'Non renseigné' }}</dd></div>
+        <div><dt>État matériel</dt><dd>{{ {'unknown':'Non renseigné','good':'Bon état','damaged':'Abîmé'}.get(entry.condition, 'Non renseigné') }}</dd></div>
+      </dl>
+      {% if result.work_waiting %}
+        <p>{{ result.work_waiting }} réservation{{ 's' if result.work_waiting != 1 else '' }} pour cette œuvre. {{ result.work_available }} exemplaire{{ 's' if result.work_available != 1 else '' }} libre{{ 's' if result.work_available != 1 else '' }} hors réservations.</p>
+      {% endif %}
+      <div class="actions">
+        <a class="button secondary" href="{{ url_for('scan.label', copy_id=entry.id) }}">Ouvrir l’étiquette QR</a>
+        {% if result.active_loan_id %}
+          <a class="button primary" href="{{ url_for('lending.record_return', loan_id=result.active_loan_id) }}">Préparer le retour</a>
+        {% elif result.state == 'on_shelf' %}
+          <a class="button primary" href="{{ url_for('lending.loan_list', scope='all', status='pending', movie_id=result.movie.id) }}">Voir les demandes de prêt</a>
+        {% endif %}
+      </div>
+      <p><a href="{{ url_for('pages.detail', film_id=result.movie.id, return_to=url_for('pages.catalogue', view='manage'), _anchor='exemplaire-' ~ entry.id) }}">Ouvrir le dossier de l’œuvre</a></p>
+    </article>
+  {% elif result and result.kind == 'edition' %}
+    <section class="scan-record" aria-labelledby="scan-edition-title">
+      <h2 id="scan-edition-title">Éditions correspondant à l’EAN {{ code }}</h2>
+      {% if result.matches %}
+        <p>Ouvrez une édition pour choisir l’exemplaire à identifier.</p>
+        <ul class="scan-matches">
+          {% for item in result.matches %}
+            <li><a href="{{ url_for('pages.detail', film_id=item.movie.id, return_to=url_for('pages.catalogue', view='manage'), _anchor='edition-' ~ item.edition.id) }}">{{ item.edition.label }}</a><p>{{ item.movie.title }} · {{ supports.get(item.edition.support, item.edition.support) }}</p></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>Aucune édition enregistrée pour cet EAN.</p>
+      {% endif %}
+      {% if result.next_after %}
+        <form method="post" action="{{ url_for('scan.identify') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="code" value="{{ code }}">
+          <input type="hidden" name="after" value="{{ result.next_after }}">
+          <button class="button secondary">Éditions suivantes</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+</section>
+{% endblock %}

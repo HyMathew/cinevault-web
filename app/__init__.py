@@ -176,6 +176,9 @@ def create_app(config=None):
         from .metadata_views import bp as metadata_bp
 
         app.register_blueprint(metadata_bp)
+        from .scan import bp as scan_bp
+
+        app.register_blueprint(scan_bp)
 
     @app.after_request
     def security_headers(response):

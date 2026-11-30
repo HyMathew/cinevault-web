@@ -167,10 +167,15 @@ def approve(loan_id):
     )
 
 
-@bp.post("/emprunts/<loan_id>/retour")
+@bp.route("/emprunts/<loan_id>/retour", methods=["GET", "POST"])
 @signed_in
 def record_return(loan_id):
     require_manager()
+    if request.method == "GET":
+        loan = api().loan(token(), loan_id)
+        if loan["status"] != "active":
+            abort(409, description="Ce prêt n’est plus actif.")
+        return render_template("return_confirmation.html", loan=loan, management_view=True)
     api().loan_action(token(), loan_id, "return", request.form.get("version", ""))
     flash("Le retour a été enregistré.")
     return redirect(url_for("lending.loan_list"), code=303)

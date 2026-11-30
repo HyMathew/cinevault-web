@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Étiquette de {{ result.movie.title }} · CineVault{% endblock %}
+{% block content %}
+{% set entry = result['copy'] %}
+<div class="back"><a href="{{ url_for('scan.inspect_copy', copy_id=entry.id) }}">← Retour à l’exemplaire</a></div>
+<header class="workspace-head scan-print-toolbar">
+  <h1>Étiquette d’exemplaire</h1>
+  <p>Imprimez à 100 % depuis le menu du navigateur. Le trait sépare le rabat QR de la partie à lire.</p>
+</header>
+<article class="scan-label" aria-label="Étiquette pour {{ result.movie.title }}">
+  <div class="scan-label-spine">
+    <p class="scan-label-mark">CINEVAULT · {{ supports.get(entry.support, entry.support) }}</p>
+    <h2>{{ result.movie.title }} <span>({{ result.movie.year }})</span></h2>
+    <p>{{ result.edition.label if result.edition else 'Édition non renseignée' }}</p>
+    <p>{{ entry.location or 'Emplacement non renseigné' }}</p>
+  </div>
+  <div class="scan-label-fold">
+    <img src="{{ url_for('scan.qr', copy_id=entry.id) }}" width="132" height="132" alt="QR de l’identifiant d’exemplaire">
+    <code>{{ entry.id }}</code>
+  </div>
+</article>
+<p class="scan-print-toolbar">Code complet <code>{{ caption }}</code></p>
+{% endblock %}

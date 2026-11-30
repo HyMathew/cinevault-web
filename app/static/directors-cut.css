@@ -200,12 +200,27 @@
 }
 .edition-comparison-form .field { min-width: 0; margin: 0; }
 .edition-comparison-form :is(select, button) { min-height: 2.75rem; }
-.edition-comparison table { width: 100%; table-layout: fixed; margin: 0; }
+.edition-comparison table { display: table; width: 100%; min-width: 0; table-layout: fixed; margin: 0; }
+.edition-comparison thead {
+  position: static;
+  display: table-header-group;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+.edition-comparison tbody { display: table-row-group; }
+.edition-comparison tr { display: table-row; border: 0; }
 .edition-comparison :is(th, td) {
+  display: table-cell;
   padding: .48rem clamp(.28rem, 1.25vw, .75rem);
+  border-block-end: 1px solid var(--line);
   vertical-align: top;
   overflow-wrap: anywhere;
 }
+.edition-comparison td::before { content: none; }
 .edition-comparison th[scope="row"] { font-weight: 650; }
 .edition-comparison th a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 @media (max-width: 510px) {

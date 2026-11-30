@@ -97,10 +97,19 @@
   padding: .5rem 0;
   text-decoration: none;
   scroll-snap-align: center;
+  transition-property: color, background-color;
 }
-.spotlight-choices a:hover, .spotlight-choices a[aria-current="true"] {
+.spotlight-choices a[aria-current="true"] {
   color: var(--spotlight-ink);
+  background: #38252a;
   border-color: var(--spotlight-accent);
+  font-weight: 700;
+}
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-choices a:hover {
+    color: var(--spotlight-ink);
+    text-decoration: underline;
+  }
 }
 .spotlight-number { color: var(--spotlight-accent); font-variant-numeric: tabular-nums; }
 .spotlight-choices a > span:last-child { max-width: 22ch; overflow-wrap: anywhere; }

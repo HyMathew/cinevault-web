@@ -407,14 +407,15 @@ def quick_search():
 def detail(film_id):
     catalogue_url = url_for("pages.catalogue")
     home_url = url_for("pages.home")
-    discover_url = url_for("insights.discover")
+    discover_url = url_for("insights.discover") if enterprise() else None
     paths = {
         home_url: ("Retour au programme", set()),
         catalogue_url: ("Retour au catalogue", CATALOGUE_QUERY_KEYS),
         url_for("pages.explorer"): ("Retour à l’Atlas", ATLAS_QUERY_KEYS),
         url_for("pages.screening"): ("Retour à la séance", SCREENING_QUERY_KEYS),
-        discover_url: ("Retour aux suggestions", {"genre"}),
     }
+    if discover_url:
+        paths[discover_url] = ("Retour aux suggestions", {"genre"})
     return_to = request.args.get("return_to", catalogue_url)
     return_label = paths[catalogue_url][0]
     management_view = False

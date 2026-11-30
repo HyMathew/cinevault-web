@@ -122,6 +122,37 @@ def test_edition_editor_sends_the_film_version_and_keeps_existing_editions(accou
     assert api.update.call_args.kwargs == {"token": TOKEN, "version": '"movie-version"'}
 
 
+def test_dossier_compares_editions_without_assigning_a_reserved_copy(accounts):
+    client, api = accounts
+    original = FILM["copies"][0]
+    api.get.return_value = {
+        **FILM,
+        "editions": [
+            {"id": "a", "label": "Chronique", "support": "blu-ray", "publisher": "Atelier A"},
+            {"id": "b", "label": "Archives", "support": "blu-ray"},
+            {"id": "c", "label": "Dossier", "support": "dvd"},
+        ],
+        "copies": [
+            {**original, "id": "copy-a", "edition_id": "a"},
+            {**original, "id": "copy-b", "edition_id": "b"},
+            {**original, "id": "copy-c", "edition_id": "c", "support": "dvd", "condition": "damaged"},
+        ],
+        "copy_count": 3,
+        "availability": {"free_copy_ids": ["copy-a", "copy-b"], "reserved": 1, "total": 3, "available": 1},
+    }
+    page = client.get("/films/film-id?compare_a=b&compare_b=c")
+    assert page.status_code == 200
+    assert 'id="edition-comparison"' in page.text
+    assert '<option value="b" selected>Archives</option>' in page.text
+    assert '<option value="c" selected>Dossier</option>' in page.text
+    assert "0 à 1 selon la file" in page.text
+    assert "En rayon · attribution selon la file" in page.text
+    assert "Indisponible · abîmé" in page.text
+    stale = client.get("/films/film-id?compare_a=a&compare_b=removed")
+    assert stale.status_code == 200
+    assert '<option value="b" selected>Archives</option>' in stale.text
+
+
 def test_atlas_exposes_gaps_and_keeps_decade_filter_local(accounts):
     client, api = accounts
     older = {**FILM, "id": "older", "titre": "Un film de 1902", "annee": 1902}

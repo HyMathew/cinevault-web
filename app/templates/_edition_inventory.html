@@ -19,6 +19,9 @@
       {% endif %}
     </nav>
   {% endif %}
+  {% if edition_comparison %}
+    {% include '_edition_comparison.html' %}
+  {% endif %}
   <div class="edition-inventory">
     {% for group in edition_inventory %}
       <section class="edition-format" aria-labelledby="{{ group.anchor }}">
@@ -38,6 +41,7 @@
             <dl>
               <div><dt>Emplacement</dt><dd>{{ copy.location or 'Non renseigné' }}</dd></div>
               <div><dt>État matériel</dt><dd>{{ {'unknown':'Non renseigné','good':'Bon état','damaged':'Abîmé'}.get(copy.condition, 'Non renseigné') }}</dd></div>
+              <div><dt>Disponibilité</dt><dd>{{ entry.availability }}</dd></div>
             </dl>
             {% if can_manage %}
               <div class="actions">

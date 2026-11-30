@@ -147,8 +147,8 @@ class APIClient:
                 view = self.movie_view(movie, copies=copies)
                 if include_related:
                     view["related"] = related_movies(movie.get("related"), film_id)
-                view["availability"] = self.request(
-                    "GET", "/api/v1/availability", params={"movie_id": film_id}
+                view["availability"] = self._availability(
+                    film_id, copy_stock=include_related and bool(view["editions"])
                 )
                 if view.get("external_source"):
                     view["poster"] = self.posters([film_id]).get(film_id)
@@ -158,6 +158,20 @@ class APIClient:
             if exc.status == 404:
                 return None
             raise
+
+    def _availability(self, film_id, *, copy_stock):
+        parameters = {"movie_id": film_id}
+        if copy_stock:
+            try:
+                return self.request(
+                    "GET", "/api/v1/availability", params={**parameters, "include": "copy-stock"}
+                )
+            except APIError as error:
+                if error.status != 422 or error.fields not in (
+                    {"movie_id": "Film requis."}, {"include": "Projection inconnue."}
+                ):
+                    raise
+        return self.request("GET", "/api/v1/availability", params=parameters)
 
     def _public_movie(self, film_id, *, include_related=False):
         path = "/api/v1/movies/" + quote(film_id, safe="")

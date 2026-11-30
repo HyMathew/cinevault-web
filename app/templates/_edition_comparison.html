@@ -1,0 +1,45 @@
+{% macro edition_value(group, field) -%}
+  {% if field == 'support' -%}
+    {{ supports.get(group.support, group.support) }}
+  {%- elif field == 'copies' -%}
+    {{ group.entries|length }}
+  {%- elif field == 'availability' -%}
+    {% if group.stock is none %}À vérifier
+    {%- elif group.stock[0] == group.stock[1] %}{{ group.stock[0] }}
+    {%- else %}{{ group.stock[0] }} à {{ group.stock[1] }} selon la file{% endif %}
+  {%- else -%}
+    {{ group.edition.get(field) or 'Non renseigné' }}
+  {%- endif %}
+{%- endmacro %}
+<section class="edition-comparison" aria-labelledby="edition-comparison">
+  <h3 id="edition-comparison" tabindex="-1">Comparer les éditions</h3>
+  {% set compared = [edition_comparison.left, edition_comparison.right] %}
+  {% if edition_comparison.choices|length > 2 %}
+    <form class="edition-comparison-form" method="get" action="{{ url_for('pages.detail', film_id=film.id, _anchor='edition-comparison') }}">
+      <input type="hidden" name="return_to" value="{{ return_to }}">
+      {% for field, selected in [('compare_a', compared[0]), ('compare_b', compared[1])] %}
+        <div class="field">
+          <label for="{{ field }}">Édition {{ loop.index }}</label>
+          <select id="{{ field }}" name="{{ field }}">
+            {% for group in edition_comparison.choices %}<option value="{{ group.edition.id }}"{% if selected.edition.id == group.edition.id %} selected{% endif %}>{{ group.edition.label }}</option>{% endfor %}
+          </select>
+        </div>
+      {% endfor %}
+      <button class="button secondary" type="submit">Comparer</button>
+    </form>
+  {% endif %}
+  <table>
+    <caption class="visually-hidden">Éditions de {{ film.titre }}</caption>
+    <thead>
+      <tr><th scope="col">Critère</th>{% for group in compared %}<th scope="col"><a href="#{{ group.anchor }}">{{ group.edition.label }}</a></th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for field, label in [('support', 'Support'), ('publisher', 'Éditeur'), ('publication_year', 'Parution'), ('ean', 'Code-barres'), ('copies', 'Exemplaires'), ('availability', 'Disponibles hors réservations')] %}
+        <tr><th scope="row">{{ label }}</th>{% for group in compared %}<td>{{ edition_value(group, field) }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if film.availability and film.availability.reserved %}
+    <p class="edition-publication">La file s’applique à l’œuvre. La copie attribuée dépend du traitement de la demande.</p>
+  {% endif %}
+</section>

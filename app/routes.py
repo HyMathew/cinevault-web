@@ -18,7 +18,7 @@ from flask import (
 
 from .api_client import APIError
 from .atlas import metadata_for, relation_choices
-from .edition_presenter import edition_groups
+from .edition_presenter import edition_comparison, edition_groups
 from .forms import list_values, validate, validate_names
 
 pages = Blueprint("pages", __name__)
@@ -434,6 +434,10 @@ def detail(film_id):
         valid_return = False
     if not valid_return:
         return_to = catalogue_url
+    inventory = edition_groups(film) if enterprise() else []
+    comparison = edition_comparison(
+        inventory, request.args.get("compare_a"), request.args.get("compare_b")
+    )
     return render_template(
         "enterprise_detail.html" if enterprise() else "detail.html",
         film=film,
@@ -442,7 +446,8 @@ def detail(film_id):
         return_to=return_to,
         return_label=return_label,
         management_view=management_view,
-        edition_inventory=edition_groups(film) if enterprise() else [],
+        edition_inventory=inventory,
+        edition_comparison=comparison,
     )
 
 

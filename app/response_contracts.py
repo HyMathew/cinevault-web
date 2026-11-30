@@ -432,7 +432,15 @@ def valid_response(method, path, value):
     if resource == ["inventory", "lookup"]:
         return _inventory_lookup(value)
     if resource == ["availability"]:
-        return _fields(value, available=_integer)
+        return _fields(value, available=_integer) and (
+            "free_copy_ids" not in value
+            or (
+                _fields(value, total=_integer, free=_integer, reserved=_integer, free_copy_ids=_array(_text))
+                and len(value["free_copy_ids"]) == len(set(value["free_copy_ids"])) == value["free"]
+                and value["free"] <= value["total"]
+                and value["available"] == max(0, value["free"] - value["reserved"])
+            )
+        )
     if resource == ["users"]:
         return _page(value) and _fields(value, users=_array(_profile))
     if resource == ["me"]:

@@ -68,6 +68,7 @@ def test_dashboard_presents_actual_due_titles_above_collection(accounts):
     assert 'href="/emprunts?scope=mine&amp;status=active&amp;movie_id=road"' in page
     assert 'datetime="2025-03-10"' in page
     assert "En retard" in page
+    assert "Consulter les échéances" not in page
     assert 'href="/ma-collection?kind=favorite"' in page
     assert 'href="/ma-collection?kind=watchlist"' in page
 

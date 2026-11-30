@@ -29,7 +29,8 @@
     <div><dt>Demandes en attente</dt><dd><a href="{{ url_for('lending.loan_list',scope='mine',status='pending') }}" aria-label="Voir mes demandes en attente : {{ result.personal.loans.get('pending',0) }}">{{ result.personal.loans.get('pending',0) }}</a></dd></div>
     <div><dt>Réservations en attente</dt><dd><a href="{{ url_for('lending.reservation_list',scope='mine',status='waiting') }}" aria-label="Voir mes réservations en attente : {{ result.personal.waiting_reservations }}">{{ result.personal.waiting_reservations }}</a></dd></div>
   </dl>
-  {% if result.personal.overdue %}<p class="notice">{{ result.personal.overdue }} prêt{{ 's' if result.personal.overdue!=1 else '' }} en retard. <a href="{{ url_for('lending.loan_list',scope='mine',status='active') }}">Consulter les échéances</a></p>{% endif %}
+  {% set visible_overdue = result.personal.due_soon|default([])|selectattr('overdue')|list|length %}
+  {% if result.personal.overdue > visible_overdue %}<p class="notice">{{ result.personal.overdue }} prêt{{ 's' if result.personal.overdue!=1 else '' }} en retard. <a href="{{ url_for('lending.loan_list',scope='mine',status='active') }}">Consulter les échéances</a></p>{% endif %}
   <div class="subtle-line">
     <a href="{{ url_for('lending.loan_list',scope='mine',status='returned') }}">Retournés : {{ result.personal.loans.get('returned',0) }}</a>
     <a href="{{ url_for('lending.loan_list',scope='mine',status='cancelled') }}">Annulés : {{ result.personal.loans.get('cancelled',0) }}</a>

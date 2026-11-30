@@ -25,6 +25,7 @@
 }
 .gallery-copy-details dd { margin-inline-start: 0; }
 [data-gallery-context="management-context"] .cell-label { font-weight: 650; }
+.management-context .cinema-collection .cinema-missing { color: #c0cede; }
 @keyframes gallery-entry {
   from { opacity: .65; transform: translateY(2px); }
   to { opacity: 1; transform: none; }

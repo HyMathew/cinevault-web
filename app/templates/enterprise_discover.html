@@ -22,7 +22,7 @@
     {% for genre in genres %}<input type="hidden" name="genre" value="{{ genre }}">{% endfor %}
     <div class="field">
       <label for="preferred-genre">Ajouter un genre</label>
-      <input id="preferred-genre" name="genre" maxlength="80" placeholder="Drame" aria-describedby="genre-help">
+      <input id="preferred-genre" name="genre" maxlength="80" placeholder="Par exemple, Drame" aria-describedby="genre-help">
       <p class="hint" id="genre-help">Saisissez un genre du catalogue pour modifier l’ordre des films.</p>
     </div>
     <button class="button primary">Actualiser les suggestions</button>
@@ -35,12 +35,15 @@
 
 <section class="member-discovery-results" aria-labelledby="suggestions">
   <h2 id="suggestions" tabindex="-1">Suggestions</h2>
-  {% if not result.personalized and result.recommendations %}
+  {% if result.recommendations and result.recommendations[0].score == 0 %}
   <p>Voici les films du catalogue par ordre de titre. Un genre choisi ou un favori peut modifier cet ordre.</p>
   {% endif %}
   {% if result.recommendations %}
   <p>{{ result.total }} film{{ 's' if result.total != 1 }} à découvrir{% if result.total > result.recommendations|length %}, dont {{ result.recommendations|length }} affichés{% endif %}.</p>
   {% for item in result.recommendations %}
+  {% if item.score == 0 and not loop.first and loop.previtem.score > 0 %}
+  <h3 class="member-discovery-other">Autres titres du catalogue</h3>
+  {% endif %}
   {% set reasons = item.reasons|sort(attribute='points', reverse=true) %}
   <article class="recommendation-entry">
     <div class="recommendation-content">

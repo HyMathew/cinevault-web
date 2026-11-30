@@ -80,7 +80,8 @@ def test_home_prioritizes_two_available_films_and_connects_editorial_groups(acco
     assert 'href="/films?genre=Fantastique"' in page.text
     assert 'href="/films?support=blu-ray"' in page.text
     for movie in rows:
-        assert page.text.count(f'href="/films/{movie["id"]}"') == 1
+        path = f'href="/films/{movie["id"]}'
+        assert page.text.count(path + '"') + page.text.count(path + "?") == 1
     assert "Le Geste" in page.text and "Années 1920" in page.text
 
 
@@ -96,6 +97,34 @@ def test_catalogue_preserves_exact_editorial_filters(accounts):
         include_posters=True, include_availability=True, director="Denis Villeneuve",
         decade="2020", limit="12",
     )
+
+
+def test_empty_editorial_filter_can_be_discarded(accounts):
+    client, api = accounts
+    api.search.return_value = {"films": [], "total": 0, "limit": 24, "offset": 0}
+    page = client.get("/films?director=Inconnue&decade=2000")
+    assert "Aucun film trouvé." in page.text
+    assert "Voir tout le catalogue" in page.text
+
+
+def test_home_keeps_its_primary_page_when_the_archive_is_temporarily_unavailable(accounts):
+    client, api = accounts
+    primary = {"films": [FILM], "total": 19, "limit": 1, "offset": 0}
+    api.search.side_effect = [primary, APIError(503, "Banc temporaire")]
+    page = client.get("/")
+    assert page.status_code == 200
+    assert FILM["titre"] in page.text
+
+
+def test_film_can_return_to_a_programme_anchor(accounts):
+    client, api = accounts
+    setup_catalogue(api)
+    anchor = "/#programme-film-00000000-0000-4000-8000-000000000001"
+    page = client.get("/films/film-id", query_string={"return_to": anchor})
+    assert f'href="{anchor}"' in page.text
+    assert "Retour au programme" in page.text
+    page = client.get("/films/film-id", query_string={"return_to": "/#un-autre-ancrage"})
+    assert "Retour au catalogue" in page.text
 
 
 def test_detail_distinguishes_editions_on_the_same_support_and_legacy_stock(accounts):

@@ -25,6 +25,7 @@
   </nav>
 {% endif %}
 {% set secondary_active = query.get('genre') or query.get('year') or query.get('support') %}
+{% set filters_active = query.get('q') or secondary_active or query.get('director') or query.get('decade') %}
 <form class="catalogue-search" method="get" action="{{ url_for('pages.catalogue', _anchor='catalogue-results') }}">
   {% if management_view %}<input type="hidden" name="view" value="manage">{% endif %}
   {% for label, field in editorial_filters if query.get(field) %}
@@ -49,7 +50,7 @@
   </details>
   <div class="sort-field"><label for="sort">Trier par</label><select id="sort" name="sort">{% for value,label in [('title','Titre A–Z'),('-title','Titre Z–A'),('year','Année croissante'),('-year','Année décroissante')] %}<option value="{{ value }}"{% if query.get('sort','title') == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
   {% if management_view %}<button class="button primary search-submit">Rechercher</button>{% endif %}
-  {% if query.get('q') or secondary_active or query.get('director') or query.get('decade') or query.get('sort','title') != 'title' %}<a class="reset" href="{{ url_for('pages.catalogue',view='manage') if management_view else url_for('pages.catalogue') }}">Effacer les filtres</a>{% endif %}
+  {% if filters_active or query.get('sort','title') != 'title' %}<a class="reset" href="{{ url_for('pages.catalogue',view='manage') if management_view else url_for('pages.catalogue') }}">Effacer les filtres</a>{% endif %}
 </form>
 <div class="catalogue-result-head">
   <p class="result-line" id="catalogue-results" tabindex="-1" role="status">{{ total }} film{{ 's' if total != 1 else '' }}{% if films and (offset or total > films|length) %} · {{ offset+1 }} à {{ offset+films|length }}{% endif %}</p>
@@ -85,6 +86,6 @@
     {% endfor %}
   </ul>
   {% endif %}
-{% else %}<div class="empty"><h2>{{ 'Aucun film trouvé.' if query.get('q') or secondary_active else 'Le catalogue est encore vide.' }}</h2><p>{{ 'Essayez un autre titre ou assouplissez les filtres.' if query.get('q') or secondary_active else 'Les films de la vidéothèque apparaîtront ici dès leur ajout.' }}</p>{% if query.get('q') or secondary_active %}<a href="{{ url_for('pages.catalogue',view='manage') if management_view else url_for('pages.catalogue') }}">Voir tout le catalogue</a>{% endif %}</div>{% endif %}
+{% else %}<div class="empty"><h2>{{ 'Aucun film trouvé.' if filters_active else 'Le catalogue est encore vide.' }}</h2><p>{{ 'Essayez un autre titre ou assouplissez les filtres.' if filters_active else 'Les films de la vidéothèque apparaîtront ici dès leur ajout.' }}</p>{% if filters_active %}<a href="{{ url_for('pages.catalogue',view='manage') if management_view else url_for('pages.catalogue') }}">Voir tout le catalogue</a>{% endif %}</div>{% endif %}
 {% if offset > 0 or offset+limit < total %}<nav class="actions pagination" aria-label="Pagination du catalogue">{% if offset > 0 %}{% set previous_query=dict(query,offset=[0,offset-limit]|max) %}<a class="button secondary" href="{{ url_for('pages.catalogue',**previous_query) }}">Précédent</a>{% endif %}{% if offset+limit < total %}{% set next_query=dict(query,offset=offset+limit) %}<a class="button secondary" href="{{ url_for('pages.catalogue',**next_query) }}">Suivant</a>{% endif %}</nav>{% endif %}
 {% endblock %}

@@ -1,7 +1,11 @@
+{% macro programme_film_link(film) -%}
+  {% set anchor = 'programme-film-' ~ film.id %}
+  <a id="{{ anchor }}" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.home', _anchor=anchor)) }}">{{ film.titre }}</a>
+{%- endmacro %}
 {% macro programme_titles(films) -%}
   <ul class="programme-titles" role="list">
     {% for film in films %}
-      <li><a href="{{ url_for('pages.detail', film_id=film.id) }}">{{ film.titre }}</a><span>{{ film.annee }}</span></li>
+      <li>{{ programme_film_link(film) }}<span>{{ film.annee }}</span></li>
     {% endfor %}
   </ul>
 {%- endmacro %}
@@ -19,7 +23,7 @@
       </div>
       <div class="programme-feature-body">
         <h3 id="programme-era">Années {{ decade }}</h3>
-        <p class="programme-feature-title"><a href="{{ url_for('pages.detail', film_id=film.id) }}">{{ film.titre }}</a></p>
+        <p class="programme-feature-title">{{ programme_film_link(film) }}</p>
         <p>{{ film.annee }} · {{ film.realisateur }}</p>
         <a class="programme-pivot" href="{{ url_for('pages.catalogue', decade=decade) }}">Tous les films des années {{ decade }}</a>
       </div>

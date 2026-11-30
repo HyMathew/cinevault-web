@@ -1,3 +1,4 @@
+import re
 import secrets
 from collections import Counter
 from urllib.parse import parse_qsl, urlsplit
@@ -62,11 +63,14 @@ def home():
         demo = current_app.extensions.get("cinevault_demo_media")
         result = api().search(include_posters=True, include_availability=True, limit=18, sort="-year")
         films = result["films"]
-        archive = (
-            api().search(include_availability=True, limit=12, sort="year")["films"]
-            if demo or result["total"] > len(films) >= result["limit"]
-            else []
-        )
+        archive = []
+        if demo or result["total"] > len(films) >= result["limit"]:
+            try:
+                archive = api().search(include_availability=True, limit=12, sort="year")["films"]
+            except APIError as exc:
+                if exc.status not in (429, 503):
+                    raise
+                current_app.logger.info("Le lot chronologique de l’accueil est temporairement indisponible.")
         featured = None
         if demo:
             candidates = films
@@ -390,7 +394,9 @@ def detail(film_id):
             auth_token(), status="waiting", scope="mine", movie_id=film_id
         )
     catalogue_url = url_for("pages.catalogue")
+    home_url = url_for("pages.home")
     paths = {
+        home_url: ("Retour au programme", set()),
         catalogue_url: ("Retour au catalogue", {"q", "genre", "year", "support", "sort", "limit", "offset", "decade", "director", "view", "display"}),
         url_for("pages.explorer"): ("Retour à l’Atlas", ATLAS_QUERY_KEYS),
         url_for("pages.screening"): ("Retour à la séance", SCREENING_QUERY_KEYS),
@@ -403,12 +409,18 @@ def detail(film_id):
         destination = paths.get(target.path) if enterprise() or target.path == catalogue_url else None
         pairs = parse_qsl(target.query, keep_blank_values=True, max_num_fields=len(destination[1]) if destination else 9)
         keys = [key for key, _ in pairs]
+        if target.path == home_url:
+            anchor_is_valid = re.fullmatch(
+                r"programme-film-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", target.fragment,
+            )
+        else:
+            anchor_is_valid = not target.fragment
         valid_return = (
             len(request.args.getlist("return_to")) <= 1
             and not any(ord(char) < 32 or ord(char) == 127 for char in return_to)
             and not target.scheme
             and not target.netloc
-            and not target.fragment
+            and anchor_is_valid
             and destination is not None
             and len(keys) == len(set(keys))
             and not set(keys) - destination[1]

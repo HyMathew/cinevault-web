@@ -36,6 +36,7 @@
   font: 680 clamp(1.5rem, 3.6vw, 3.45rem)/1 var(--display);
   overflow-wrap: anywhere;
 }
+.editorial-programme a[id] { scroll-margin-block-start: 4.5rem; }
 .programme-feature-title a { display: inline-block; padding-block: .24rem; }
 .programme-feature-body p:not(.programme-feature-title) { margin: .28rem 0 0; color: var(--programme-muted); }
 .programme-feature-companions, .programme-feature-credits { grid-column: 1 / -1; min-width: 0; }

@@ -177,14 +177,14 @@ def test_catalogue_uses_only_an_available_count_for_this_film(monkeypatch, value
         "total": 1,
     }
     calls = catalogue_transport(monkeypatch, [(200, body)])
-    result = web_client(True).get("/films?support=dvd")
+    result = web_client(True).get("/films?genre=Drame")
     assert result.status_code == 200
     assert ("Disponibilité à vérifier" not in result.text) is visible
     assert calls == [
         (
             "GET",
             "http://offline.invalid/api/v1/movies",
-            {"support": "dvd", "include": "availability"},
+            {"genre": "Drame", "include": "availability"},
         )
     ]
 

@@ -14,6 +14,14 @@
     </div>
     <button class="button primary">Identifier</button>
   </form>
+  <div class="scan-camera" data-inventory-camera data-reader="{{ url_for('static', filename='vendor/zxing-browser-0.2.1.min.js') }}" hidden>
+    <div class="actions">
+      <button class="button secondary" type="button" data-camera-start>Lire avec la caméra</button>
+      <button class="button secondary" type="button" data-camera-stop hidden>Arrêter la caméra</button>
+    </div>
+    <p data-camera-status role="status"></p>
+    <video playsinline muted aria-label="Aperçu de la caméra" hidden></video>
+  </div>
   {% if message %}<p class="alert" role="alert">{{ message }}</p>{% endif %}
   {% if result and result.kind == 'copy' %}
     {% set entry = result['copy'] %}

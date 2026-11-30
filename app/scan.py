@@ -18,6 +18,8 @@ EAN_CODE = re.compile(r"[0-9]{13}", re.ASCII)
 @bp.after_request
 def prevent_cache(response):
     response.headers["Cache-Control"] = "no-store"
+    if request.endpoint in ("scan.identify", "scan.inspect_copy"):
+        response.headers["Permissions-Policy"] = "camera=(self), microphone=()"
     return response
 
 

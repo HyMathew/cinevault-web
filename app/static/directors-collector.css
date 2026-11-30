@@ -72,13 +72,19 @@
 .shelf-poster {
   min-width: 0;
   min-height: 0;
-  display: grid;
-  place-items: center;
+  display: block;
   background: color-mix(in srgb, var(--chroma-dominant, var(--rack-wood)), #0d111a 80%);
   overflow: hidden;
 }
-.shelf-poster img { width: 100%; height: 100%; object-fit: contain; }
-.shelf-poster .cinema-missing { color: var(--rack-text); text-align: center; padding: .25rem; }
+.shelf-poster img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.shelf-poster .cinema-missing {
+  width: min(100%, 6.3rem);
+  height: 100%;
+  margin-inline: auto;
+  color: var(--rack-text);
+  text-align: center;
+  padding: .25rem;
+}
 .shelf-poster .cinema-letter { display: block; font-size: clamp(1rem, 1.8vw, 2.3rem); }
 .shelf-poster .cinema-missing-note { font-size: .72rem; overflow-wrap: anywhere; }
 .shelf-caption {

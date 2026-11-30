@@ -34,7 +34,7 @@
       <tr><th scope="col">Critère</th>{% for group in compared %}<th scope="col"><a href="#{{ group.anchor }}">{{ group.edition.label }}</a></th>{% endfor %}</tr>
     </thead>
     <tbody>
-      {% for field, label in [('support', 'Support'), ('publisher', 'Éditeur'), ('publication_year', 'Parution'), ('ean', 'Code-barres'), ('copies', 'Exemplaires'), ('availability', 'Disponibles hors réservations')] %}
+      {% for field, label in [('support', 'Support'), ('publisher', 'Éditeur'), ('publication_year', 'Parution'), ('ean', 'Code-barres'), ('copies', 'Exemplaires'), ('availability', 'Disponibles')] %}
         <tr><th scope="row">{{ label }}</th>{% for group in compared %}<td>{{ edition_value(group, field) }}</td>{% endfor %}</tr>
       {% endfor %}
     </tbody>

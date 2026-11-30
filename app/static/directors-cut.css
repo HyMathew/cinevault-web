@@ -221,6 +221,7 @@
   overflow-wrap: anywhere;
 }
 .edition-comparison td::before { content: none; }
+.edition-comparison thead th:first-child { width: 28%; }
 .edition-comparison th[scope="row"] { font-weight: 650; }
 .edition-comparison th a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 @media (max-width: 510px) {

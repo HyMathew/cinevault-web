@@ -20,6 +20,7 @@ from .api_client import APIError
 from .atlas import metadata_for, relation_choices
 from .edition_presenter import edition_comparison, edition_groups, inspectable_editions
 from .forms import list_values, validate, validate_names
+from .programme import programme
 
 pages = Blueprint("pages", __name__)
 ATLAS_QUERY_KEYS = {
@@ -61,6 +62,11 @@ def home():
         demo = current_app.extensions.get("cinevault_demo_media")
         result = api().search(include_posters=True, include_availability=True, limit=18, sort="-year")
         films = result["films"]
+        archive = (
+            api().search(include_availability=True, limit=12, sort="year")["films"]
+            if demo or result["total"] > len(films) >= result["limit"]
+            else []
+        )
         featured = None
         if demo:
             candidates = films
@@ -80,7 +86,6 @@ def home():
                 if (not featured or film["id"] != featured["id"])
                 and (media := demo["for_film"](film)) and media.get("backdrop")
             ]
-            archive = api().search(include_availability=True, limit=12, sort="year")["films"]
             heritage_feature = next(
                 (film for film in archive if film["annee"] < 1950
                  and (media := demo["for_film"](film)) and media.get("backdrop")),
@@ -96,34 +101,12 @@ def home():
         spotlight = spotlight[:4]
         selected = request.args.get("spotlight")
         featured = next((film for film in spotlight if film["id"] == selected), featured)
-        spotlight_ids = {film["id"] for film in spotlight}
-        remaining = [film for film in films if film["id"] not in spotlight_ids]
-        illustrated = [
-            film for film in remaining
-            if film.get("poster")
-            or (demo and (media := demo["for_film"](film)) and media.get("poster"))
-        ]
-        picks = illustrated if len(illustrated) >= 3 else remaining
-        contemporary = [film for film in picks if film["annee"] >= 2000]
-        heritage = [film for film in picks if film["annee"] < 1950]
-        separate_periods = bool(demo and len(contemporary) >= 3 and len(heritage) >= 3)
-        selection = contemporary[:8] if separate_periods else picks[:12]
-        heritage = heritage[:8] if separate_periods else []
-        displayed = spotlight_ids | {film["id"] for film in [*selection, *heritage]}
-        available = [
-            film for film in reversed(films)
-            if film["id"] not in displayed and film.get("available_count", 0) > 0
-        ][:8]
-        genres = list(dict.fromkeys(genre for film in films for genre in film.get("genres", [])))
         return render_template(
             "enterprise_home.html",
             **result,
             featured=featured,
             spotlight=spotlight,
-            genres=genres[:8],
-            selection=selection,
-            heritage=heritage,
-            available=available,
+            **programme(films, archive, spotlight, current_app.jinja_env.globals["demo_media_for"]),
         )
     films = api().list()
     return render_template("home.html", films=films)
@@ -318,6 +301,8 @@ def catalogue():
             "sort",
             "limit",
             "offset",
+            "decade",
+            "director",
             "view",
             "display",
         } or any(len(request.args.getlist(key)) != 1 for key in request.args):
@@ -401,7 +386,7 @@ def detail(film_id):
         )
     catalogue_url = url_for("pages.catalogue")
     paths = {
-        catalogue_url: ("Retour au catalogue", {"q", "genre", "year", "support", "sort", "limit", "offset", "view", "display"}),
+        catalogue_url: ("Retour au catalogue", {"q", "genre", "year", "support", "sort", "limit", "offset", "decade", "director", "view", "display"}),
         url_for("pages.explorer"): ("Retour à l’Atlas", ATLAS_QUERY_KEYS),
         url_for("pages.screening"): ("Retour à la séance", SCREENING_QUERY_KEYS),
     }

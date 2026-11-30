@@ -1,0 +1,52 @@
+{% macro programme_titles(films) -%}
+  <ul class="programme-titles" role="list">
+    {% for film in films %}
+      <li><a href="{{ url_for('pages.detail', film_id=film.id) }}">{{ film.titre }}</a><span>{{ film.annee }}</span></li>
+    {% endfor %}
+  </ul>
+{%- endmacro %}
+<section class="cinema-shelf editorial-programme" aria-labelledby="programme-title">
+  <header class="section-heading">
+    <h2 id="programme-title">Le programme de la vidéothèque</h2>
+    <a href="{{ url_for('pages.explorer') }}">Explorer l’Atlas</a>
+  </header>
+  {% if period_films %}
+    {% set film = period_films[0] %}
+    {% set media = demo_media_for(film) %}
+    <article class="programme-feature" aria-labelledby="programme-era">
+      <div class="programme-feature-portrait">
+        <div class="cinema-poster">{{ poster_image(film, media, '(max-width: 640px) 92px, 156px') }}</div>
+      </div>
+      <div class="programme-feature-body">
+        <h3 id="programme-era">Années {{ decade }}</h3>
+        <p class="programme-feature-title"><a href="{{ url_for('pages.detail', film_id=film.id) }}">{{ film.titre }}</a></p>
+        <p>{{ film.annee }} · {{ film.realisateur }}</p>
+        <a class="programme-pivot" href="{{ url_for('pages.catalogue', decade=decade) }}">Tous les films des années {{ decade }}</a>
+      </div>
+      {% if period_films|length > 1 %}
+        <div class="programme-feature-companions">
+          {{ programme_titles(period_films[1:]) }}
+        </div>
+      {% endif %}
+      {% if media and media.poster %}<div class="programme-feature-credits">{{ credits(media, poster=true) }}</div>{% endif %}
+    </article>
+  {% endif %}
+  {% if director_films or genre_films %}
+    <div class="programme-side">
+      {% if director_films %}
+        <section aria-labelledby="programme-director">
+          <h3 id="programme-director">Les films de {{ director }}</h3>
+          {{ programme_titles(director_films) }}
+          <a class="programme-pivot" href="{{ url_for('pages.catalogue', director=director) }}">Toutes les œuvres de {{ director }}</a>
+        </section>
+      {% endif %}
+      {% if genre_films %}
+        <section aria-labelledby="programme-genre">
+          <h3 id="programme-genre">{{ genre }}</h3>
+          {{ programme_titles(genre_films) }}
+          <a class="programme-pivot" href="{{ url_for('pages.catalogue', genre=genre) }}">Explorer le genre {{ genre }}</a>
+        </section>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>

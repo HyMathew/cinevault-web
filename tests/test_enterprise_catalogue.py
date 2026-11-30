@@ -54,6 +54,50 @@ def test_public_catalogue_filters_pagination_and_no_management(accounts):
     assert client.get("/films/film-id/modifier").status_code == 403
 
 
+def test_home_prioritizes_two_available_films_and_connects_editorial_groups(accounts):
+    client, api = accounts
+    rows = [
+        {**FILM, "id": identity, "titre": title, "annee": year, "realisateur": director,
+         "genres": [genre], "available_count": stock}
+        for identity, title, year, director, genre, stock in (
+            ("open1", "Sur le quai", 2024, "Ada Test", "Drame", 1),
+            ("open2", "Les voix", 2023, "Max Test", "Drame", 2),
+            ("actor1", "Le Signal", 2017, "Marie Test", "Documentaire", 0),
+            ("actor2", "La Trace", 2002, "Marie Test", "Animation", 0),
+            ("theme1", "Ombres portées", 1985, "Tom Test", "Fantastique", 0),
+            ("theme2", "Fenêtres", 1955, "Al Test", "Fantastique", 0),
+            ("old1", "Le Geste", 1920, "Ari Test", "Comédie", 0),
+            ("old2", "Les Docks", 1924, "Lee Test", "Comédie", 0),
+            ("rare1", "L’Atelier", 1904, "Ina Test", "Expérimental", 0),
+        )
+    ]
+    api.search.return_value = {"films": rows, "total": len(rows), "limit": 18, "offset": 0}
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "À emprunter" in page.text
+    assert 'href="/films?decade=1920"' in page.text
+    assert 'href="/films?director=Marie+Test"' in page.text
+    assert 'href="/films?genre=Fantastique"' in page.text
+    assert 'href="/films?support=blu-ray"' in page.text
+    for movie in rows:
+        assert page.text.count(f'href="/films/{movie["id"]}"') == 1
+    assert "Le Geste" in page.text and "Années 1920" in page.text
+
+
+def test_catalogue_preserves_exact_editorial_filters(accounts):
+    client, api = accounts
+    setup_catalogue(api)
+    page = client.get("/films?director=Denis+Villeneuve&decade=2020&limit=12")
+    assert page.status_code == 200
+    assert 'name="director" value="Denis Villeneuve"' in page.text
+    assert 'name="decade" value="2020"' in page.text
+    assert "Réalisé par Denis Villeneuve" in page.text
+    api.search.assert_called_once_with(
+        include_posters=True, include_availability=True, director="Denis Villeneuve",
+        decade="2020", limit="12",
+    )
+
+
 def test_detail_distinguishes_editions_on_the_same_support_and_legacy_stock(accounts):
     client, api = accounts
     setup_catalogue(api)

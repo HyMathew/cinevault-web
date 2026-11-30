@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_cinema_media.html' import credits, demo_image, poster_image with context %}
+{% from '_cinema_media.html' import credits, poster_image with context %}
 {% from '_directors_spotlight.html' import spotlight_panel with context %}
 {% block title %}Accueil · CineVault{% endblock %}
 {% macro film_rail(items, label, show_stock=false) -%}
@@ -35,41 +35,49 @@
       {% endfor %}
     {% endif %}
   </section>
-  <section class="cinema-shelf" aria-labelledby="cinema-library-title">
-    <div class="section-heading">
-      <div><h2 id="cinema-library-title">Dans la collection</h2><p>{{ total }} film{{ 's' if total != 1 else '' }} dans la vidéothèque</p></div>
-      <a href="{{ url_for('pages.screening') }}">Composer une séance</a>
-    </div>
-    {% if selection %}
-      {% if heritage %}<h3 class="cinema-section-label">Créations contemporaines</h3>{% endif %}
-      {{ film_rail(selection, 'Créations contemporaines' if heritage else 'Films de la vidéothèque') }}
-    {% elif not films %}
-      <div class="empty">
-        <h3>Le catalogue est encore vide.</h3>
-        <p>{{ 'Ajoutez un film et son premier exemplaire.' if can_manage else 'Les films apparaîtront ici dès leur ajout.' }}</p>
-      </div>
-    {% endif %}
-    {% if can_manage %}<p><a href="{{ url_for('pages.film_form') }}">Ajouter un film</a></p>{% endif %}
-  </section>
-  {% if heritage %}
-    <section class="cinema-shelf cinema-shelf--heritage" aria-labelledby="cinema-heritage-title">
-      <div class="section-heading">
-        <h2 id="cinema-heritage-title">Cinéma de patrimoine</h2>
-        <a href="{{ url_for('pages.explorer') }}">Explorer par année</a>
-      </div>
-      {{ film_rail(heritage, 'Cinéma de patrimoine') }}
-    </section>
+  {% if period_films or director_films or genre_films %}
+    {% include '_editorial_programme.html' %}
   {% endif %}
-  {% if genres %}
-    <section class="cinema-genres" aria-labelledby="cinema-genres-title">
-      <h2 id="cinema-genres-title">Explorer par genre</h2>
-      <ul>{% for genre in genres %}<li><a href="{{ url_for('pages.catalogue', genre=genre) }}">{{ genre }}</a></li>{% endfor %}<li><a href="{{ url_for('pages.screening', available=1) }}">Films empruntables</a></li></ul>
-    </section>
-  {% endif %}
-  {% if available|length >= 3 %}
+  {% if available %}
     <section class="cinema-shelf cinema-shelf--available" aria-labelledby="cinema-stock-title">
       <div class="section-heading"><h2 id="cinema-stock-title">À emprunter</h2><a href="{{ url_for('pages.screening', available=1) }}">Films empruntables</a></div>
       {{ film_rail(available, 'Films disponibles', show_stock=true) }}
+    </section>
+  {% endif %}
+  {% if selection or not films or can_manage %}
+    <section class="cinema-shelf" aria-labelledby="cinema-library-title">
+      <div class="section-heading">
+        <div><h2 id="cinema-library-title">Dans la collection</h2><p>{{ total }} film{{ 's' if total != 1 else '' }} dans la vidéothèque</p></div>
+        <a href="{{ url_for('pages.catalogue') }}">Parcourir le catalogue</a>
+      </div>
+      {% if selection %}
+        {{ film_rail(selection, 'Films de la vidéothèque') }}
+      {% elif not films %}
+        <div class="empty">
+          <h3>Le catalogue est encore vide.</h3>
+          <p>{{ 'Ajoutez un film et son premier exemplaire.' if can_manage else 'Les films apparaîtront ici dès leur ajout.' }}</p>
+        </div>
+      {% endif %}
+      {% if can_manage %}<p><a href="{{ url_for('pages.film_form') }}">Ajouter un film</a></p>{% endif %}
+    </section>
+  {% endif %}
+  {% if films %}
+    <section class="cinema-shelf programme-session" aria-labelledby="programme-session-title">
+      <div class="programme-session-note">
+        <h2 id="programme-session-title">Composer une séance</h2>
+        <p>Choisissez une durée, un genre ou un support pour trouver un film à emprunter.</p>
+        <a class="button secondary" href="{{ url_for('pages.screening') }}">Préparer ma séance</a>
+      </div>
+      {% if programme_supports %}
+        <nav class="programme-supports" aria-label="Consulter les supports du fonds">
+          <h3>Les supports du fonds</h3>
+          <ul role="list">
+            {% for support, label in supports.items() if support in programme_supports %}
+              <li><a href="{{ url_for('pages.catalogue', support=support) }}">{{ label }}</a></li>
+            {% endfor %}
+          </ul>
+        </nav>
+      {% endif %}
     </section>
   {% endif %}
 {% endblock %}

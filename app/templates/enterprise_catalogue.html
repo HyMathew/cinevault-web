@@ -15,9 +15,21 @@
   <div><h1>{{ 'Inventaire' if management_view else 'Le catalogue' }}</h1>{% if management_view %}<p>Retrouvez les films et leurs exemplaires.</p>{% endif %}</div>
   {% if management_view %}<a class="button primary" href="{{ url_for('pages.film_form') }}">Ajouter un film</a>{% endif %}
 </section>
+{% set editorial_filters = [('Réalisé par', 'director'), ('Années', 'decade')] %}
+{% if query.get('director') or query.get('decade') %}
+  <nav class="catalogue-editorial-filters" aria-label="Sélections actives">
+    {% for label, field in editorial_filters if query.get(field) %}
+      <a href="{{ url_for('pages.catalogue', _anchor='catalogue-results', **dict(query, offset=None, **{field: none})) }}"
+         aria-label="Retirer le filtre {{ label|lower }} {{ query[field] }}">{{ label }} {{ query[field] }} <span aria-hidden="true">×</span></a>
+    {% endfor %}
+  </nav>
+{% endif %}
 {% set secondary_active = query.get('genre') or query.get('year') or query.get('support') %}
 <form class="catalogue-search" method="get" action="{{ url_for('pages.catalogue', _anchor='catalogue-results') }}">
   {% if management_view %}<input type="hidden" name="view" value="manage">{% endif %}
+  {% for label, field in editorial_filters if query.get(field) %}
+    <input type="hidden" name="{{ field }}" value="{{ query[field] }}">
+  {% endfor %}
   {% if query.get('display') %}<input type="hidden" name="display" value="{{ query.display }}">{% endif %}
   {% if query.get('limit') %}<input type="hidden" name="limit" value="{{ query['limit'] }}">{% endif %}
   <div class="search-field">
@@ -37,7 +49,7 @@
   </details>
   <div class="sort-field"><label for="sort">Trier par</label><select id="sort" name="sort">{% for value,label in [('title','Titre A–Z'),('-title','Titre Z–A'),('year','Année croissante'),('-year','Année décroissante')] %}<option value="{{ value }}"{% if query.get('sort','title') == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
   {% if management_view %}<button class="button primary search-submit">Rechercher</button>{% endif %}
-  {% if query.get('q') or secondary_active or query.get('sort','title') != 'title' %}<a class="reset" href="{{ url_for('pages.catalogue',view='manage') if management_view else url_for('pages.catalogue') }}">Effacer les filtres</a>{% endif %}
+  {% if query.get('q') or secondary_active or query.get('director') or query.get('decade') or query.get('sort','title') != 'title' %}<a class="reset" href="{{ url_for('pages.catalogue',view='manage') if management_view else url_for('pages.catalogue') }}">Effacer les filtres</a>{% endif %}
 </form>
 <div class="catalogue-result-head">
   <p class="result-line" id="catalogue-results" tabindex="-1" role="status">{{ total }} film{{ 's' if total != 1 else '' }}{% if films and (offset or total > films|length) %} · {{ offset+1 }} à {{ offset+films|length }}{% endif %}</p>

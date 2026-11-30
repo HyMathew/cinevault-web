@@ -32,6 +32,9 @@
         {% if group.edition %}
           <p class="edition-publication">{{ group.edition.publisher or 'Éditeur non renseigné' }}{% if group.edition.publication_year %} · {{ group.edition.publication_year }}{% endif %}</p>
           {% if group.edition.ean %}<p class="edition-publication">EAN <span class="edition-barcode">{{ group.edition.ean }}</span></p>{% endif %}
+          {% if group in edition_inspection %}
+            <button class="button secondary" type="button" aria-haspopup="dialog" aria-controls="edition-case-dialog" data-open-edition-case="{{ group.edition.id }}" hidden>Inspecter le boîtier<span class="visually-hidden"> · {{ group.edition.label }}</span></button>
+          {% endif %}
           {% if can_manage %}<a class="button secondary" href="{{ url_for('pages.edition_form', film_id=film.id, edition_id=group.edition.id) }}">Modifier cette édition</a>{% endif %}
         {% endif %}
         {% for entry in group.entries %}
@@ -69,4 +72,5 @@
       <a class="button secondary" href="{{ url_for('pages.edition_form', film_id=film.id) }}">Ajouter une édition</a>
     </div>
   {% endif %}
+  {% if edition_inspection %}{% include '_edition_inspector.html' %}{% endif %}
 </section>

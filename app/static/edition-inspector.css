@@ -1,0 +1,130 @@
+.edition-case-dialog {
+  --case-stage-height: clamp(15.5rem, 44dvh, 23rem);
+  width: min(54rem, calc(100% - 1rem));
+  min-width: 0;
+}
+.edition-case-dialog > header form { flex: 0 0 auto; margin: 0; }
+.edition-case-dialog :is(.button, select):focus-visible {
+  outline: 2px solid #f2c49e;
+  outline-offset: 2px;
+}
+.edition-case-notice {
+  margin: .4rem 0 0;
+  color: #efbd9d;
+  font-size: .86rem;
+}
+.edition-case-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(.75rem, 2vw, 1.3rem);
+  padding-top: .85rem;
+}
+.edition-case-dialog .vault-stage {
+  height: var(--case-stage-height);
+  overflow: clip;
+  background: radial-gradient(ellipse at 45% 36%, #5f4043, #38272e 50%, #17131c);
+}
+.edition-case-dialog[data-mode="volume"] .vault-stage {
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+.edition-case-dialog[data-dragging] .vault-stage { cursor: grabbing; }
+.edition-case-scale {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transition: scale .22s cubic-bezier(.2,.7,.23,1);
+}
+.edition-case-scale[data-zoom="115"] { scale: 1.15; }
+.edition-case-scale[data-zoom="130"] { scale: 1.3; }
+.edition-case-dialog .vault-object[data-vault-face] {
+  width: min(10.4rem, 62%, calc((var(--case-stage-height) - 4.5rem) * .615));
+  max-height: none;
+  transform: rotateY(var(--edition-case-angle, -12deg));
+  transition: transform .36s cubic-bezier(.2,.7,.23,1);
+}
+.edition-case-dialog[data-dragging] .vault-object { transition: none; }
+.edition-case-dialog .vault-front { grid-template-rows: auto minmax(0, 1fr) auto; }
+.edition-case-cover {
+  position: relative;
+  min-height: 0;
+  isolation: isolate;
+  background: repeating-linear-gradient(140deg, #2a2330 0 13px, #382c39 13px 14px);
+}
+.edition-case-cover span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--case-edge);
+  font: 700 5rem/.85 var(--display);
+  z-index: -1;
+}
+.edition-case-cover img { background: transparent; }
+.edition-case-dialog .edition-case-caption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  padding: .32rem .4rem;
+  background: var(--chroma-surface, #332632);
+  color: #fff2e9;
+  text-align: start;
+}
+.edition-case-dialog .vault-back {
+  gap: .42rem;
+  align-content: center;
+  padding: .6rem;
+  background: var(--chroma-surface, #372933);
+  border-block-start: .26rem solid var(--case-edge);
+}
+.edition-case-dialog .vault-back strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 1.26rem;
+}
+.edition-case-dialog .vault-back p { font-size: .73rem; }
+.edition-case-dialog[data-mode="flat"] .vault-object[data-vault-face] { transform: none; transition: none; }
+.edition-case-dialog[data-mode="flat"] .vault-face { display: none; }
+.edition-case-dialog[data-mode="flat"] .vault-object[data-vault-face="front"] .vault-front,
+.edition-case-dialog[data-mode="flat"] .vault-object[data-vault-face="back"] .vault-back {
+  display: grid;
+  transform: none;
+}
+.edition-case-dialog[data-mode="flat"] .vault-object[data-vault-face="spine"] .vault-spine {
+  display: flex;
+  left: 35%;
+  width: 30%;
+  transform: none;
+}
+.edition-face-controls { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; }
+.edition-zoom-controls { display: inline-flex; gap: .15rem; }
+.edition-case-dialog :is(.edition-face-controls .button, .edition-case-sheet select) { min-height: 2.75rem; }
+.edition-case-dialog .edition-face-controls .button { padding-inline: .52rem; }
+.edition-case-dialog .edition-zoom-controls .button { min-width: 2.75rem; font-variant-numeric: tabular-nums; }
+.edition-case-dialog .edition-face-controls [aria-disabled="true"] { color: #baa5aa; }
+.edition-case-dialog [data-case-mode][hidden] { display: none; }
+.edition-case-sheet { min-width: 0; }
+.edition-case-sheet .field { margin: 0 0 .55rem; }
+.edition-case-sheet select { width: 100%; }
+.edition-case-details { margin: 0 0 .75rem; }
+.edition-case-details > div {
+  display: grid;
+  grid-template-columns: minmax(5.7rem, .72fr) minmax(0, 1fr);
+  column-gap: .55rem;
+  padding-block: .38rem;
+}
+.edition-case-details :is(dt, dd) { color: #fff2e9; overflow-wrap: anywhere; }
+.edition-case-details dd { font-variant-numeric: tabular-nums; }
+[data-open-edition-case][hidden] { display: none; }
+@media (max-width: 620px) {
+  .edition-case-dialog { --case-stage-height: clamp(14rem, 37dvh, 18.4rem); }
+  .edition-case-body { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .edition-case-dialog :is(.vault-object[data-vault-face], .edition-case-scale) { transition: none; }
+}

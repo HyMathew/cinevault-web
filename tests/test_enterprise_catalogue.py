@@ -153,6 +153,29 @@ def test_dossier_compares_editions_without_assigning_a_reserved_copy(accounts):
     assert '<option value="b" selected>Archives</option>' in stale.text
 
 
+def test_edition_inspector_uses_physical_editions_and_the_real_dossier_anchors(accounts):
+    client, api = accounts
+    api.get.return_value = {
+        **FILM,
+        "editions": [
+            {"id": "blu-original", "label": "Édition <Archives>", "support": "blu-ray"},
+            {"id": "blu-restored", "label": "Restauration", "support": "blu-ray", "publisher": "Atelier A"},
+            {"id": "stream", "label": "Dossier numérique", "support": "numerique"},
+        ],
+    }
+    page = client.get("/films/film-id")
+    assert page.status_code == 200
+    assert page.text.count("data-open-edition-case=") == 2
+    assert page.text.count('id="edition-case-dialog"') == 1
+    assert "Représentation graphique CineVault" in page.text
+    assert 'data-anchor="edition-blu-original"' in page.text
+    assert "Édition &lt;Archives&gt;" in page.text and "Édition <Archives>" not in page.text
+    assert "edition-inspector.js" in page.text
+    assert "unsafe-inline" not in page.headers["Content-Security-Policy"]
+    api.get.return_value = FILM
+    assert "edition-inspector.js" not in client.get("/films/film-id").text
+
+
 def test_atlas_exposes_gaps_and_keeps_decade_filter_local(accounts):
     client, api = accounts
     older = {**FILM, "id": "older", "titre": "Un film de 1902", "annee": 1902}

@@ -1,5 +1,7 @@
 """Build the physical inventory index from the film and its copy projections."""
 
+CASE_SUPPORTS = {"blu-ray", "dvd", "vhs"}
+
 
 def edition_groups(film):
     editions = {
@@ -61,6 +63,10 @@ def edition_groups(film):
     for number, entry in enumerate(entries, start=1):
         entry["number"] = number
     return groups
+
+
+def inspectable_editions(groups):
+    return [group for group in groups if group["edition"] and group["support"] in CASE_SUPPORTS]
 
 
 def edition_comparison(groups, left, right):

@@ -1,12 +1,11 @@
+{% from '_edition_stock.html' import edition_stock %}
 {% macro edition_value(group, field) -%}
   {% if field == 'support' -%}
     {{ supports.get(group.support, group.support) }}
   {%- elif field == 'copies' -%}
     {{ group.entries|length }}
   {%- elif field == 'availability' -%}
-    {% if group.stock is none %}À vérifier
-    {%- elif group.stock[0] == group.stock[1] %}{{ group.stock[0] }}
-    {%- else %}{{ group.stock[0] }} à {{ group.stock[1] }} selon la file{% endif %}
+    {{ edition_stock(group) }}
   {%- else -%}
     {{ group.edition.get(field) or 'Non renseigné' }}
   {%- endif %}

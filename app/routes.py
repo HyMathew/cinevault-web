@@ -18,7 +18,7 @@ from flask import (
 
 from .api_client import APIError
 from .atlas import metadata_for, relation_choices
-from .edition_presenter import edition_comparison, edition_groups
+from .edition_presenter import edition_comparison, edition_groups, inspectable_editions
 from .forms import list_values, validate, validate_names
 
 pages = Blueprint("pages", __name__)
@@ -448,6 +448,7 @@ def detail(film_id):
         management_view=management_view,
         edition_inventory=inventory,
         edition_comparison=comparison,
+        edition_inspection=inspectable_editions(inventory),
     )
 
 

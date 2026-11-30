@@ -34,6 +34,11 @@
     {% elif request.endpoint in ['personal.collection_list', 'personal.collection_shelves', 'insights.dashboard'] %}
       <link rel="stylesheet" href="{{ url_for('static', filename='directors-collector.css') }}">
     {% endif %}
+    {% if edition_inspection|default([]) %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='directors-collector.css') }}">
+      <link rel="stylesheet" href="{{ url_for('static', filename='edition-inspector.css') }}">
+      <script src="{{ url_for('static', filename='edition-inspector.js') }}" defer></script>
+    {% endif %}
     {% if not management and request.endpoint in ['pages.catalogue', 'pages.detail'] %}
       <link rel="stylesheet" href="{{ url_for('static', filename='directors-transition.css') }}">
       <script src="{{ url_for('static', filename='directors-transition.js') }}" defer></script>

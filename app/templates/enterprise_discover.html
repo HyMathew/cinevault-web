@@ -3,10 +3,10 @@
 {% block content %}
 <header class="workspace-head member-discovery-head">
   <h1>Découvrir</h1>
-  <p>Choisissez un genre ou retrouvez des films proches de vos favoris, de vos films vus et de vos prêts retournés.</p>
+  <p>Partez d’un genre ou de vos films de référence.</p>
 </header>
 <section class="member-discovery-preferences" aria-labelledby="preferences-title">
-  <h2 id="preferences-title">Vos choix pour cette recherche</h2>
+  <h2 id="preferences-title">Genres de la recherche</h2>
   {% if genres %}
   <ul class="member-discovery-genres" aria-label="Genres choisis">
     {% for genre in genres %}
@@ -23,7 +23,7 @@
     <div class="field">
       <label for="preferred-genre">Ajouter un genre</label>
       <input id="preferred-genre" name="genre" maxlength="80" placeholder="Drame" aria-describedby="genre-help">
-      <p class="hint" id="genre-help">Un genre exact du catalogue. Les genres choisis changent l’ordre des propositions.</p>
+      <p class="hint" id="genre-help">Saisissez un genre du catalogue pour modifier l’ordre des films.</p>
     </div>
     <button class="button primary">Actualiser les suggestions</button>
   </form>

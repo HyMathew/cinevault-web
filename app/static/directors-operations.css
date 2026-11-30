@@ -245,6 +245,10 @@
   margin: 0;
 }
 .studio .studio-support-states > div {
+  display: block;
+  min-width: 0;
+  border: 0;
+  overflow-wrap: anywhere;
   padding: .32rem .36rem;
   border-radius: .2rem;
   background: var(--studio-tint);

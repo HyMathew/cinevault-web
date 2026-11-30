@@ -441,6 +441,8 @@ def detail(film_id):
             )
         elif target.path == catalogue_url and dict(pairs).get("view") == "manage":
             anchor_is_valid = target.fragment in ("", "catalogue-results")
+        elif enterprise() and target.path == catalogue_url:
+            anchor_is_valid = target.fragment in ("", f"catalogue-film-{film_id}")
         else:
             anchor_is_valid = not target.fragment
         valid_return = (

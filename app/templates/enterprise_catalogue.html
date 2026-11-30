@@ -85,7 +85,8 @@
           {% else %}{% include '_poster_fallback.html' %}{% endif %}
         </div>
         <div class="result-content">
-          <h2><a class="result-title" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.catalogue', **query)) }}" aria-label="Voir le film : {{ film.titre }}">{{ film.titre }}</a></h2>
+          {% set result_id = 'catalogue-film-' ~ film.id %}
+          <h2><a class="result-title" id="{{ result_id }}" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.catalogue', _anchor=result_id, **query)) }}" aria-label="Voir le film : {{ film.titre }}">{{ film.titre }}</a></h2>
           <p>{{ film.realisateur }} · {{ film.annee }}</p>
           <p>{{ film.copy_count }} exemplaire{{ 's' if film.copy_count != 1 else '' }}{% for support in film.copy_supports %} · {{ supports.get(support,support) }}{% endfor %}</p>
           {{ lending_availability(stock[film.id], compact=true) }}

@@ -21,7 +21,7 @@
   <div>
     <label for="member-enabled">Statut</label>
     <select id="member-enabled" name="enabled">
-      <option value="">Tous les statuts</option>
+      <option value="">Tous</option>
       <option value="true"{% if filters.get('enabled') == 'true' %} selected{% endif %}>Actifs</option>
       <option value="false"{% if filters.get('enabled') == 'false' %} selected{% endif %}>Désactivés</option>
     </select>

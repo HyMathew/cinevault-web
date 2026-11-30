@@ -21,6 +21,7 @@ themes.forEach((theme) => {
 });
 
 document.querySelector(".gallery-exercises").hidden = false;
+document.querySelector(".gallery-fallback").hidden = true;
 const search = document.querySelector("[data-filter-demo]");
 const query = search.querySelector("input");
 const searchError = search.querySelector(".field-error");

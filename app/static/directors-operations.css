@@ -5,7 +5,7 @@
   font-size: clamp(2.4rem, 5vw, 4.8rem);
   letter-spacing: -.025em;
 }
-[data-edition="signature"].management-context .director-directory .directory-entry {
+[data-edition="signature"].management-context .director-directory .member-admin-row {
   display: block;
   margin: 0;
   padding: 0;
@@ -24,7 +24,7 @@
 }
 .directory-summary::-webkit-details-marker { display: none; }
 .directory-summary:hover,
-.directory-entry[open] .directory-summary { background: #e6f1eb; }
+.member-admin-row[open] .directory-summary { background: #e6f1eb; }
 .directory-summary:focus-visible {
   outline: 2px solid #573e68;
   outline-offset: -3px;
@@ -58,10 +58,10 @@
   font-weight: 700;
 }
 .directory-caret { font-size: 1.15rem; line-height: 1; }
-.directory-entry[open] .directory-caret { rotate: 90deg; }
-.directory-entry:not([open]) .directory-edit-close,
-.directory-entry[open] .directory-edit-open { display: none; }
-[data-edition="signature"].management-context .directory-entry .admin-controls {
+.member-admin-row[open] .directory-caret { rotate: 90deg; }
+.member-admin-row:not([open]) .directory-edit-close,
+.member-admin-row[open] .directory-edit-open { display: none; }
+[data-edition="signature"].management-context .director-directory .admin-controls {
   padding: .6rem clamp(.75rem, 2vw, 1.15rem) .85rem;
   border-top: 1px solid var(--line);
   max-width: 48rem;

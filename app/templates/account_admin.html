@@ -39,7 +39,7 @@
   {% for account in accounts.users %}
     {% set role_label = {'member':'Membre','manager':'Gestionnaire','admin':'Administrateur'}[account.role] %}
     {% set state_label = 'Actif' if account.enabled else 'Désactivé' %}
-    <details class="member-admin-row directory-entry">
+    <details class="member-admin-row">
       <summary class="directory-summary">
         <span class="directory-identity">
           <strong id="account-name-{{ account.id }}">{{ account.display_name }}</strong>

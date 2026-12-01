@@ -12,6 +12,12 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const easing = "cubic-bezier(.21,.72,.27,1)";
   const animations = new Set();
+  let failedStill = null;
+  let suspended = false;
+
+  function isCurrent(panel) {
+    return !suspended && player.isConnected && stage.firstElementChild === panel;
+  }
 
   function stopMotion() {
     for (const animation of animations) animation.cancel();
@@ -35,12 +41,13 @@
     try {
       await frame.decode();
     } catch {
-      if (stage.firstElementChild !== panel) return;
+      if (!isCurrent(panel)) return;
       frame.hidden = true;
       panel.querySelector("[data-spotlight-media-fallback]").hidden = false;
+      failedStill = {panel, frame, queued: false, attempt: null};
       return;
     }
-    if (stage.firstElementChild !== panel || !animate || reduced.matches || document.hidden) return;
+    if (!isCurrent(panel) || !animate || reduced.matches || document.hidden) return;
     if (outgoing) {
       outgoing.setAttribute("data-spotlight-outgoing", "");
       frame.before(outgoing);
@@ -53,11 +60,40 @@
     }
   }
 
+  async function recoverStill() {
+    const failed = failedStill;
+    if (!failed?.queued || failed.attempt || !isCurrent(failed.panel) ||
+        document.hidden || !navigator.onLine) return;
+    failed.queued = false;
+    const attempt = Symbol();
+    failed.attempt = attempt;
+    const replacement = failed.frame.cloneNode(false);
+    replacement.hidden = false;
+    try {
+      await replacement.decode();
+    } catch {
+      if (failed.attempt === attempt) failed.attempt = null;
+      return;
+    }
+    if (failedStill !== failed || failed.attempt !== attempt || !isCurrent(failed.panel)) return;
+    failedStill = null;
+    failed.frame.replaceWith(replacement);
+    failed.panel.querySelector("[data-spotlight-media-fallback]").hidden = true;
+    if (!reduced.matches && !document.hidden) play(replacement, {opacity: .55}, 220);
+  }
+
+  function cancelRecovery() {
+    if (!failedStill) return;
+    failedStill.queued = false;
+    failedStill.attempt = null;
+  }
+
   function select(id, url, animate = true) {
     const current = stage.firstElementChild;
     if (!panels.has(id) || current.dataset.spotlightPanel === id) return;
 
     stopMotion();
+    failedStill = null;
     const next = document.importNode(panels.get(id).content.firstElementChild, true);
     const frame = next.querySelector(".cinema-hero-frame img");
     if (frame) {
@@ -102,7 +138,27 @@
     const id = panels.has(requested) ? requested : choices[0].dataset.spotlightChoice;
     select(id, null);
   });
-  window.addEventListener("pagehide", stopMotion);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stopMotion(); });
+  window.addEventListener("online", () => {
+    if (!failedStill) return;
+    failedStill.queued = true;
+    void recoverStill();
+  });
+  window.addEventListener("offline", cancelRecovery);
+  window.addEventListener("pagehide", () => {
+    suspended = true;
+    cancelRecovery();
+    stopMotion();
+  });
+  window.addEventListener("pageshow", () => { suspended = false; });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopMotion();
+    else void recoverStill();
+  });
   reduced.addEventListener("change", () => { if (reduced.matches) stopMotion(); });
+
+  const initialPanel = stage.firstElementChild;
+  const initialFrame = initialPanel.querySelector(".cinema-hero-frame img");
+  if (initialFrame && !(initialFrame.complete && initialFrame.naturalWidth)) {
+    void showStill(initialPanel, initialFrame, null, false);
+  }
 })();

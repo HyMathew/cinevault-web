@@ -84,7 +84,7 @@ La factory [app/__init__.py](../app/__init__.py) enregistre le blueprint princip
 - **Aucun retry automatique** : en cas de délai dépassé (`timeout=(2, 5)` par défaut, `(2, 25)` uniquement pour les appels susceptibles d’attendre Wikidata) ou de réponse `503`, aucune mutation n’est rejouée automatiquement. Les formulaires conservent la saisie et, pour prêts/réservations, la page de reprise conserve film, action et clé d’opération pour vérification préalable puis réessai manuel ([lending-recovery.md](lending-recovery.md)).
 - **Télémétrie HTTP** : [app/telemetry.py](../app/telemetry.py) émet une ligne JSON par réponse sur le flux WSGI (`service`, `request_id` renvoyé dans `X-Request-ID`, `method`, `route`, `status`, `duration_ms` et jusqu’à huit `api_request_ids` UUIDv4 reçus de l’API).
 
-## Exigences Docker, Swarm, `/health` et profil public Vercel
+## Exigences Docker, Swarm et `/health`
 
 ### Image d’exécution et exigences Docker / Swarm
 
@@ -102,10 +102,6 @@ Ce document décrit les exigences et la configuration du code ; il ne revendique
 ### Limite explicite de `GET /health`
 
 La route `GET /health` dans [app/routes.py](../app/routes.py) renvoie `{"status": "ok"}` sans appeler `cinevault-api`. Elle sert uniquement de contrôle de vivacité du processus Flask/Gunicorn (notamment pour le `HEALTHCHECK` du conteneur) et **ne garantit ni la joignabilité de l’API, ni la validité des clés partagées, ni la disponibilité du stockage JSON ou MongoDB**.
-
-### Séparation d’un profil public Vercel en préparation
-
-Un profil public **Vercel** est en préparation pour une démonstration vitrine distincte. Il est **architecturalement séparé** de ce dépôt `cinevault-web` (application Flask/Jinja conteneurisée destinée à un déploiement Docker/Swarm couplé à `cinevault-api`). Aucune URL publique active ni mise en production Vercel n’est revendiquée ici.
 
 ## Localisation des tests, contrats, modèles et dépôt d’infrastructure
 

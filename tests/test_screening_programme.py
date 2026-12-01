@@ -135,8 +135,8 @@ def test_screening_programme_orders_two_titles_with_justified_total(accounts, mo
     rejected = client.get("/films/film-a", query_string={"return_to": "/seance/programme?extra=1"})
     assert 'href="/films"' in rejected.text
 
-    css = client.get("/static/screening-programme.css")
-    assert css.status_code == 200 and b"@media print" in css.data
+    with client.get("/static/screening-programme.css") as css:
+        assert css.status_code == 200 and b"@media print" in css.data
 
 
 def test_screening_programme_same_title_renders_contextual_accessible_422(accounts):

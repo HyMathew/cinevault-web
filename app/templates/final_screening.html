@@ -16,7 +16,7 @@
     </select></div>
     <div><label for="screening-genre">Genre</label><input name="genre" id="screening-genre" maxlength="80" value="{{ query.get('genre','') }}"></div>
     <div><label for="screening-year">Année</label><input name="year" id="screening-year" type="number" min="1888" max="2100" value="{{ query.get('year','') }}"></div>
-    <div><label for="screening-decade">Début de décennie</label><input name="decade" id="screening-decade" type="number" min="1880" max="2100" step="10" placeholder="1920" value="{{ query.get('decade','') }}"></div>
+    <div><label for="screening-decade">Décennie (ex. 1920)</label><input name="decade" id="screening-decade" type="number" min="1880" max="2100" step="10" value="{{ query.get('decade','') }}"></div>
     <div><label for="screening-support">Support au catalogue</label><select name="support" id="screening-support">
       <option value="">Tous les supports</option>
       {% for code, name in supports.items() %}<option value="{{ code }}"{% if query.get('support') == code %} selected{% endif %}>{{ name }}</option>{% endfor %}

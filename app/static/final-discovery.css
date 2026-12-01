@@ -3,8 +3,9 @@
 .atlas-header p { color: var(--muted); max-width: 56ch; margin: .7rem 0 0; }
 .atlas-header .button { margin: 0; }
 .atlas-filters, .screening-form { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: .85rem; align-items: end; }
+.atlas-branch, .atlas-relation-form > div, .atlas-filters > div, .screening-form > div { min-width: 0; }
 .atlas-check { align-self: end; display: flex; align-items: center; gap: .5rem; min-height: 44px; margin: 0; }
-.atlas-check input { min-height: 0; width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+.atlas-check input { flex: 0 0 auto; min-height: 0; width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
 .atlas-filters .button, .screening-form .button { justify-self: start; margin: 0; }
 .atlas-filter-panel { border-block: 1px solid var(--control-border); padding-inline: .75rem; }
 .atlas-filter-panel summary { min-height: 44px; padding-block: .65rem; cursor: pointer; }
@@ -80,7 +81,15 @@
 .atlas-pivot .atlas-pivot-label { color: #f8d19e; font-size: .85rem; }
 .atlas-relation-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; }
 .atlas-relation-form label { display: block; margin-bottom: .2rem; }
-.atlas-relation-form select { width: 100%; }
+.atlas-relation-form select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding-inline: .75rem 2.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .atlas-relation-form .button { margin: 0; }
 .atlas-branch-title { margin: 1.2rem 0 .8rem; font: 700 clamp(1.4rem, 2.6vw, 2.25rem)/1.1 var(--display); overflow-wrap: anywhere; }
 .atlas-branch-title span { color: #f8d19e; }
@@ -105,6 +114,7 @@
 .screening-form { padding: clamp(.8rem,3vw,2rem); background: #241c30; border: 1px solid #b194ac; }
 .screening-form label { display: block; margin-bottom: .25rem; }
 .screening-form .atlas-check { display: flex; margin-bottom: 0; }
+.screening-form .button { grid-column: 1 / -1; }
 .screening-results { margin-block: 1.7rem; }
 .screening-programme { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; padding: 0; list-style: none; }
 .screening-programme > li { display: grid; grid-template-columns: minmax(4.75rem, 8rem) minmax(0,1fr); gap: .95rem; align-items: center; padding: .6rem; background: var(--surface); border: 1px solid var(--control-border); }
@@ -114,6 +124,7 @@
 @media(max-width: 1060px) { .atlas-filters, .screening-form { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media(max-width: 690px) {
   .atlas-filters, .screening-form { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .screening-form .button { justify-self: stretch; width: 100%; }
   .atlas-network-grid { grid-template-columns: minmax(0, 1fr); }
   .atlas-pivot { grid-template-columns: minmax(4rem, 5.1rem) minmax(0, 1fr); }
   .atlas-neighbors { padding-inline-start: .7rem; }
@@ -121,7 +132,10 @@
   .screening-programme { grid-template-columns: minmax(0,1fr); }
   .atlas-periods { grid-template-columns: repeat(auto-fit,minmax(min(100%,4.7rem),1fr)); }
 }
-@media(max-width: 430px) {
+@media(max-width: 520px) {
   .atlas-relation-form { grid-template-columns: minmax(0, 1fr); }
   .atlas-relation-form .button { justify-self: start; }
+}
+@media(max-width: 360px) {
+  .atlas-filters, .screening-form { grid-template-columns: minmax(0, 1fr); }
 }

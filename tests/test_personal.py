@@ -1,3 +1,5 @@
+from urllib.parse import parse_qs, urlsplit
+
 from test_accounts import TOKEN, csrf
 from test_accounts import accounts as accounts
 from test_enterprise_catalogue import FILM
@@ -129,7 +131,10 @@ def test_personal_forms_do_not_relay_owner_and_preserve_errors(accounts):
         "supports": ["dvd", "blu-ray"],
         "owner_id": "another-user",
     }
-    assert client.post("/ma-collection/ajouter", data=body).status_code == 303
+    api.create_entry.return_value = dict(ENTRY, kind="owned", list_name="")
+    created = client.post("/ma-collection/ajouter", data=body)
+    assert created.status_code == 303
+    assert created.headers["Location"] == "/ma-collection"
     api.create_entry.assert_called_once_with(
         TOKEN,
         {"movie_id": "film-id", "kind": "owned", "list_name": "", "supports": ["dvd", "blu-ray"]},
@@ -137,6 +142,7 @@ def test_personal_forms_do_not_relay_owner_and_preserve_errors(accounts):
     api.create_entry.side_effect = APIError(409, "duplicate")
     response = client.post("/ma-collection/ajouter", data=body)
     assert response.status_code == 409
+    assert "Location" not in response.headers
     assert "déjà".encode() in response.data
 
 
@@ -147,7 +153,12 @@ def test_personal_edit_and_delete_relay_entity_version(accounts):
     api.collection_entry.return_value = ENTRY
     token = csrf(client.get("/ma-collection/entry-id/modifier"))
     body = {"csrf_token": token, "list_name": "Soirées cinéma", "version": '"entry-version"'}
-    assert client.post("/ma-collection/entry-id/modifier", data=body).status_code == 303
+    api.update_entry.return_value = dict(ENTRY, list_name="Soirées cinéma")
+    updated = client.post("/ma-collection/entry-id/modifier", data=body)
+    assert updated.status_code == 303
+    target = urlsplit(updated.headers["Location"])
+    assert target.path == "/ma-collection"
+    assert parse_qs(target.query) == {"kind": ["custom"], "list_name": ["Soirées cinéma"]}
     api.update_entry.assert_called_once_with(
         TOKEN, "entry-id", {"list_name": "Soirées cinéma", "supports": []}, '"entry-version"'
     )
@@ -161,3 +172,39 @@ def test_personal_edit_and_delete_relay_entity_version(accounts):
     api.delete_entry.assert_called_once_with(TOKEN, "entry-id", '"entry-version"')
     api.collection_entry.side_effect = APIError(404, "unavailable")
     assert client.get("/ma-collection/foreign-entry/modifier").status_code == 404
+
+
+def test_custom_list_redirect_uses_the_persisted_name(accounts):
+    client, api = accounts
+    client.set_cookie("cinevault_auth", TOKEN)
+    api.get.return_value = FILM
+    name = "Été & soirées cinéma"
+    saved = dict(ENTRY, list_name=name)
+    api.create_entry.return_value = saved
+    api.collections.return_value = {
+        "entries": [saved],
+        "total": 1,
+        "limit": 24,
+        "offset": 0,
+        "movies": {"film-id": {"id": "film-id", "title": "Dune", "year": 2021}},
+    }
+    form = client.get("/ma-collection/ajouter?film_id=film-id")
+    response = client.post(
+        "/ma-collection/ajouter",
+        data={
+            "csrf_token": csrf(form),
+            "film_id": "film-id",
+            "kind": "custom",
+            "list_name": f"  {name}  ",
+        },
+    )
+    assert response.status_code == 303
+    target = urlsplit(response.headers["Location"])
+    assert target.scheme == target.netloc == ""
+    assert target.path == "/ma-collection"
+    assert parse_qs(target.query) == {"kind": ["custom"], "list_name": [name]}
+    arrival = client.get(response.headers["Location"])
+    assert arrival.status_code == 200
+    assert arrival.headers["Cache-Control"] == "no-store"
+    assert "Votre liste « Été &amp; soirées cinéma » a été mise à jour." in arrival.text
+    api.collections.assert_called_once_with(TOKEN, kind="custom", list_name=name)

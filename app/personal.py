@@ -91,6 +91,17 @@ def collection_list():
     )
 
 
+def _collection_redirect_params(saved):
+    if not isinstance(saved, dict):
+        return {}
+    if saved.get("kind") != "custom":
+        return {}
+    list_name = saved.get("list_name")
+    if not isinstance(list_name, str) or not list_name.strip():
+        return {}
+    return {"kind": "custom", "list_name": list_name}
+
+
 @bp.route("/ma-collection/ajouter", methods=["GET", "POST"])
 @bp.route("/ma-collection/<entry_id>/modifier", methods=["GET", "POST"])
 @signed_in
@@ -112,9 +123,11 @@ def entry_form(entry_id=None):
         body = {k: values[k] for k in ("list_name", "supports")}
         try:
             if entry:
-                api().update_entry(token(), entry_id, body, values["version"])
+                saved = api().update_entry(token(), entry_id, body, values["version"])
             else:
-                api().create_entry(token(), {"movie_id": movie_id, "kind": values["kind"], **body})
+                saved = api().create_entry(
+                    token(), {"movie_id": movie_id, "kind": values["kind"], **body}
+                )
         except APIError as exc:
             if exc.status not in (409, 412, 422, 428):
                 raise
@@ -131,8 +144,12 @@ def entry_form(entry_id=None):
                 editing=bool(entry),
                 message=message,
             ), exc.status
-        flash("Votre collection a été mise à jour.")
-        return redirect(url_for("personal.collection_list"), code=303)
+        target = _collection_redirect_params(saved)
+        if target:
+            flash(f"Votre liste « {target['list_name']} » a été mise à jour.")
+        else:
+            flash("Votre collection a été mise à jour.")
+        return redirect(url_for("personal.collection_list", **target), code=303)
     return render_template(
         "personal_entry_form.html", film=film, values=values, editing=bool(entry), message=message
     )

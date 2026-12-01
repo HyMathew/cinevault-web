@@ -3,6 +3,7 @@
   width: min(54rem, calc(100% - 1rem));
   min-width: 0;
 }
+.edition-case-dialog > header > div { min-width: 0; }
 .edition-case-dialog > header form { flex: 0 0 auto; margin: 0; }
 .edition-case-dialog :is(.button, select):focus-visible {
   outline: 2px solid #f2c49e;
@@ -15,7 +16,7 @@
 }
 .edition-case-body {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
   gap: clamp(.75rem, 2vw, 1.3rem);
   padding-top: .85rem;
 }
@@ -48,7 +49,10 @@
 }
 .edition-case-dialog[data-dragging] .vault-object { transition: none; }
 .edition-case-dialog .vault-face { border-top: .38rem solid var(--case-edge); }
-.edition-case-dialog .vault-front { grid-template-rows: auto minmax(0, 1fr) auto; }
+.edition-case-dialog .vault-front {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
 .edition-case-dialog .vault-front > strong:first-child {
   background: var(--chroma-surface, #372933);
   color: var(--case-edge);
@@ -81,14 +85,19 @@
 }
 .edition-case-cover img { background: transparent; }
 .edition-case-dialog .edition-case-caption {
+  min-width: 0;
+  padding: .34rem .42rem;
+  background: var(--chroma-surface, #332632);
+  color: #fff2e9;
+  line-height: 1.28;
+  text-align: start;
+}
+.edition-case-dialog .edition-case-caption > span {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  padding: .32rem .4rem;
-  background: var(--chroma-surface, #332632);
-  color: #fff2e9;
-  text-align: start;
+  overflow-wrap: anywhere;
 }
 .edition-case-dialog .vault-back {
   gap: .42rem;
@@ -123,10 +132,22 @@
 .edition-case-dialog .edition-face-controls .button { padding-inline: .52rem; }
 .edition-case-dialog .edition-zoom-controls .button { min-width: 2.75rem; font-variant-numeric: tabular-nums; }
 .edition-case-dialog .edition-face-controls [aria-disabled="true"] { color: #baa5aa; }
+.edition-case-dialog .edition-view-mode { transition-property: none; }
+[data-edition="signature"] .edition-case-dialog .edition-face-controls .button[aria-pressed="true"] {
+  background: #efbd9d;
+  border-color: #efbd9d;
+  color: #24151b;
+}
 .edition-case-dialog [data-case-mode][hidden] { display: none; }
 .edition-case-sheet { min-width: 0; }
 .edition-case-sheet .field { margin: 0 0 .55rem; }
-.edition-case-sheet select { width: 100%; }
+.edition-case-sheet select {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: .75rem 2.4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .edition-case-details { margin: 0 0 .75rem; }
 .edition-case-details > div {
   display: grid;

@@ -26,11 +26,11 @@
     <a href="{{ url_for('personal.collection_list', kind='favorite', **view_query) }}"{% if kind == 'favorite' %} aria-current="page"{% endif %}>Favoris</a>
     <a href="{{ url_for('personal.collection_list', kind='watchlist', **view_query) }}"{% if kind == 'watchlist' %} aria-current="page"{% endif %}>Films à voir</a>
     <a href="{{ url_for('personal.collection_list', kind='watched', **view_query) }}"{% if kind == 'watched' %} aria-current="page"{% endif %}>Films vus</a>
-    <a href="{{ url_for('personal.collection_shelves') }}">Mes listes</a>
+    <a href="{{ url_for('personal.collection_shelves') }}"{% if kind == 'custom' or query.get('list_name') %} aria-current="location"{% endif %}>Mes listes</a>
   </nav>
 
   <div class="collector-toolbar">
-    <details class="collection-controls"{% if query.get('list_name') %} open{% endif %}>
+    <details class="collection-controls">
       <summary>Autres filtres</summary>
       <form class="filters workspace-filters{{ '' if show_list_name else ' collection-filters-kind-only' }}" method="get">
         {% if view == 'list' %}<input type="hidden" name="view" value="list">{% endif %}

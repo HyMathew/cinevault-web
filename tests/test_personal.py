@@ -76,6 +76,7 @@ def test_personal_pages_require_login_and_escape_private_content(accounts):
     assert b"<script>private</script>" not in response.data
     assert TOKEN.encode() not in response.data
     assert response.headers["Cache-Control"] == "no-store"
+    assert b'href="/ma-collection/listes" aria-current="location">Mes listes</a>' in response.data
     api.collections.assert_called_once_with(TOKEN, kind="custom")
 
 
@@ -116,6 +117,7 @@ def test_private_vault_renders_case_and_direct_actions_only_for_eligible_entries
     assert b"data-vault-open" not in response.data
     assert b"/ma-collection/entry-id/modifier" not in response.data
     assert b"/films/film-id#editions" in response.data
+    assert b'aria-current="location"' not in response.data
 
 
 def test_personal_forms_do_not_relay_owner_and_preserve_errors(accounts):
@@ -207,4 +209,9 @@ def test_custom_list_redirect_uses_the_persisted_name(accounts):
     assert arrival.status_code == 200
     assert arrival.headers["Cache-Control"] == "no-store"
     assert "Votre liste « Été &amp; soirées cinéma » a été mise à jour." in arrival.text
+    assert "<strong>1</strong> entrée · Été &amp; soirées cinéma" in arrival.text
+    assert '<details class="collection-controls">' in arrival.text
+    assert '<option value="custom" selected>' in arrival.text
+    assert 'name="list_name" value="Été &amp; soirées cinéma"' in arrival.text
+    assert '<a href="/ma-collection/listes" aria-current="location">Mes listes</a>' in arrival.text
     api.collections.assert_called_once_with(TOKEN, kind="custom", list_name=name)

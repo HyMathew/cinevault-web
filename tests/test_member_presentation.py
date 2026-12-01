@@ -28,7 +28,10 @@ def test_member_catalogue_has_film_links_and_explicit_stock(accounts):
 def test_catalogue_support_filter_projects_only_that_support(accounts):
     client, api = accounts
     film = {
-        **FILM, "copy_count": 2, "copy_supports": ["dvd", "blu-ray"], "available_count": 1,
+        **FILM,
+        "copy_count": 2,
+        "copy_supports": ["dvd", "blu-ray"],
+        "available_count": 1,
         "availability_by_support": {"blu-ray": 0, "dvd": 1},
     }
     api.search.return_value = {"films": [film], "limit": 24, "total": 1, "offset": 0}
@@ -39,8 +42,10 @@ def test_catalogue_support_filter_projects_only_that_support(accounts):
     film.pop("availability_by_support")
     assert "Disponibilité à vérifier sur la fiche" in client.get("/films?support=dvd").text
     assert api.search.call_args.kwargs == {
-        "include_posters": True, "include_availability": True,
-        "include_availability_by_support": True, "support": "dvd",
+        "include_posters": True,
+        "include_availability": True,
+        "include_availability_by_support": True,
+        "support": "dvd",
     }
 
 
@@ -197,9 +202,16 @@ def test_inventory_returns_from_copy_with_the_filtered_page_and_keeps_loan_state
     client.set_cookie("cinevault_auth", TOKEN)
     copy = {**FILM["copies"][0], "condition": "damaged", "location": ""}
     api.inventory_work.return_value = {
-        **FILM, "copies": [copy], "availability": {
-            "total": 1, "loaned": 1, "free": 0, "reserved": 0, "available": 0,
-            "free_copy_ids": [], "loaned_copy_ids": [copy["id"]],
+        **FILM,
+        "copies": [copy],
+        "availability": {
+            "total": 1,
+            "loaned": 1,
+            "free": 0,
+            "reserved": 0,
+            "available": 0,
+            "free_copy_ids": [],
+            "loaned_copy_ids": [copy["id"]],
         },
     }
     api.search.return_value = {"films": [FILM], "total": 41, "limit": 10, "offset": 10}
@@ -222,7 +234,9 @@ def test_inventory_returns_from_copy_with_the_filtered_page_and_keeps_loan_state
     api.get.assert_not_called()
     scan = client.get("/inventaire/identifier", query_string={"return_to": origin})
     assert scan.status_code == 200 and origin.replace("&", "&amp;") in scan.text
-    rejected = client.get("/inventaire/identifier", query_string={"return_to": "//example.invalid/films"})
+    rejected = client.get(
+        "/inventaire/identifier", query_string={"return_to": "//example.invalid/films"}
+    )
     assert "example.invalid" not in rejected.text
 
 
@@ -236,9 +250,15 @@ def test_inventory_copy_edit_retains_the_inventoried_work(accounts):
     form = client.get("/films/film-id/exemplaires/copy-id/modifier", query_string=args)
     assert "offset%3D8%23catalogue-results" in form.text
     updated = client.post(
-        "/films/film-id/exemplaires/copy-id/modifier", query_string=args,
-        data={"csrf_token": csrf(form), "support": "blu-ray", "location": "R2",
-              "condition": "damaged", "version": '"copy-version"'},
+        "/films/film-id/exemplaires/copy-id/modifier",
+        query_string=args,
+        data={
+            "csrf_token": csrf(form),
+            "support": "blu-ray",
+            "location": "R2",
+            "condition": "damaged",
+            "version": '"copy-version"',
+        },
     )
     assert updated.status_code == 303
     assert "offset%3D8%23catalogue-results" in updated.headers["Location"]

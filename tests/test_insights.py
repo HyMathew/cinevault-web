@@ -101,7 +101,14 @@ def test_recommendation_reasons_are_escaped_and_manager_scope_explicit(accounts)
     assert "Disponibilité par support" not in operations.text
 
     api.statistics.return_value["operations"]["stock_by_support"] = {
-        "blu-ray": {"total": 1, "on_loan": 0, "damaged": 0, "on_shelf": 1, "minimum": 0, "maximum": 1},
+        "blu-ray": {
+            "total": 1,
+            "on_loan": 0,
+            "damaged": 0,
+            "on_shelf": 1,
+            "minimum": 0,
+            "maximum": 1,
+        },
         "dvd": {"total": 2, "on_loan": 1, "damaged": 0, "on_shelf": 1, "minimum": 0, "maximum": 1},
         **dict.fromkeys(
             ("vhs", "autre", "numerique"),
@@ -173,23 +180,35 @@ def test_discovery_exposes_current_genres_and_preserves_result_context(accounts)
     client, api = accounts
     client.set_cookie("cinevault_auth", TOKEN)
     api.recommendations.return_value = {
-        "recommendations": [{
-            "movie": {"id": "film-id", "title": "Les Lueurs", "director": "Camille", "year": 2024},
-            "available_copies": 2,
-            "score": 7,
-            "reasons": [
-                {"code": "similar_director", "label": "Réalisation commune", "points": 2},
-                {"code": "preferred_genre", "label": "Genre choisi : Fantastique", "points": 5},
-            ],
-        }],
+        "recommendations": [
+            {
+                "movie": {
+                    "id": "film-id",
+                    "title": "Les Lueurs",
+                    "director": "Camille",
+                    "year": 2024,
+                },
+                "available_copies": 2,
+                "score": 7,
+                "reasons": [
+                    {"code": "similar_director", "label": "Réalisation commune", "points": 2},
+                    {"code": "preferred_genre", "label": "Genre choisi : Fantastique", "points": 5},
+                ],
+            }
+        ],
         "personalized": True,
         "total": 1,
         "limit": 12,
         "method": "content-rules-v1",
     }
     api.get.return_value = {
-        "id": "film-id", "titre": "Les Lueurs", "realisateur": "Camille", "annee": 2024,
-        "acteurs": [], "genres": ["Fantastique"], "exemplaires": [],
+        "id": "film-id",
+        "titre": "Les Lueurs",
+        "realisateur": "Camille",
+        "annee": 2024,
+        "acteurs": [],
+        "genres": ["Fantastique"],
+        "exemplaires": [],
     }
     page = client.get("/decouvrir", query_string=[("genre", " Fantastique "), ("genre", "Drame")])
     assert page.status_code == 200
@@ -199,10 +218,15 @@ def test_discovery_exposes_current_genres_and_preserves_result_context(accounts)
     assert 'href="/decouvrir?genre=Fantastique#suggestions"' in page.text
     assert page.text.index("Genre choisi : Fantastique") < page.text.index("Réalisation commune")
     assert page.text.count('href="/films/film-id?return_to=') == 1
-    detail = client.get("/films/film-id", query_string={
-        "return_to": "/decouvrir?genre=Fantastique&genre=Drame#suggestions",
-    })
+    detail = client.get(
+        "/films/film-id",
+        query_string={
+            "return_to": "/decouvrir?genre=Fantastique&genre=Drame#suggestions",
+        },
+    )
     assert b'href="/decouvrir?genre=Fantastique&amp;genre=Drame#suggestions"' in detail.data
     client.delete_cookie("cinevault_auth")
-    detail = client.get("/films/film-id", query_string={"return_to": "/decouvrir?genre=Drame#suggestions"})
+    detail = client.get(
+        "/films/film-id", query_string={"return_to": "/decouvrir?genre=Drame#suggestions"}
+    )
     assert b'href="/decouvrir?genre=Drame#suggestions"' not in detail.data

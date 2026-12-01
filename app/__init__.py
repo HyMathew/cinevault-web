@@ -15,30 +15,34 @@ from .forms import SUPPORTS
 from .telemetry import install_request_telemetry
 
 _POSTER_TRANSITION_ENDPOINTS = {"pages.catalogue", "pages.detail"}
-_POSTER_TRANSITION_OPT_IN = "@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}"
+_POSTER_TRANSITION_OPT_IN = (
+    "@media (prefers-reduced-motion: no-preference){@view-transition{navigation:auto}}"
+)
 _POSTER_TRANSITION_STYLE_HASH = b64encode(
     hashlib.sha256(_POSTER_TRANSITION_OPT_IN.encode("ascii")).digest()
 ).decode("ascii")
 
-_COMPRESSIBLE = frozenset({
-    "style.css",
-    "masterclass.css",
-    "overdrive.css",
-    "overdrive-management.css",
-    "cinema-fonts/fonts.css",
-    "quick-search.js",
-    "directors-cut.css",
-    "final-discovery.css",
-    "member-discover.css",
-    "directors-spotlight.js",
-    "directors-transition.css",
-    "directors-transition.js",
-    "directors-collector.css",
-    "directors-operations.css",
-    "directors-operations.js",
-    "edition-inspector.css",
-    "edition-inspector.js",
-})
+_COMPRESSIBLE = frozenset(
+    {
+        "style.css",
+        "masterclass.css",
+        "overdrive.css",
+        "overdrive-management.css",
+        "cinema-fonts/fonts.css",
+        "quick-search.js",
+        "directors-cut.css",
+        "final-discovery.css",
+        "member-discover.css",
+        "directors-spotlight.js",
+        "directors-transition.css",
+        "directors-transition.js",
+        "directors-collector.css",
+        "directors-operations.css",
+        "directors-operations.js",
+        "edition-inspector.css",
+        "edition-inspector.js",
+    }
+)
 
 
 @lru_cache(maxsize=len(_COMPRESSIBLE))

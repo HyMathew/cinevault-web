@@ -4,11 +4,13 @@ from app import create_app
 
 
 def test_only_static_frontend_assets_negotiate_gzip():
-    app = create_app({
-        "TESTING": True,
-        "SECRET_KEY": "synthetic-unit-test-session-key-32-bytes-minimum",
-        "ENTERPRISE_ENABLED": True,
-    })
+    app = create_app(
+        {
+            "TESTING": True,
+            "SECRET_KEY": "synthetic-unit-test-session-key-32-bytes-minimum",
+            "ENTERPRISE_ENABLED": True,
+        }
+    )
     client = app.test_client()
     resource = "/static/overdrive.css"
     with (
@@ -21,10 +23,13 @@ def test_only_static_frontend_assets_negotiate_gzip():
         assert gzip.decompress(compressed.data) == identity.data
         assert compressed.headers["ETag"] != identity.headers["ETag"]
         etag, prefix = compressed.headers["ETag"], identity.data[:10]
-    cached = client.get(resource, headers={
-        "Accept-Encoding": "gzip",
-        "If-None-Match": etag,
-    })
+    cached = client.get(
+        resource,
+        headers={
+            "Accept-Encoding": "gzip",
+            "If-None-Match": etag,
+        },
+    )
     assert cached.status_code == 304 and cached.headers["Vary"] == "Accept-Encoding"
     with client.get(resource, headers={"Accept-Encoding": "gzip", "Range": "bytes=0-9"}) as part:
         assert part.status_code == 206 and part.data == prefix

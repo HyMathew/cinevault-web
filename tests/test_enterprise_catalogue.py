@@ -57,8 +57,15 @@ def test_public_catalogue_filters_pagination_and_no_management(accounts):
 def test_home_prioritizes_two_available_films_and_connects_editorial_groups(accounts):
     client, api = accounts
     rows = [
-        {**FILM, "id": identity, "titre": title, "annee": year, "realisateur": director,
-         "genres": [genre], "available_count": stock}
+        {
+            **FILM,
+            "id": identity,
+            "titre": title,
+            "annee": year,
+            "realisateur": director,
+            "genres": [genre],
+            "available_count": stock,
+        }
         for identity, title, year, director, genre, stock in (
             ("open1", "Sur le quai", 2024, "Ada Test", "Drame", 1),
             ("open2", "Les voix", 2023, "Max Test", "Drame", 2),
@@ -101,8 +108,11 @@ def test_catalogue_preserves_exact_editorial_filters(accounts):
     assert 'name="decade" value="2020"' in page.text
     assert "Réalisé par Denis Villeneuve" in page.text
     api.search.assert_called_once_with(
-        include_posters=True, include_availability=True, director="Denis Villeneuve",
-        decade="2020", limit="12",
+        include_posters=True,
+        include_availability=True,
+        director="Denis Villeneuve",
+        decade="2020",
+        limit="12",
     )
 
 
@@ -231,10 +241,21 @@ def test_dossier_compares_editions_without_assigning_a_reserved_copy(accounts):
         "copies": [
             {**original, "id": "copy-a", "edition_id": "a"},
             {**original, "id": "copy-b", "edition_id": "b"},
-            {**original, "id": "copy-c", "edition_id": "c", "support": "dvd", "condition": "damaged"},
+            {
+                **original,
+                "id": "copy-c",
+                "edition_id": "c",
+                "support": "dvd",
+                "condition": "damaged",
+            },
         ],
         "copy_count": 3,
-        "availability": {"free_copy_ids": ["copy-a", "copy-b"], "reserved": 1, "total": 3, "available": 1},
+        "availability": {
+            "free_copy_ids": ["copy-a", "copy-b"],
+            "reserved": 1,
+            "total": 3,
+            "available": 1,
+        },
     }
     page = client.get("/films/film-id?compare_a=b&compare_b=c")
     assert page.status_code == 200
@@ -255,7 +276,12 @@ def test_edition_inspector_uses_physical_editions_and_the_real_dossier_anchors(a
         **FILM,
         "editions": [
             {"id": "blu-original", "label": "Édition <Archives>", "support": "blu-ray"},
-            {"id": "blu-restored", "label": "Restauration", "support": "blu-ray", "publisher": "Atelier A"},
+            {
+                "id": "blu-restored",
+                "label": "Restauration",
+                "support": "blu-ray",
+                "publisher": "Atelier A",
+            },
             {"id": "stream", "label": "Dossier numérique", "support": "numerique"},
         ],
     }
@@ -337,7 +363,9 @@ def test_screening_skips_unknown_duration_and_reads_public_stock(accounts, monke
 def test_detail_keeps_discovery_return_local_with_known_filters(accounts):
     client, api = accounts
     setup_catalogue(api)
-    atlas = client.get("/films/film-id", query_string={"return_to": "/explorer?decade=1900&genre=Drame"})
+    atlas = client.get(
+        "/films/film-id", query_string={"return_to": "/explorer?decade=1900&genre=Drame"}
+    )
     assert b'href="/explorer?decade=1900&amp;genre=Drame"' in atlas.data
     selection = client.get("/films/film-id", query_string={"return_to": "/seance?duration=20"})
     assert b'href="/seance?duration=20"' in selection.data

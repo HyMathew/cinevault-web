@@ -168,7 +168,8 @@ class APIClient:
                 )
             except APIError as error:
                 if error.status != 422 or error.fields not in (
-                    {"movie_id": "Film requis."}, {"include": "Projection inconnue."}
+                    {"movie_id": "Film requis."},
+                    {"include": "Projection inconnue."},
                 ):
                     raise
         return self.request("GET", "/api/v1/availability", params=parameters)
@@ -361,7 +362,9 @@ class APIClient:
 
     def inventory_work(self, token, film_id):
         try:
-            data = self.account_request(token, "GET", "/inventory/movies/" + quote(film_id, safe=""))
+            data = self.account_request(
+                token, "GET", "/inventory/movies/" + quote(film_id, safe="")
+            )
         except APIError as error:
             if error.status == 404:
                 return None

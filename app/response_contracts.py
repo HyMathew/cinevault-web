@@ -171,10 +171,21 @@ def _profile(value):
 
 
 def _inventory_work(value):
-    if not _fields(value, movie=_movie, copies=_array(_copy), stock=lambda item: _fields(
-        item, total=_integer, loaned=_integer, free=_integer, reserved=_integer,
-        available=_integer, free_copy_ids=_array(_text), loaned_copy_ids=_array(_text),
-    )):
+    if not _fields(
+        value,
+        movie=_movie,
+        copies=_array(_copy),
+        stock=lambda item: _fields(
+            item,
+            total=_integer,
+            loaned=_integer,
+            free=_integer,
+            reserved=_integer,
+            available=_integer,
+            free_copy_ids=_array(_text),
+            loaned_copy_ids=_array(_text),
+        ),
+    ):
         return False
     copies = {row["id"]: row for row in value["copies"]}
     stock = value["stock"]
@@ -185,8 +196,12 @@ def _inventory_work(value):
         and len(loaned) == stock["loaned"] == len(stock["loaned_copy_ids"])
         and len(free) == stock["free"] == len(stock["free_copy_ids"])
         and loaned <= copies.keys()
-        and free == {ident for ident, copy in copies.items()
-                     if ident not in loaned and copy["condition"] != "damaged"}
+        and free
+        == {
+            ident
+            for ident, copy in copies.items()
+            if ident not in loaned and copy["condition"] != "damaged"
+        }
         and stock["available"] == max(0, stock["free"] - stock["reserved"])
     )
 
@@ -337,9 +352,12 @@ def _stock_by_support(groups, catalogue):
     return (
         _mapping(valid_group)(groups)
         and SUPPORTS.keys() == groups.keys()
-        and all(group["total"] == catalogue["by_support"].get(key, 0) for key, group in groups.items())
+        and all(
+            group["total"] == catalogue["by_support"].get(key, 0) for key, group in groups.items()
+        )
         and sum(group["total"] for group in groups.values()) == catalogue["copies"]
-        and sum(group["minimum"] for group in groups.values()) <= catalogue["available"]
+        and sum(group["minimum"] for group in groups.values())
+        <= catalogue["available"]
         <= sum(group["maximum"] for group in groups.values())
     )
 
@@ -358,21 +376,24 @@ def _statistics(value):
             by_support=counts,
             by_genre=counts,
         ),
-        personal=lambda item: _fields(
-            item,
-            collection_movies=_integer,
-            collection_entries=_integer,
-            by_kind=counts,
-            by_owned_support=counts,
-            loans=counts,
-            overdue=_integer,
-            waiting_reservations=_integer,
-            activity_last_7_days=_integer,
-            activity_retained=_integer,
-            recent_activity=_array(
-                lambda event: _fields(event, action=_text, timestamp=_activity_timestamp)
-            ),
-        ) and ("due_soon" not in item or _dashboard_deadlines(item["due_soon"])),
+        personal=lambda item: (
+            _fields(
+                item,
+                collection_movies=_integer,
+                collection_entries=_integer,
+                by_kind=counts,
+                by_owned_support=counts,
+                loans=counts,
+                overdue=_integer,
+                waiting_reservations=_integer,
+                activity_last_7_days=_integer,
+                activity_retained=_integer,
+                recent_activity=_array(
+                    lambda event: _fields(event, action=_text, timestamp=_activity_timestamp)
+                ),
+            )
+            and ("due_soon" not in item or _dashboard_deadlines(item["due_soon"]))
+        ),
     ) and (
         "operations" not in value
         or _fields(
@@ -390,13 +411,20 @@ def _statistics(value):
 
 
 def _dashboard_deadlines(value):
-    return _array(
-        lambda row: _fields(
-            row, movie_id=_text, title=_text, due_at=_activity_timestamp, overdue=_boolean,
-        )
-    )(value) and len(value) <= 3 and [
-        (row["due_at"], row["movie_id"]) for row in value
-    ] == sorted({(row["due_at"], row["movie_id"]) for row in value})
+    return (
+        _array(
+            lambda row: _fields(
+                row,
+                movie_id=_text,
+                title=_text,
+                due_at=_activity_timestamp,
+                overdue=_boolean,
+            )
+        )(value)
+        and len(value) <= 3
+        and [(row["due_at"], row["movie_id"]) for row in value]
+        == sorted({(row["due_at"], row["movie_id"]) for row in value})
+    )
 
 
 def _activity_timestamp(value):
@@ -499,7 +527,13 @@ def valid_response(method, path, value):
         return _fields(value, available=_integer) and (
             "free_copy_ids" not in value
             or (
-                _fields(value, total=_integer, free=_integer, reserved=_integer, free_copy_ids=_array(_text))
+                _fields(
+                    value,
+                    total=_integer,
+                    free=_integer,
+                    reserved=_integer,
+                    free_copy_ids=_array(_text),
+                )
                 and len(value["free_copy_ids"]) == len(set(value["free_copy_ids"])) == value["free"]
                 and value["free"] <= value["total"]
                 and value["available"] == max(0, value["free"] - value["reserved"])

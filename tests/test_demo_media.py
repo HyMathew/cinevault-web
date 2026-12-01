@@ -20,13 +20,15 @@ def manifest_fixture(tmp_path):
         "artist": "Archive",
     }
     picture = {
-        "variants": [{
-            "path": filename,
-            "width": 320,
-            "height": 180,
-            "bytes": len(content),
-            "sha256": hashlib.sha256(content).hexdigest(),
-        }],
+        "variants": [
+            {
+                "path": filename,
+                "width": 320,
+                "height": 180,
+                "bytes": len(content),
+                "sha256": hashlib.sha256(content).hexdigest(),
+            }
+        ],
         "attribution": credit,
     }
     manifest = {
@@ -62,13 +64,15 @@ def app_from(path, manifest, *, enterprise=True):
         "available_count": 1,
     }
     api.search.return_value = {"films": [film], "total": 1, "offset": 0, "limit": 18}
-    app = create_app({
-        "TESTING": True,
-        "SECRET_KEY": "synthetic-unit-test-session-key-32-bytes-minimum",
-        "ENTERPRISE_ENABLED": enterprise,
-        "API_CLIENT": api,
-        "CINEVAULT_DEMO_MEDIA": str(path),
-    })
+    app = create_app(
+        {
+            "TESTING": True,
+            "SECRET_KEY": "synthetic-unit-test-session-key-32-bytes-minimum",
+            "ENTERPRISE_ENABLED": enterprise,
+            "API_CLIENT": api,
+            "CINEVAULT_DEMO_MEDIA": str(path),
+        }
+    )
     return app, api, film
 
 

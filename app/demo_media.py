@@ -50,16 +50,24 @@ def install_demo_media(app, manifest_path):
         root = Path(manifest["asset_root"])
         films = manifest["films"]
         featured_id = manifest["featured_id"]
-        if (manifest["version"] != 1 or not root.is_absolute() or not root.is_dir()
-                or not isinstance(films, dict) or featured_id not in films):
+        if (
+            manifest["version"] != 1
+            or not root.is_absolute()
+            or not root.is_dir()
+            or not isinstance(films, dict)
+            or featured_id not in films
+        ):
             raise ValueError("Invalid demonstration manifest")
         root = root.resolve(strict=True)
         assets = {}
         for film_id, film in films.items():
             if not _FILM_ID.fullmatch(film_id):
                 raise ValueError("Invalid film id")
-            if (not isinstance(film["title"], str) or not isinstance(film["director"], str)
-                    or type(film["year"]) is not int):
+            if (
+                not isinstance(film["title"], str)
+                or not isinstance(film["director"], str)
+                or type(film["year"]) is not int
+            ):
                 raise ValueError("Missing film identity")
             for kind in _MEDIA_TYPES:
                 media = film.get(kind)

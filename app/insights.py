@@ -85,6 +85,8 @@ def discover():
             selected.setdefault(value.casefold(), value)
     genres = list(selected.values())
     return render_template(
-        "enterprise_discover.html", result=api().recommendations(token(), genres),
-        genres=genres, limit=PREFERRED_GENRE_LIMIT,
+        "enterprise_discover.html",
+        result=api().recommendations(token(), genres),
+        genres=genres,
+        limit=PREFERRED_GENRE_LIMIT,
     )

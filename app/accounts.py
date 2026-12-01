@@ -269,7 +269,8 @@ def install_accounts(app):
         g.user = None
         g.clear_auth_cookie = False
         if (
-            request.endpoint in ("static", "demo_asset", "pages.health", "accounts.login", "accounts.register")
+            request.endpoint
+            in ("static", "demo_asset", "pages.health", "accounts.login", "accounts.register")
             or not token()
         ):
             return

@@ -650,8 +650,9 @@ def test_ordinary_unicode_text_and_dictionary_keys_remain_renderable(monkeypatch
     assert APIClient("http://offline.invalid").statistics("synthetic-token") == payload
 
 
-
-@pytest.mark.parametrize("broken", [None, "bound", "states", "missing_support", "catalogue", "available"])
+@pytest.mark.parametrize(
+    "broken", [None, "bound", "states", "missing_support", "catalogue", "available"]
+)
 def test_optional_studio_stock_contract(monkeypatch, broken):
     payload = deepcopy(STATISTICS)
     payload["catalogue"].update(copies=1, available=1, by_support={"dvd": 1})
@@ -659,8 +660,11 @@ def test_optional_studio_stock_contract(monkeypatch, broken):
     groups = {support: empty.copy() for support in ("blu-ray", "dvd", "vhs", "numerique", "autre")}
     groups["dvd"].update(total=1, on_shelf=1, minimum=1, maximum=1)
     payload["operations"] = {
-        "loans": {}, "overdue": 0, "waiting_reservations": 0,
-        "activity_last_7_days": {}, "stock_by_support": groups,
+        "loans": {},
+        "overdue": 0,
+        "waiting_reservations": 0,
+        "activity_last_7_days": {},
+        "stock_by_support": groups,
     }
     if broken == "bound":
         groups["dvd"]["maximum"] = 2
@@ -685,13 +689,26 @@ def test_optional_studio_stock_contract(monkeypatch, broken):
 def test_inventory_response_requires_an_exact_complete_snapshot(monkeypatch, bad):
     identity = "sample-copy"
     copy = {
-        "id": identity, "movie_id": MOVIE["id"], "support": "dvd",
-        "condition": "good", "location": "", "_etag": '"copy-1"',
+        "id": identity,
+        "movie_id": MOVIE["id"],
+        "support": "dvd",
+        "condition": "good",
+        "location": "",
+        "_etag": '"copy-1"',
     }
-    body = {"movie": MOVIE, "copies": [copy], "stock": {
-        "total": 1, "loaned": 0, "free": 1, "reserved": 0, "available": 1,
-        "loaned_copy_ids": [], "free_copy_ids": [identity],
-    }}
+    body = {
+        "movie": MOVIE,
+        "copies": [copy],
+        "stock": {
+            "total": 1,
+            "loaned": 0,
+            "free": 1,
+            "reserved": 0,
+            "available": 1,
+            "loaned_copy_ids": [],
+            "free_copy_ids": [identity],
+        },
+    }
     if bad == "foreign":
         body["stock"].update(loaned_copy_ids=["unrelated"], loaned=1)
     elif bad == "overlap":

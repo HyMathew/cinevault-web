@@ -40,7 +40,17 @@ ATLAS_QUERY_KEYS = {
 }
 SCREENING_QUERY_KEYS = {"genre", "support", "duration", "year", "decade", "available"}
 CATALOGUE_QUERY_KEYS = {
-    "q", "genre", "year", "support", "sort", "limit", "offset", "decade", "director", "view", "display",
+    "q",
+    "genre",
+    "year",
+    "support",
+    "sort",
+    "limit",
+    "offset",
+    "decade",
+    "director",
+    "view",
+    "display",
 }
 
 
@@ -52,10 +62,14 @@ def inventory_return_to(raw):
         target = urlsplit(raw)
         if target.scheme or target.netloc or target.path != url_for("pages.catalogue"):
             return fallback
-        pairs = parse_qsl(target.query, keep_blank_values=True, max_num_fields=len(CATALOGUE_QUERY_KEYS))
+        pairs = parse_qsl(
+            target.query, keep_blank_values=True, max_num_fields=len(CATALOGUE_QUERY_KEYS)
+        )
         query = dict(pairs)
         if (
-            query.get("view") != "manage" or len(query) != len(pairs) or query.keys() - CATALOGUE_QUERY_KEYS
+            query.get("view") != "manage"
+            or len(query) != len(pairs)
+            or query.keys() - CATALOGUE_QUERY_KEYS
             or query.get("display") not in (None, "posters", "list")
             or target.fragment not in ("", "catalogue-results")
         ):
@@ -69,8 +83,12 @@ def inventory_detail_url(film_id, *, anchor):
     supplied = request.args.getlist("return_to")
     context = inventory_return_to(supplied[0]) if len(supplied) == 1 else None
     return url_for(
-        "pages.detail", film_id=film_id, return_to=context,
-        _anchor=anchor if context or anchor.startswith("edition-") or anchor == "editions" else None,
+        "pages.detail",
+        film_id=film_id,
+        return_to=context,
+        _anchor=anchor
+        if context or anchor.startswith("edition-") or anchor == "editions"
+        else None,
     )
 
 
@@ -95,7 +113,9 @@ def auth_token():
 def home():
     if enterprise():
         demo = current_app.extensions.get("cinevault_demo_media")
-        result = api().search(include_posters=True, include_availability=True, limit=18, sort="-year")
+        result = api().search(
+            include_posters=True, include_availability=True, limit=18, sort="-year"
+        )
         films = result["films"]
         archive = []
         if demo or result["total"] > len(films) >= result["limit"]:
@@ -104,15 +124,20 @@ def home():
             except APIError as exc:
                 if exc.status != 429 and not 500 <= exc.status < 600:
                     raise
-                current_app.logger.info("Le lot chronologique de l’accueil est temporairement indisponible.")
+                current_app.logger.info(
+                    "Le lot chronologique de l’accueil est temporairement indisponible."
+                )
         featured = None
         if demo:
             candidates = films
             if not any(film["id"] == demo["featured_id"] for film in films):
                 candidates = api().search(q=demo["featured_title"], limit=5)["films"]
             featured = next(
-                (film for film in candidates
-                 if film["id"] == demo["featured_id"] and demo["for_film"](film)),
+                (
+                    film
+                    for film in candidates
+                    if film["id"] == demo["featured_id"] and demo["for_film"](film)
+                ),
                 None,
             )
         if featured is None:
@@ -120,13 +145,20 @@ def home():
         spotlight = [featured] if featured else []
         if demo:
             illustrated = [
-                film for film in films
+                film
+                for film in films
                 if (not featured or film["id"] != featured["id"])
-                and (media := demo["for_film"](film)) and media.get("backdrop")
+                and (media := demo["for_film"](film))
+                and media.get("backdrop")
             ]
             heritage_feature = next(
-                (film for film in archive if film["annee"] < 1950
-                 and (media := demo["for_film"](film)) and media.get("backdrop")),
+                (
+                    film
+                    for film in archive
+                    if film["annee"] < 1950
+                    and (media := demo["for_film"](film))
+                    and media.get("backdrop")
+                ),
                 None,
             )
             spotlight.extend(illustrated[:2])
@@ -322,9 +354,14 @@ def screening():
             if not duration or runtime <= int(duration):
                 matches.append(film)
     return render_template(
-        "final_screening.html", query=query, matches=matches[:12], match_count=len(matches),
-        stock=stock, unknown_stock=any(count is None for count in stock.values()),
-        unknown_duration=unknown_duration, overview_complete=overview_complete,
+        "final_screening.html",
+        query=query,
+        matches=matches[:12],
+        match_count=len(matches),
+        stock=stock,
+        unknown_stock=any(count is None for count in stock.values()),
+        unknown_duration=unknown_duration,
+        overview_complete=overview_complete,
     )
 
 
@@ -345,7 +382,9 @@ def catalogue():
         api_query = {key: value for key, value in query.items() if key not in ("view", "display")}
         support = query.get("support")
         result = api().search(
-            include_posters=True, include_availability=True, **api_query,
+            include_posters=True,
+            include_availability=True,
+            **api_query,
             **({"include_availability_by_support": True} if support else {}),
         )
         demo = current_app.extensions.get("cinevault_demo_media")
@@ -421,7 +460,9 @@ def detail(film_id):
     management_view = False
     try:
         target = urlsplit(return_to)
-        destination = paths.get(target.path) if enterprise() or target.path == catalogue_url else None
+        destination = (
+            paths.get(target.path) if enterprise() or target.path == catalogue_url else None
+        )
         returning_to_discover = target.path == discover_url
         fields_limit = len(destination[1]) if destination else 9
         if returning_to_discover:
@@ -431,7 +472,8 @@ def detail(film_id):
         valid_parameters = len(keys) == len(set(keys))
         if target.path == home_url:
             anchor_is_valid = re.fullmatch(
-                r"programme-film-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", target.fragment,
+                r"programme-film-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}",
+                target.fragment,
             )
         elif returning_to_discover:
             anchor_is_valid = target.fragment in ("", "suggestions")
@@ -727,7 +769,8 @@ def copy_form(film_id, copy_id=None):
     if film is None:
         abort(404)
     detail_url = inventory_detail_url(
-        film_id, anchor=f"exemplaire-{copy_id}" if copy_id else "editions-title",
+        film_id,
+        anchor=f"exemplaire-{copy_id}" if copy_id else "editions-title",
     )
     values = (
         api().copy(copy_id) if copy_id else {"support": "", "location": "", "condition": "unknown"}

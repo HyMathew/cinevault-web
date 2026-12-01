@@ -25,7 +25,8 @@ def prevent_cache(response):
 
 def scan_page(**values):
     return render_template(
-        "inventory_scan.html", return_inventory=inventory_return_to(request.args.get("return_to")),
+        "inventory_scan.html",
+        return_inventory=inventory_return_to(request.args.get("return_to")),
         **values,
     )
 
@@ -46,9 +47,7 @@ def identify():
             and (not re.fullmatch(UUID_TEXT, after) or not EAN_CODE.fullmatch(code))
         )
     ):
-        return scan_page(
-            message="Saisissez un identifiant de copie ou un EAN-13 valide."
-        ), 422
+        return scan_page(message="Saisissez un identifiant de copie ou un EAN-13 valide."), 422
     try:
         result = api().inventory_lookup(token(), code, after=after)
     except APIError as exc:

@@ -12,6 +12,8 @@ Le mouvement sert la continuité entre un choix, son résultat et le retour. Le 
 
 Le Spotlight répond au choix explicite. Une nouvelle sélection annule les pistes précédentes. Un photogramme décodé en arrière-plan ne peut modifier que son propre panneau encore actif. Un échec média affiche « Photogramme indisponible » sans retirer la notice. Les titres, crédits et actions sont remplacés ensemble. La position de focus reste sur le choix lorsque la navigation s’y fait, et un message de statut annonce le titre. Les URLs restent partageables.
 
+Quand le navigateur retrouve la connexion, la sélection courante peut reprendre un photogramme en échec. La reprise conserve l’URL, la notice, le focus et les actions. Une réponse arrivée après un autre choix est ignorée. L’image revient sans animation si le mouvement est réduit.
+
 La transition affiche nomme une seule image, après validation du couple de routes et de l’origine. Le nom temporaire est retiré à la fin de la transition pour permettre une nouvelle navigation et un retour par historique. L’image n’est jamais attendue pour envoyer la requête de navigation.
 
 Le navigateur reçoit la règle d’activation dans le document initial du catalogue et de la fiche. L’en-tête CSP autorise le hachage de cette seule règle sur ces routes. Les styles qui pilotent le mouvement restent dans la feuille dédiée.

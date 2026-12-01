@@ -21,7 +21,8 @@ Ce registre s’appuie sur les reçus de Magnum Opus et précise les preuves his
 | GSAP Official Skills | Ressource identifiée. Timeline GSAP réellement exécutée dans LAB-01. | Vérifier révision et licence des skills, identifier le workflow effectivement appliqué et son résultat. |
 | MengTo Skills | Source identifiée dans le master. | Vérifier révision, licence et compatibilité, puis relever un résultat de développement créatif attribuable. |
 | Anti-Slop | Source identifiée dans le master. | Exécuter une critique avant et après sur des états réels, avec corrections vérifiables et contrôle visuel. |
-| Modern Web Guidance et Web Quality Skills | Sources identifiées. Les bancs utilisent déjà des mesures navigateurs, Lighthouse et axe-core. | Rattacher une décision ou un contrôle comparatif à chaque skill effectivement chargé. |
+| Modern Web Guidance | Source identifiée. | Rattacher une décision ou un contrôle dédié à un workflow effectivement chargé. |
+| Web Quality Skills | Workflow Performance chargé à `afa8da942115f2961fdbfa80807ea0b232ff6c00` (MIT), incluant la méthode de mesure. | Un budget par type de ressource et 30 visites de cinq routes sur le Web `9111a69`, avec données terrain déclarées indisponibles. Rapport local `plan/public-resource-budget.md`. [Source Performance](https://github.com/addyosmani/web-quality-skills/blob/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/performance/SKILL.md) |
 
 ## Bibliothèques essayées
 

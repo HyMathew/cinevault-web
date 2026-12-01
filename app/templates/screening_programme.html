@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% from '_cinema_media.html' import poster_image with context %}
+{% block title %}{% if form_error %}Erreur · {% endif %}Feuille de cabine · CineVault{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='screening-programme.css') }}">
+<div class="back cabin-back"><a href="{{ url_for('pages.screening') }}">← Retour à la séance</a></div>
+<header class="cabin-head">
+  <h1>Feuille de cabine</h1>
+  <p>Deux films et un entracte pour préparer la projection, sans réservation.</p>
+</header>
+{% if films|length < 2 %}
+  <section class="cabin-empty" aria-labelledby="cabin-empty-title">
+    <h2 id="cabin-empty-title">Catalogue insuffisant pour un double programme</h2>
+    <p>Au moins deux titres du catalogue sont nécessaires pour composer une feuille de cabine.</p>
+    <div class="actions"><a class="button secondary" href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a></div>
+  </section>
+{% else %}
+  <form class="cabin-form" method="get" action="{{ url_for('pages.screening_programme') }}">
+    {% if form_error %}<p class="alert cabin-alert" id="programme-error" role="alert">{{ form_error }}</p>{% endif %}
+    {% for name, label, selected_id, prompt in (('first','1er film',first_id,'Choisir le premier titre'),('second','2e film',second_id,'Choisir le second titre')) %}
+      <div class="cabin-field"><label for="programme-{{ name }}">{{ label }}</label><select id="programme-{{ name }}" name="{{ name }}" required{% if form_error %} aria-invalid="true" aria-describedby="programme-error"{% endif %}>
+        <option value="">{{ prompt }}</option>
+        {% for film in films %}<option value="{{ film.id }}"{% if film.id == selected_id %} selected{% endif %}>{{ film.titre }} ({{ film.annee }}){% if runtimes[film.id] is not none %} · {{ runtimes[film.id] }} min{% else %} · durée non renseignée{% endif %}</option>{% endfor %}
+      </select></div>
+    {% endfor %}
+    <div class="cabin-field"><label for="programme-intermission">Entracte</label><select id="programme-intermission" name="intermission">
+      {% for minutes in intermission_choices %}<option value="{{ minutes }}"{% if intermission == minutes %} selected{% endif %}>{{ minutes ~ ' min' if minutes else 'Sans entracte (0 min)' }}</option>{% endfor %}
+    </select></div>
+    <div class="cabin-actions">
+      <button class="button primary" type="submit">Établir la feuille</button>
+      {% if entries %}<a class="button secondary" href="{{ url_for('pages.screening_programme', first=second_id, second=first_id, intermission=intermission) }}">Inverser l’ordre</a>{% endif %}
+      {% if entries or form_error %}<a class="cabin-reset" href="{{ url_for('pages.screening_programme') }}">Effacer</a>{% endif %}
+    </div>
+  </form>
+  {% if not overview_complete %}<p class="cabin-note">Sélection limitée aux 100 premiers titres du catalogue par ordre alphabétique.</p>{% endif %}
+  {% if entries %}
+    {% set sheet_url = url_for('pages.screening_programme', first=first_id, second=second_id, intermission=intermission) %}
+    <section class="cabin-sheet" aria-labelledby="cabin-sheet-title">
+      <header class="cabin-sheet-head">
+        <h2 id="cabin-sheet-title">Ordre de passage</h2>
+        <dl class="cabin-summary">
+          {% if known_total is not none %}
+            <div><dt>Durée totale</dt><dd>{% if known_total >= 60 %}{{ known_total // 60 }} h {{ '%02d'|format(known_total % 60) }} · {% endif %}{{ known_total }} min</dd></div>
+            <div><dt>Décomposition</dt><dd>{{ entries[0].runtime }} min + {{ intermission }} min d’entracte + {{ entries[1].runtime }} min</dd></div>
+          {% else %}
+            <div><dt>Durée totale</dt><dd>Non calculable</dd></div>
+            <div><dt>Justification</dt><dd>Durée non renseignée pour au moins un titre · aucune durée totale promise (entracte choisi : {{ intermission }} min).</dd></div>
+          {% endif %}
+        </dl>
+      </header>
+      <ol class="cabin-sequence">
+        {% for entry in entries %}
+          {% set film = entry.film %}
+          <li class="cabin-slot">
+            <div class="cabin-rail"><span class="cabin-ordinal" aria-hidden="true">{{ entry.ordinal }}</span>{% if known_total is not none %}<span class="cabin-span">{{ entry.start }} → {{ entry.end }} min</span>{% endif %}</div>
+            <div class="cinema-poster">{{ poster_image(film, demo_media_for(film), '96px') }}</div>
+            <div class="cabin-body">
+              <p class="cabin-role">{{ '1re projection' if loop.first else '2e projection' }}</p>
+              <h3><a href="{{ url_for('pages.detail', film_id=film.id, return_to=sheet_url) }}">{{ film.titre }}</a></h3>
+              <p class="cabin-meta">{{ film.annee }} · {{ film.realisateur }}</p>
+              <p class="cabin-duration{{ ' is-unknown' if entry.runtime is none }}">{{ entry.runtime ~ ' min (corpus de démonstration)' if entry.runtime is not none else 'Durée non renseignée' }}</p>
+            </div>
+          </li>
+          {% if loop.first %}
+            <li class="cabin-intermission">
+              <div class="cabin-rail"><span class="cabin-ordinal" aria-hidden="true">—</span>{% if known_total is not none %}<span class="cabin-span">{{ entry.end }} → {{ entries[1].start }} min</span>{% endif %}</div>
+              <div class="cabin-body">
+                <p class="cabin-role">{{ 'Pause' if intermission else 'Transition' }}</p>
+                <h3>{{ 'Entracte · ' ~ intermission ~ ' min' if intermission else 'Sans entracte (0 min)' }}</h3>
+                <p class="cabin-meta">{{ 'Pause courte entre les deux projections.' if intermission else 'Enchaînement direct sans coupure entre les deux titres.' }}</p>
+              </div>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ol>
+      <p class="cabin-print-hint">Imprimez cette feuille depuis le menu du navigateur. Aucune réservation ni modification n’est enregistrée.</p>
+    </section>
+  {% elif not form_error %}
+    <section class="cabin-empty" aria-labelledby="cabin-empty-title">
+      <h2 id="cabin-empty-title">Choisissez deux titres pour composer la feuille</h2>
+      <p>Seules les durées renseignées dans le corpus de démonstration entrent dans le calcul du total.</p>
+    </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

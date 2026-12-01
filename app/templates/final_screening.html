@@ -7,7 +7,10 @@
       <h1>Une séance ce soir</h1>
       <p>Choisissez un genre, le temps dont vous disposez ou un support pour composer votre séance.</p>
     </div>
-    <a class="button secondary" href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a>
+    <div class="subtle-line">
+      <a class="button secondary" href="{{ url_for('pages.screening_programme') }}">Feuille de cabine</a>
+      <a href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a>
+    </div>
   </header>
   <form class="screening-form" method="get">
     <div><label for="screening-duration">Temps disponible</label><select name="duration" id="screening-duration">

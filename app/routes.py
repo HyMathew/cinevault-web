@@ -39,6 +39,8 @@ ATLAS_QUERY_KEYS = {
     "duration",
 }
 SCREENING_QUERY_KEYS = {"genre", "support", "duration", "year", "decade", "available"}
+PROGRAMME_QUERY_KEYS = {"first", "second", "intermission"}
+INTERMISSION_CHOICES = (0, 5, 10, 15, 20)
 CATALOGUE_QUERY_KEYS = {
     "q",
     "genre",
@@ -365,6 +367,74 @@ def screening():
     )
 
 
+@pages.get("/seance/programme")
+def screening_programme():
+    if not enterprise():
+        abort(404)
+    if set(request.args) - PROGRAMME_QUERY_KEYS or any(
+        len(request.args.getlist(key)) != 1 for key in request.args
+    ):
+        abort(422)
+    raw_intermission = request.args.get("intermission") or "10"
+    if raw_intermission not in {str(minutes) for minutes in INTERMISSION_CHOICES}:
+        abort(422)
+    intermission = int(raw_intermission)
+    result = api().search(include_posters=True, sort="title", limit=100)
+    films = result["films"]
+    by_id = {film["id"]: film for film in films}
+    first_id, second_id = request.args.get("first", ""), request.args.get("second", "")
+    if bool(first_id) != bool(second_id) or (
+        first_id and (first_id not in by_id or second_id not in by_id)
+    ):
+        abort(422)
+    same_title = bool(first_id) and first_id == second_id
+    if same_title and len(films) < 2:
+        abort(422)
+    artwork = current_app.jinja_env.globals["demo_media_for"]
+    runtimes = {film["id"]: metadata_for(film, artwork)["runtime"] for film in films}
+    entries, known_total, form_error, status = [], None, None, 200
+    if same_title:
+        form_error = (
+            f"Choisissez deux films différents : « {by_id[first_id]['titre']} » "
+            "est sélectionné pour les deux projections."
+        )
+        status = 422
+    elif first_id:
+        r1, r2 = runtimes[first_id], runtimes[second_id]
+        known_total = r1 + intermission + r2 if r1 is not None and r2 is not None else None
+        spans = (
+            ((0, r1), (r1 + intermission, known_total))
+            if known_total is not None
+            else ((None, None), (None, None))
+        )
+        entries = [
+            {
+                "ordinal": ordinal,
+                "film": by_id[fid],
+                "runtime": runtimes[fid],
+                "start": start,
+                "end": end,
+            }
+            for ordinal, fid, (start, end) in zip(("01", "02"), (first_id, second_id), spans)
+        ]
+    return (
+        render_template(
+            "screening_programme.html",
+            films=films,
+            runtimes=runtimes,
+            entries=entries,
+            first_id=first_id,
+            second_id=second_id,
+            intermission=intermission,
+            intermission_choices=INTERMISSION_CHOICES,
+            known_total=known_total,
+            form_error=form_error,
+            overview_complete=result["total"] <= result["limit"],
+        ),
+        status,
+    )
+
+
 @pages.get("/films")
 def catalogue():
     if enterprise():
@@ -452,6 +522,10 @@ def detail(film_id):
         catalogue_url: ("Retour au catalogue", CATALOGUE_QUERY_KEYS),
         url_for("pages.explorer"): ("Retour à l’Atlas", ATLAS_QUERY_KEYS),
         url_for("pages.screening"): ("Retour à la séance", SCREENING_QUERY_KEYS),
+        url_for("pages.screening_programme"): (
+            "Retour à la feuille de cabine",
+            PROGRAMME_QUERY_KEYS,
+        ),
     }
     if discover_url:
         paths[discover_url] = ("Retour aux suggestions", {"genre"})

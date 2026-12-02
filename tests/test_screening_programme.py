@@ -44,6 +44,10 @@ def _catalogue(api, films):
     api.search.return_value = {"films": films, "total": len(films), "limit": 100, "offset": 0}
 
 
+def _head_html(html):
+    return html.split("<head>", 1)[1].split("</head>", 1)[0]
+
+
 def _main_html(html):
     return html.split("<main", 1)[1].split("</main>", 1)[0]
 
@@ -61,13 +65,17 @@ def test_screening_and_programme_navigation_has_single_clear_links(accounts):
     screening = client.get("/seance")
     assert screening.status_code == 200
     assert screening.headers["Content-Security-Policy"] == BASE_CSP
+    assert "screening-programme.css" not in screening.text
     screening_main = _main_html(screening.text)
     assert screening_main.count('href="/seance/programme"') == 1
     assert '>Feuille de cabine</a>' in screening_main
 
     programme = client.get("/seance/programme")
     assert programme.status_code == 200
+    assert 'href="/static/screening-programme.css"' in _head_html(programme.text)
     programme_main = _main_html(programme.text)
+    assert "screening-programme.css" not in programme_main
+    assert "<details" not in programme_main
     assert programme_main.count('href="/seance"') == 1
     assert "← Retour à la séance" in programme_main
     assert "Composer une séance" not in programme_main
@@ -95,8 +103,21 @@ def test_screening_programme_orders_two_titles_with_justified_total(accounts, mo
     assert page.status_code == 200
     assert page.headers["Content-Security-Policy"] == BASE_CSP
     assert "<style" not in page.text
-    assert 'href="/static/screening-programme.css"' in page.text
-    assert _main_html(page.text).count('href="/seance"') == 1
+    assert 'href="/static/screening-programme.css"' in _head_html(page.text)
+    main = _main_html(page.text)
+    assert "screening-programme.css" not in main
+    assert main.count('href="/seance"') == 1
+    assert '<details class="cabin-editor">' in main
+    editor = main.split('<details class="cabin-editor">', 1)[1].split("</details>", 1)[0]
+    assert "<summary>Modifier la sélection</summary>" in editor
+    assert '<option value="film-a" selected>' in _select_block(editor, "programme-first")
+    assert '<option value="film-b" selected>' in _select_block(editor, "programme-second")
+    assert '<option value="15" selected>' in _select_block(editor, "programme-intermission")
+    assert (
+        main.index('<details class="cabin-editor">')
+        < main.index("Inverser l’ordre")
+        < main.index('class="cabin-sheet"')
+    )
     sheet = page.text.split('class="cabin-sequence"', 1)[1].split("</ol>", 1)[0]
     assert (
         sheet.index(">01<")
@@ -135,8 +156,21 @@ def test_screening_programme_orders_two_titles_with_justified_total(accounts, mo
     rejected = client.get("/films/film-a", query_string={"return_to": "/seance/programme?extra=1"})
     assert 'href="/films"' in rejected.text
 
+    inverted = client.get("/seance/programme?first=film-b&second=film-a&intermission=15")
+    assert inverted.status_code == 200
+    inverted_main = _main_html(inverted.text)
+    assert '<details class="cabin-editor">' in inverted_main
+    assert "<summary>Modifier la sélection</summary>" in inverted_main
+    inverted_sheet = inverted_main.split('class="cabin-sequence"', 1)[1].split("</ol>", 1)[0]
+    assert inverted_sheet.index("Metropolis") < inverted_sheet.index("Le Voyage dans la Lune")
+
     with client.get("/static/screening-programme.css") as css:
-        assert css.status_code == 200 and b"@media print" in css.data
+        assert css.status_code == 200
+        assert b"@media screen and (max-width: 690px)" in css.data
+        assert b"@media print" in css.data
+        assert b"@page { size: A4;" in css.data
+        assert b"body:has(.cabin-sheet) :is(.cabin-controls," in css.data
+        assert b"#contenu:has(.cabin-head)" in css.data
 
 
 def test_screening_programme_same_title_renders_contextual_accessible_422(accounts):
@@ -149,9 +183,17 @@ def test_screening_programme_same_title_renders_contextual_accessible_422(accoun
     assert page.headers["X-Content-Type-Options"] == "nosniff"
     assert page.headers["Referrer-Policy"] == "same-origin"
     assert "<style" not in page.text
+    assert 'href="/static/screening-programme.css"' in _head_html(page.text)
 
     main = _main_html(page.text)
+    assert "screening-programme.css" not in main
+    assert "<details" not in main
+    assert 'class="cabin-form has-error"' in main
     assert 'id="programme-error" role="alert"' in main
+    assert 'class="cabin-alert-badge"' in main
+    assert "Doublon" in main
+    assert main.count('class="cabin-field is-invalid"') == 2
+    assert main.count('class="cabin-field-flag"') == 2
     assert "Choisissez deux films différents" in main
     assert "Le Voyage dans la Lune" in main
     assert 'class="cabin-sequence"' not in main
@@ -167,6 +209,7 @@ def test_screening_programme_same_title_renders_contextual_accessible_422(accoun
     assert 'aria-invalid="true"' in second_select
     assert 'aria-describedby="programme-error"' in second_select
     assert '<option value="film-a" selected>' in second_select
+    assert "aria-invalid" not in intermission_select
     assert '<option value="20" selected>' in intermission_select
 
     api.me.return_value = {**PROFILE, "role": "member"}

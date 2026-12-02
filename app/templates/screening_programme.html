@@ -2,7 +2,6 @@
 {% from '_cinema_media.html' import poster_image with context %}
 {% block title %}{% if form_error %}Erreur · {% endif %}Feuille de cabine · CineVault{% endblock %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='screening-programme.css') }}">
 <div class="back cabin-back"><a href="{{ url_for('pages.screening') }}">← Retour à la séance</a></div>
 <header class="cabin-head">
   <h1>Feuille de cabine</h1>
@@ -15,24 +14,43 @@
     <div class="actions"><a class="button secondary" href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a></div>
   </section>
 {% else %}
-  <form class="cabin-form" method="get" action="{{ url_for('pages.screening_programme') }}">
-    {% if form_error %}<p class="alert cabin-alert" id="programme-error" role="alert">{{ form_error }}</p>{% endif %}
-    {% for name, label, selected_id, prompt in (('first','1er film',first_id,'Choisir le premier titre'),('second','2e film',second_id,'Choisir le second titre')) %}
-      <div class="cabin-field"><label for="programme-{{ name }}">{{ label }}</label><select id="programme-{{ name }}" name="{{ name }}" required{% if form_error %} aria-invalid="true" aria-describedby="programme-error"{% endif %}>
-        <option value="">{{ prompt }}</option>
-        {% for film in films %}<option value="{{ film.id }}"{% if film.id == selected_id %} selected{% endif %}>{{ film.titre }} ({{ film.annee }}){% if runtimes[film.id] is not none %} · {{ runtimes[film.id] }} min{% else %} · durée non renseignée{% endif %}</option>{% endfor %}
-      </select></div>
-    {% endfor %}
-    <div class="cabin-field"><label for="programme-intermission">Entracte</label><select id="programme-intermission" name="intermission">
-      {% for minutes in intermission_choices %}<option value="{{ minutes }}"{% if intermission == minutes %} selected{% endif %}>{{ minutes ~ ' min' if minutes else 'Sans entracte (0 min)' }}</option>{% endfor %}
-    </select></div>
-    <div class="cabin-actions">
-      <button class="button primary" type="submit">Établir la feuille</button>
-      {% if entries %}<a class="button secondary" href="{{ url_for('pages.screening_programme', first=second_id, second=first_id, intermission=intermission) }}">Inverser l’ordre</a>{% endif %}
-      {% if entries or form_error %}<a class="cabin-reset" href="{{ url_for('pages.screening_programme') }}">Effacer</a>{% endif %}
+  {% macro programme_form() %}
+    <form class="cabin-form{{ ' has-error' if form_error }}" method="get" action="{{ url_for('pages.screening_programme') }}">
+      {% if form_error %}<p class="alert cabin-alert" id="programme-error" role="alert"><strong class="cabin-alert-badge"><span aria-hidden="true">!</span> Doublon</strong> <span>{{ form_error }}</span></p>{% endif %}
+      {% for name, label, selected_id, prompt in (('first','1er film',first_id,'Choisir le premier titre'),('second','2e film',second_id,'Choisir le second titre')) %}
+        <div class="cabin-field{{ ' is-invalid' if form_error }}">
+          <div class="cabin-field-head"><label for="programme-{{ name }}">{{ label }}</label>{% if form_error %}<span class="cabin-field-flag" aria-hidden="true">Doublon</span>{% endif %}</div>
+          <select id="programme-{{ name }}" name="{{ name }}" required{% if form_error %} aria-invalid="true" aria-describedby="programme-error"{% endif %}>
+            <option value="">{{ prompt }}</option>
+            {% for film in films %}<option value="{{ film.id }}"{% if film.id == selected_id %} selected{% endif %}>{{ film.titre }} ({{ film.annee }}){% if runtimes[film.id] is not none %} · {{ runtimes[film.id] }} min{% else %} · durée non renseignée{% endif %}</option>{% endfor %}
+          </select>
+        </div>
+      {% endfor %}
+      <div class="cabin-field">
+        <div class="cabin-field-head"><label for="programme-intermission">Entracte</label></div>
+        <select id="programme-intermission" name="intermission">
+          {% for minutes in intermission_choices %}<option value="{{ minutes }}"{% if intermission == minutes %} selected{% endif %}>{{ minutes ~ ' min' if minutes else 'Sans entracte (0 min)' }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="cabin-actions">
+        <button class="button primary" type="submit">Établir la feuille</button>
+        {% if form_error %}<a class="cabin-reset" href="{{ url_for('pages.screening_programme') }}">Effacer</a>{% endif %}
+      </div>
+    </form>
+    {% if not overview_complete %}<p class="cabin-note">Sélection limitée aux 100 premiers titres du catalogue par ordre alphabétique.</p>{% endif %}
+  {% endmacro %}
+  {% if entries %}
+    <div class="cabin-controls">
+      <details class="cabin-editor">
+        <summary>Modifier la sélection</summary>
+        {{ programme_form() }}
+      </details>
+      <a class="button secondary" href="{{ url_for('pages.screening_programme', first=second_id, second=first_id, intermission=intermission) }}">Inverser l’ordre</a>
+      <a class="cabin-reset" href="{{ url_for('pages.screening_programme') }}">Effacer</a>
     </div>
-  </form>
-  {% if not overview_complete %}<p class="cabin-note">Sélection limitée aux 100 premiers titres du catalogue par ordre alphabétique.</p>{% endif %}
+  {% else %}
+    {{ programme_form() }}
+  {% endif %}
   {% if entries %}
     {% set sheet_url = url_for('pages.screening_programme', first=first_id, second=second_id, intermission=intermission) %}
     <section class="cabin-sheet" aria-labelledby="cabin-sheet-title">

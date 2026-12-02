@@ -72,6 +72,21 @@
   font-size: .86rem;
   margin: 0;
 }
+.directory-results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-block-end: .75rem;
+}
+.directory-results #accounts-results,
+.directory-results > .pagination {
+  margin: 0;
+}
+.directory-results > .pagination {
+  gap: .5rem;
+}
 #accounts-results:target { scroll-margin-block-start: 6rem; }
 .management-context #accounts-results:focus-visible { outline: 2px solid #573e68; }
 .management-context [data-director-submit][aria-busy="true"] button[type="submit"],

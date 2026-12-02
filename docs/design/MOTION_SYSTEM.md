@@ -23,3 +23,9 @@ Le navigateur reçoit la règle d’activation dans le document initial du catal
 Le prototype a isolé une transition de navigateur interdocuments et un repli natif. GSAP Flip mesure le déplacement d’éléments déjà présents dans un document. Dans ce produit multipage, l’intégration de Flip aurait exigé de reproduire une partie de la navigation native. Le Spotlight reprend les pistes distinctes du LAB-01 avec WAAPI et conserve le rythme court du geste de sélection. Le CLS, les temps locaux et les limites de l’adaptation sont suivis dans le banc Magnum Opus. Les rails utilisent le défilement natif. Aucune boucle, précharge globale d’affiches ni surcouche au défilement.
 
 Les durées concernent des effets d’interface, indépendants du temps réseau et du serveur. Les mesures et démonstrations de navigateur sont conservées avec la livraison.
+
+## Calage physique d’édition et repères temporels
+
+Le boîtier conserve la rotation native, le zoom et la vue à plat. Le changement d’édition synchronise immédiatement les données, puis une timeline GSAP cœur de 280 ms au maximum coordonne le calage de l’objet, le titre et les propriétés d’édition. Le sélecteur focalisé reste immobile. Chaque nouveau geste annule et restaure les styles précédents ; la préférence mouvement réduit supprime la timeline. La bibliothèque n’est demandée qu’à l’ouverture d’un inspecteur multi-éditions. [Contrat et repli](../quality/VAULT_EDITION_MOTION.md).
+
+L’Atlas emploie D3 pour l’échelle linéaire, les jointures et la géométrie, sans boucle d’animation. Les repères sont accessibles par clavier et forme, avec une liste native persistante. [Chronologie](../quality/ATLAS_CHRONOLOGY.md).

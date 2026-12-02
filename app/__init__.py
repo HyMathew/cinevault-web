@@ -41,6 +41,8 @@ _COMPRESSIBLE = frozenset(
         "directors-operations.js",
         "edition-inspector.css",
         "edition-inspector.js",
+        "edition-motion.js",
+        "vendor/edition-gsap-3.15.1.min.js",
         "atlas-chronology.js",
         "atlas-chronology.css",
         "vendor/atlas-d3-7.9.2.min.js",

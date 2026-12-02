@@ -9,6 +9,8 @@ from app import create_app
     "/static/atlas-chronology.css",
     "/static/atlas-chronology.js",
     "/static/vendor/atlas-d3-7.9.2.min.js",
+    "/static/edition-motion.js",
+    "/static/vendor/edition-gsap-3.15.1.min.js",
 ])
 def test_only_static_frontend_assets_negotiate_gzip(resource):
     app = create_app(

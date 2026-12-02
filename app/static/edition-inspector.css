@@ -40,6 +40,14 @@
 }
 .edition-case-scale[data-zoom="115"] { scale: 1.15; }
 .edition-case-scale[data-zoom="130"] { scale: 1.3; }
+.edition-case-cue {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+.edition-case-dialog[data-mode="flat"] .edition-case-cue { transform-style: flat; }
 .edition-case-dialog .vault-object[data-vault-face] {
   --case-thickness: 2.15rem;
   width: min(10.4rem, 62%, calc((var(--case-stage-height) - 4.5rem) * .615));

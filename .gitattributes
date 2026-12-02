@@ -3,3 +3,5 @@
 /app/static/vendor/D3-LICENSE.txt -text
 /app/static/vendor/D3-THIRD-PARTY-LICENSES.txt text eol=lf
 /app/static/atlas-chronology.* text eol=lf
+/app/static/vendor/edition-gsap-3.15.1.min.js -text -diff
+/app/static/edition-motion.js text eol=lf

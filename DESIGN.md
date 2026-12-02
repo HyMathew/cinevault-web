@@ -1,4 +1,4 @@
-# CineVault · The Final Cut
+# CineVault · Magnum Opus
 
 ## Chroma · Magnum Opus
 
@@ -18,7 +18,7 @@ CineVault est une vidéothèque collaborative. Director’s Cut relie la découv
 
 L’accueil place un film dans un cadre panoramique. Son titre et son synopsis reposent sur une zone sombre dédiée. Une ligne de sélection montre les titres disponibles et leur ordre. Le passage à un autre film change à la fois l’image, les crédits, la disponibilité et les actions. En largeur étroite, l’image précède le cartouche pour conserver la lisibilité et les contrôles.
 
-Le catalogue reste centré sur les affiches et les filtres partagés. Explorer propose un autre parcours par décennies. Les groupes correspondent aux films de la page courante, et les ancres conduisent aux groupes réels. Une fiche rapproche l’affiche, le photogramme et la décision de prêt. Sous le dossier d’œuvre, une section identifiée situe les supports existants et chaque exemplaire réel.
+Le catalogue reste centré sur les affiches et les filtres partagés. Explorer propose un autre parcours par décennies. Les groupes correspondent aux films de la page courante, et les ancres conduisent aux groupes réels. L’Atlas relationnel situe les œuvres liées sur une chronologie proportionnelle optionnelle ; les formes et la liste HTML rendent la relation explicite sans dépendre de la couleur. Une fiche rapproche l’affiche, le photogramme et la décision de prêt. Sous le dossier d’œuvre, une section identifiée situe les supports existants et chaque exemplaire réel.
 
 La collection personnelle montre une couverture formée des affiches privées accessibles au membre et propose une étagère ou une liste. Les teintes de tranches distinguent les supports déclarés par le collectionneur. L’état de stock reste attaché au catalogue. Les commandes de modification et de retrait sont réunies sous les actions de la carte. Le tableau de bord membre donne accès à l’étagère et conserve les échéances, réservations et compteurs calculés par le serveur.
 

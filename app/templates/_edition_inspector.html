@@ -2,7 +2,8 @@
 {% from '_cinema_media.html' import chroma_key, poster_image with context %}
 {% set artwork_chroma = chroma_key(media) %}
 <dialog class="vault-dialog collector-room edition-case-dialog" id="edition-case-dialog"
-        aria-labelledby="edition-case-title" aria-describedby="edition-case-notice" data-edition-inspection data-mode="flat">
+        aria-labelledby="edition-case-title" aria-describedby="edition-case-notice" data-edition-inspection data-mode="flat"
+        {%- if edition_inspection|length > 1 %} data-motion-vendor="{{ url_for('static', filename='vendor/edition-gsap-3.15.1.min.js') }}" data-motion-module="{{ url_for('static', filename='edition-motion.js') }}"{% endif %}>
   <header>
     <div>
       <h2 id="edition-case-title" tabindex="-1">Boîtier d’édition</h2>
@@ -14,25 +15,27 @@
     <div>
       <div class="vault-stage" data-edition-stage aria-hidden="true">
         <div class="edition-case-scale" data-zoom="100">
-          <div class="vault-object" data-vault-face="front"{% if artwork_chroma %} data-chroma="{{ artwork_chroma }}"{% endif %}>
-            <div class="vault-face vault-front" data-face-art="front">
-              <strong data-case-field="support"></strong>
-              <div class="edition-case-cover">
-                {% if has_poster %}
-                  <template data-case-poster>{{ poster_image(film, media, '248px') }}</template>
-                {% endif %}
-                <span data-case-monogram>{{ film.titre[0] }}</span>
+          <div class="edition-case-cue" data-edition-cue-case>
+            <div class="vault-object" data-vault-face="front"{% if artwork_chroma %} data-chroma="{{ artwork_chroma }}"{% endif %}>
+              <div class="vault-face vault-front" data-face-art="front">
+                <strong data-case-field="support"></strong>
+                <div class="edition-case-cover">
+                  {% if has_poster %}
+                    <template data-case-poster>{{ poster_image(film, media, '248px') }}</template>
+                  {% endif %}
+                  <span data-case-monogram>{{ film.titre[0] }}</span>
+                </div>
+                <strong class="edition-case-caption"><span data-case-field="label"></span></strong>
               </div>
-              <strong class="edition-case-caption"><span data-case-field="label"></span></strong>
-            </div>
-            <div class="vault-face vault-spine" data-face-art="spine"><span data-case-field="support"></span><strong data-case-field="label"></strong></div>
-            <div class="vault-face vault-edge"></div>
-            <div class="vault-face vault-back" data-face-art="back">
-              <span data-case-field="support"></span>
-              <strong data-case-field="label"></strong>
-              <p>{{ film.titre }} · {{ film.annee }}</p>
-              <p data-case-field="publisher"></p>
-              <p>Parution · <span data-case-field="year"></span></p>
+              <div class="vault-face vault-spine" data-face-art="spine"><span data-case-field="support"></span><strong data-case-field="label"></strong></div>
+              <div class="vault-face vault-edge"></div>
+              <div class="vault-face vault-back" data-face-art="back">
+                <span data-case-field="support"></span>
+                <strong data-case-field="label"></strong>
+                <p>{{ film.titre }} · {{ film.annee }}</p>
+                <p data-case-field="publisher"></p>
+                <p>Parution · <span data-case-field="year"></span></p>
+              </div>
             </div>
           </div>
         </div>

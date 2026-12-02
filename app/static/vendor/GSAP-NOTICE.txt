@@ -1,0 +1,9 @@
+GSAP 3.15.1 — GreenSock / Webflow
+Copyright (c) 2026 GreenSock. All rights reserved.
+The original distribution header is preserved verbatim in edition-gsap-3.15.1.min.js.
+The GSAP distribution is not licensed under CineVault's MIT license.
+Use is subject to the GSAP Software License Agreement (Webflow Product Terms § 9):
+https://webflow.com/legal/product-terms#9-gsap-software-license-agreement
+https://gsap.com/standard-license
+This copy is used by the optional edition-inspection animation of the CineVault web application.
+It does not provide a competing animation-authoring tool or transfer ownership of GSAP.

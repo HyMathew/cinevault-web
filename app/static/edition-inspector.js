@@ -6,6 +6,7 @@
   const choice = dialog.querySelector("#edition-case-choice");
   const title = dialog.querySelector("#edition-case-title");
   const stage = dialog.querySelector("[data-edition-stage]");
+  const caseCue = stage.querySelector("[data-edition-cue-case]");
   const model = stage.querySelector(".vault-object");
   const scale = stage.querySelector("[data-zoom]");
   const status = dialog.querySelector("[data-case-status]");
@@ -14,6 +15,11 @@
   const faceButtons = [...dialog.querySelectorAll("[data-case-face]")];
   const zoomButtons = [...dialog.querySelectorAll("[data-case-zoom]")];
   const fields = [...dialog.querySelectorAll("[data-case-field]")];
+  const detailRows = [...dialog.querySelectorAll(".edition-case-details > div")].filter(
+    row => row.querySelector("[data-case-field]")
+  );
+  const motionVendorUrl = dialog.dataset.motionVendor;
+  const motionModuleUrl = dialog.dataset.motionModule;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const volumeSupported = CSS.supports("transform-style", "preserve-3d");
   const angles = [-12, 90, 180];
@@ -24,6 +30,11 @@
   let opener;
   let destination;
   let returnAnchor;
+  let lastEditionIndex = -1;
+  let motionModule = null;
+  let motionController = null;
+  let motionLoading = null;
+  let motionLoadFailed = false;
 
   function rotate(angle) {
     model.style.setProperty("--edition-case-angle", `${angle}deg`);
@@ -56,7 +67,83 @@
     if (pointer !== undefined && stage.hasPointerCapture(pointer)) stage.releasePointerCapture(pointer);
   }
 
+  function isLocalAsset(url) {
+    if (!url) return false;
+    try {
+      return new URL(url, location.href).origin === location.origin;
+    } catch {
+      return false;
+    }
+  }
+
+  function cancelEditionCue() {
+    motionController?.cancel();
+    delete dialog.dataset.editionCue;
+  }
+
+  function loadGsap(url) {
+    if (typeof globalThis.gsap?.timeline === "function") {
+      return Promise.resolve(globalThis.gsap);
+    }
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = url;
+      script.async = true;
+      script.onload = () => {
+        if (typeof globalThis.gsap?.timeline === "function") {
+          resolve(globalThis.gsap);
+        } else {
+          script.remove();
+          reject(new Error("GSAP timeline unavailable"));
+        }
+      };
+      script.onerror = () => {
+        script.remove();
+        reject(new Error("GSAP failed to load"));
+      };
+      document.head.append(script);
+    });
+  }
+
+  function ensureMotionReady() {
+    if (
+      reduced.matches ||
+      choice.options.length < 2 ||
+      !caseCue ||
+      !isLocalAsset(motionVendorUrl) ||
+      !isLocalAsset(motionModuleUrl)
+    ) {
+      return;
+    }
+    if (motionController || motionLoading || motionLoadFailed) return;
+    const modulePromise = motionModule ? Promise.resolve(motionModule) : import(motionModuleUrl);
+    motionLoading = Promise.all([modulePromise, loadGsap(motionVendorUrl)])
+      .then(([mod, gsap]) => {
+        if (typeof mod?.createEditionMotion !== "function") {
+          throw new Error("Edition motion factory unavailable");
+        }
+        motionModule = mod;
+        motionController = mod.createEditionMotion({
+          gsap,
+          caseCue,
+          title,
+          rows: detailRows,
+          onStateChange: state => {
+            if (state === "running") dialog.dataset.editionCue = "active";
+            else delete dialog.dataset.editionCue;
+          },
+        });
+      })
+      .catch(() => {
+        motionLoadFailed = true;
+      })
+      .finally(() => {
+        motionLoading = null;
+      });
+  }
+
   function showMode(flat) {
+    cancelEditionCue();
     endDrag();
     dialog.dataset.mode = flat ? "flat" : "volume";
     mode.setAttribute("aria-pressed", String(flat));
@@ -64,7 +151,9 @@
   }
 
   function setEdition() {
+    cancelEditionCue();
     const option = choice.selectedOptions[0];
+    lastEditionIndex = choice.selectedIndex;
     title.textContent = option.textContent.trim();
     const values = { ...option.dataset, label: title.textContent };
     fields.forEach(node => { node.textContent = values[node.dataset.caseField]; });
@@ -87,10 +176,12 @@
   }
 
   function applyMotionPreference() {
+    cancelEditionCue();
     const moveFocus = document.activeElement === mode;
     mode.hidden = !volumeSupported || reduced.matches;
     showMode(mode.hidden);
     if (moveFocus && mode.hidden) faceButtons[face].focus();
+    if (!reduced.matches && dialog.open) ensureMotionReady();
   }
 
   inventory.addEventListener("click", event => {
@@ -100,22 +191,38 @@
     if (!choice.selectedOptions.length) return;
     opener = trigger;
     returnAnchor = null;
+    motionLoadFailed = false;
     applyMotionPreference();
     setEdition();
     dialog.showModal();
     title.focus();
     loadPoster();
+    ensureMotionReady();
   });
   choice.addEventListener("change", () => {
+    const previousIndex = lastEditionIndex;
+    const nextIndex = choice.selectedIndex;
     setEdition();
     status.textContent = `${title.textContent} · Recto`;
+    if (!reduced.matches && dialog.open && nextIndex !== previousIndex) {
+      if (motionController) {
+        motionController.play({
+          mode: dialog.dataset.mode,
+          direction: nextIndex >= previousIndex ? 1 : -1,
+        });
+      } else {
+        ensureMotionReady();
+      }
+    }
   });
   faceButtons.forEach((button, index) => button.addEventListener("click", () => {
+    cancelEditionCue();
     endDrag();
     showFace(index);
   }));
   zoomButtons.forEach(button => button.addEventListener("click", () => {
     if (button.getAttribute("aria-disabled") === "true") return;
+    cancelEditionCue();
     const action = button.dataset.caseZoom;
     showZoom(action === "reset" ? 0 : zoom + Number(action));
   }));
@@ -127,6 +234,7 @@
 
   stage.addEventListener("pointerdown", event => {
     if (!event.isPrimary || event.button !== 0 || dialog.dataset.mode !== "volume") return;
+    cancelEditionCue();
     const current = new DOMMatrixReadOnly(getComputedStyle(model).transform);
     drag = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
@@ -158,13 +266,18 @@
 
   link.addEventListener("click", event => {
     if (!destination || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    cancelEditionCue();
     returnAnchor = destination;
     dialog.close();
   });
+  dialog.addEventListener("cancel", cancelEditionCue);
+  dialog.querySelector("form[method='dialog']").addEventListener("submit", cancelEditionCue);
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
+    cancelEditionCue();
     endDrag();
     (returnAnchor || opener)?.focus({ preventScroll: !returnAnchor });
   });
+  window.addEventListener("pagehide", cancelEditionCue);
   for (const button of inventory.querySelectorAll("[data-open-edition-case]")) button.hidden = false;
 })();

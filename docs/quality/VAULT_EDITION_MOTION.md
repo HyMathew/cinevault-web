@@ -110,4 +110,10 @@ Le Web `eff8ed1` et l’API `95b49de` ont servi au rejeu de 41 cycles de clavier
 
 Le registre de modules du navigateur peut mémoriser l’échec d’un import ESM pendant toute la durée d’un document. L’inspecteur natif reste fonctionnel et un rechargement permet une nouvelle tentative. La stabilité sous charge, la mesure sur appareil physique et la revue artistique humaine restent à qualifier.
 
+### Finition des métadonnées
+
+Le changement d’édition anime les métadonnées en un seul bloc. Le mouvement du boîtier et celui du titre gardent leur placement dans la séquence de 285 ms. Une annulation restaure les styles du bloc et du titre, y compris au clavier avec la fermeture ou pendant un passage au mouvement réduit.
+
+Le banc Chromium a alterné quatre séries de 20 changements, à 390 px avec CPU ×4. Le p95 de la version ligne par ligne varie de 33,4 à 50 ms et celui de la version groupée de 16,8 à 33,3 ms. Les séries groupées comptent 12 et 13 longues tâches, contre 19 et 23 pour la référence. Les captures aux mêmes instants dans Chromium et Firefox documentent le mouvement. Les charges système diffèrent entre séries et les mesures sur appareils physiques restent ouvertes.
+
 Références : [Mouvement · CineVault Magnum Opus](../design/MOTION_SYSTEM.md) · [Contrôles de sécurité](DELIVERY_SECURITY_CHECKS.md).

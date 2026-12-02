@@ -24,9 +24,16 @@ VIEWPORTS = ({"width": 390, "height": 844}, {"width": 1440, "height": 900})
 MOTION_MODES = (("normal", "no-preference"), ("reduced-motion", "reduce"))
 # Deterministic 10-rep schedule covering all 3 editions (0, 1, 2) and ArrowDown/Up.
 REP_SCHEDULE = (
-    (0, "ArrowDown", 1), (2, "ArrowUp", 1), (1, "ArrowDown", 2), (1, "ArrowUp", 0),
-    (0, "ArrowDown", 1), (2, "ArrowUp", 1), (1, "ArrowDown", 2), (1, "ArrowUp", 0),
-    (0, "ArrowDown", 1), (2, "ArrowUp", 1),
+    (0, "ArrowDown", 1),
+    (2, "ArrowUp", 1),
+    (1, "ArrowDown", 2),
+    (1, "ArrowUp", 0),
+    (0, "ArrowDown", 1),
+    (2, "ArrowUp", 1),
+    (1, "ArrowDown", 2),
+    (1, "ArrowUp", 0),
+    (0, "ArrowDown", 1),
+    (2, "ArrowUp", 1),
 )
 CAPTURE_OFFSETS_MS = (0, 90, 180, 460)
 LOCALHOST_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
@@ -239,8 +246,10 @@ def _summarize(values: list[float]) -> dict[str, float | None] | None:
     if not values:
         return None
     return {
-        "min": round(min(values), 3), "median": round(statistics.median(values), 3),
-        "p95": _percentile(values, 95.0), "max": round(max(values), 3),
+        "min": round(min(values), 3),
+        "median": round(statistics.median(values), 3),
+        "p95": _percentile(values, 95.0),
+        "max": round(max(values), 3),
     }
 
 
@@ -347,7 +356,8 @@ def _format_perf(raw: dict[str, Any], expect_cue: bool) -> tuple[dict[str, Any],
     deltas: list[float] = raw["rafDeltasMs"]
     settled_ok = raw["motionStabilizationMs"] is not None
     status = (
-        "no_cue_observed" if not raw["cueObserved"]
+        "no_cue_observed"
+        if not raw["cueObserved"]
         else ("settled" if settled_ok else "not_settled_within_window")
     )
     if expect_cue:
@@ -357,7 +367,8 @@ def _format_perf(raw: dict[str, Any], expect_cue: bool) -> tuple[dict[str, Any],
     entries = raw["longTasks"]
     lt = (
         {
-            "supported": True, "count": len(entries),
+            "supported": True,
+            "count": len(entries),
             "total_duration_ms": round(sum(t["duration_ms"] for t in entries), 3),
             "max_duration_ms": (
                 round(max(t["duration_ms"] for t in entries), 3) if entries else 0.0
@@ -375,8 +386,10 @@ def _format_perf(raw: dict[str, Any], expect_cue: bool) -> tuple[dict[str, Any],
         "motion_status": status,
         "motion_stabilization_ms": raw["motionStabilizationMs"],
         "raf": {
-            "frame_count": raw["frameCount"], "deltas_count": len(deltas),
-            "p50_ms": _percentile(deltas, 50.0), "p95_ms": _percentile(deltas, 95.0),
+            "frame_count": raw["frameCount"],
+            "deltas_count": len(deltas),
+            "p50_ms": _percentile(deltas, 50.0),
+            "p95_ms": _percentile(deltas, 95.0),
             "max_ms": round(max(deltas), 3) if deltas else None,
         },
         "long_tasks": lt,
@@ -387,15 +400,28 @@ def _post_view(snap: dict[str, Any]) -> dict[str, Any]:
     return {
         k: snap[k]
         for k in (
-            "active_element_id", "focus_kept_on_select", "cue_state", "styles_clean",
-            "styles", "model_angle_var", "model_inline_transform", "mode",
+            "active_element_id",
+            "focus_kept_on_select",
+            "cue_state",
+            "styles_clean",
+            "styles",
+            "model_angle_var",
+            "model_inline_transform",
+            "mode",
         )
     }
 
 
 def _run_matrix_cell(
-    browser, *, url: str, origin: str, variant: str, viewport: dict[str, int],
-    motion_name: str, reduced_motion: str, repetitions: int,
+    browser,
+    *,
+    url: str,
+    origin: str,
+    variant: str,
+    viewport: dict[str, int],
+    motion_name: str,
+    reduced_motion: str,
+    repetitions: int,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     label = f"{viewport['width']}_{motion_name}"
     expect_cue = variant == "gsap" and reduced_motion == "no-preference"
@@ -428,18 +454,27 @@ def _run_matrix_cell(
 
             perf, deltas = _format_perf(raw, expect_cue)
             pooled_deltas.extend(deltas)
-            reps_out.append({
-                "rep": idx + 1, "start_index": start_idx, "key": key, "target_index": target_idx,
-                "tab_steps": tab_steps, "focus_before_key_ok": True, **perf,
-                "post_gesture": _post_view(post), "telemetry": tel_sum,
-            })
+            reps_out.append(
+                {
+                    "rep": idx + 1,
+                    "start_index": start_idx,
+                    "key": key,
+                    "target_index": target_idx,
+                    "tab_steps": tab_steps,
+                    "focus_before_key_ok": True,
+                    **perf,
+                    "post_gesture": _post_view(post),
+                    "telemetry": tel_sum,
+                }
+            )
         finally:
             ctx.close()
 
     dom_vals = [r["dom_update_ms"] for r in reps_out if r["dom_update_ms"] is not None]
     frame_vals = [
         r["first_frame_after_change_ms"]
-        for r in reps_out if r["first_frame_after_change_ms"] is not None
+        for r in reps_out
+        if r["first_frame_after_change_ms"] is not None
     ]
     motion_vals = [
         r["motion_stabilization_ms"] for r in reps_out if r["motion_stabilization_ms"] is not None
@@ -448,13 +483,15 @@ def _run_matrix_cell(
     rep_maxs = [r["raf"]["max_ms"] for r in reps_out if r["raf"]["max_ms"] is not None]
     lt_ok = any(r["long_tasks"]["supported"] for r in reps_out)
     summary = {
-        "repetitions": len(reps_out), "observation_window_ms": OBSERVATION_WINDOW_MS,
+        "repetitions": len(reps_out),
+        "observation_window_ms": OBSERVATION_WINDOW_MS,
         "cue_observed_count": sum(1 for r in reps_out if r["cue_observed"]),
         "dom_update_ms": _summarize(dom_vals),
         "first_frame_after_change_ms": _summarize(frame_vals),
         "motion_stabilization_ms": _summarize(motion_vals),
         "motion_note": (
-            None if motion_vals
+            None
+            if motion_vals
             else f"No motion cue observed; evaluated over fixed {OBSERVATION_WINDOW_MS} ms window."
         ),
         "raf_frame_delta_ms": {
@@ -475,7 +512,8 @@ def _run_matrix_cell(
                     max(r["long_tasks"]["max_duration_ms"] for r in reps_out), 3
                 ),
             }
-            if lt_ok else {"supported": False, "total_count": None, "max_duration_ms": None}
+            if lt_ok
+            else {"supported": False, "total_count": None, "max_duration_ms": None}
         ),
         "styles_clean_count": sum(1 for r in reps_out if r["post_gesture"]["styles_clean"]),
         "focus_preserved_count": sum(
@@ -486,8 +524,11 @@ def _run_matrix_cell(
         "all_checks_passed": True,
     }
     return editions_ref, {
-        "viewport": viewport, "reduced_motion": reduced_motion,
-        "observation_window_ms": OBSERVATION_WINDOW_MS, "summary": summary, "repetitions": reps_out,
+        "viewport": viewport,
+        "reduced_motion": reduced_motion,
+        "observation_window_ms": OBSERVATION_WINDOW_MS,
+        "summary": summary,
+        "repetitions": reps_out,
     }
 
 
@@ -504,13 +545,20 @@ def _run_capture_series(
         before = page.evaluate("() => window.__vaultBench.snapshot()")
         before_file = out_dir / "00-before.png"
         page.screenshot(path=str(before_file))
-        frames.append({
-            "phase": "before", "file": before_file.relative_to(captures_root.parent).as_posix(),
-            "tab_steps": tab_steps, "target_offset_ms": None,
-            "actual_before_ms": 0.0, "actual_after_ms": 0.0,
-            "cue_state": before["cue_state"], "title_text": before["title_text"],
-            "model_support": before["model_support"], "styles": before["styles"],
-        })
+        frames.append(
+            {
+                "phase": "before",
+                "file": before_file.relative_to(captures_root.parent).as_posix(),
+                "tab_steps": tab_steps,
+                "target_offset_ms": None,
+                "actual_before_ms": 0.0,
+                "actual_after_ms": 0.0,
+                "cue_state": before["cue_state"],
+                "title_text": before["title_text"],
+                "model_support": before["model_support"],
+                "styles": before["styles"],
+            }
+        )
         page.evaluate("() => window.__vaultBench.armCapture()")
         page.keyboard.press("ArrowDown")
         page.wait_for_function("() => window.__vaultBench.capElapsed() !== null", timeout=2000)
@@ -527,16 +575,21 @@ def _run_capture_series(
             shot = out_dir / f"{idx:02d}-t{int(round(info['t'])):04d}ms{suffix}.png"
             page.screenshot(path=str(shot))
             snap = info["snap"]
-            frames.append({
-                "phase": "settled" if suffix else "gesture",
-                "file": shot.relative_to(captures_root.parent).as_posix(),
-                "target_offset_ms": target_ms, "actual_before_ms": info["t"],
-                "actual_after_ms": page.evaluate("() => window.__vaultBench.capElapsed()"),
-                "cue_state": snap["cue_state"], "title_text": snap["title_text"],
-                "model_support": snap["model_support"], "styles": snap["styles"],
-                "styles_clean": snap["styles_clean"],
-                "focus_kept_on_select": snap["focus_kept_on_select"],
-            })
+            frames.append(
+                {
+                    "phase": "settled" if suffix else "gesture",
+                    "file": shot.relative_to(captures_root.parent).as_posix(),
+                    "target_offset_ms": target_ms,
+                    "actual_before_ms": info["t"],
+                    "actual_after_ms": page.evaluate("() => window.__vaultBench.capElapsed()"),
+                    "cue_state": snap["cue_state"],
+                    "title_text": snap["title_text"],
+                    "model_support": snap["model_support"],
+                    "styles": snap["styles"],
+                    "styles_clean": snap["styles_clean"],
+                    "focus_kept_on_select": snap["focus_kept_on_select"],
+                }
+            )
 
         final_snap = page.evaluate("() => window.__vaultBench.snapshot()")
         assert final_snap["selected_index"] == 1
@@ -580,10 +633,15 @@ def _run_interruptions(
             assert post["focus_kept_on_select"] and post["styles_clean"]
             perf, _ = _format_perf(raw, expect_cue)
             out[f"rapid_retrigger_{w}_normal"] = {
-                "scenario": "rapid_retrigger_keyboard", "viewport": vp, "tab_steps": tab_steps,
-                "changes": raw["changes"], **perf, "post_gesture": _post_view(post),
+                "scenario": "rapid_retrigger_keyboard",
+                "viewport": vp,
+                "tab_steps": tab_steps,
+                "changes": raw["changes"],
+                **perf,
+                "post_gesture": _post_view(post),
                 "screenshot": shot.relative_to(captures_root.parent).as_posix(),
-                "telemetry": tel_sum, "passed": True,
+                "telemetry": tel_sum,
+                "passed": True,
             }
         finally:
             ctx.close()
@@ -615,16 +673,21 @@ def _run_interruptions(
         assert settled["model_face"] == "back"
         perf, _ = _format_perf(raw, expect_cue)
         out["mid_gesture_face_cancel_1440_normal"] = {
-            "scenario": "mid_gesture_face_cancel", "viewport": vp, "tab_steps": tab_steps,
+            "scenario": "mid_gesture_face_cancel",
+            "viewport": vp,
+            "tab_steps": tab_steps,
             "cue_active_before_cancel": pre_cancel["cue_state"] == "active",
             "immediate_after_cancel": {
-                "cue_state": immediate["cue_state"], "styles_clean": immediate["styles_clean"],
+                "cue_state": immediate["cue_state"],
+                "styles_clean": immediate["styles_clean"],
                 "model_face": immediate["model_face"],
                 "model_angle_var": immediate["model_angle_var"],
                 "active_tag": immediate["active_element_tag"],
             },
-            **perf, "screenshot": shot.relative_to(captures_root.parent).as_posix(),
-            "telemetry": tel_sum, "passed": True,
+            **perf,
+            "screenshot": shot.relative_to(captures_root.parent).as_posix(),
+            "telemetry": tel_sum,
+            "passed": True,
         }
     finally:
         ctx.close()
@@ -648,14 +711,23 @@ def run_benchmark(
             for vp in VIEWPORTS:
                 for motion_name, reduced_motion in MOTION_MODES:
                     editions_ref, matrix[f"{vp['width']}_{motion_name}"] = _run_matrix_cell(
-                        browser, url=url, origin=origin, variant=variant, viewport=vp,
-                        motion_name=motion_name, reduced_motion=reduced_motion,
+                        browser,
+                        url=url,
+                        origin=origin,
+                        variant=variant,
+                        viewport=vp,
+                        motion_name=motion_name,
+                        reduced_motion=reduced_motion,
                         repetitions=repetitions,
                     )
             for vp in VIEWPORTS:
                 captures[f"{vp['width']}_normal"] = _run_capture_series(
-                    browser, url=url, origin=origin, variant=variant,
-                    viewport=vp, captures_root=captures_root,
+                    browser,
+                    url=url,
+                    origin=origin,
+                    variant=variant,
+                    viewport=vp,
+                    captures_root=captures_root,
                 )
             interruptions = _run_interruptions(
                 browser, url=url, origin=origin, variant=variant, captures_root=captures_root
@@ -665,12 +737,19 @@ def run_benchmark(
 
     report = {
         "meta": {
-            "url": url, "variant": variant, "browser": browser_name,
-            "repetitions_per_cell": repetitions, "observation_window_ms": OBSERVATION_WINDOW_MS,
-            "viewports": VIEWPORTS, "motion_modes": [m[0] for m in MOTION_MODES],
-            "editions": editions_ref, "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            "url": url,
+            "variant": variant,
+            "browser": browser_name,
+            "repetitions_per_cell": repetitions,
+            "observation_window_ms": OBSERVATION_WINDOW_MS,
+            "viewports": VIEWPORTS,
+            "motion_modes": [m[0] for m in MOTION_MODES],
+            "editions": editions_ref,
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         },
-        "matrix": matrix, "captures": captures, "interruptions": interruptions,
+        "matrix": matrix,
+        "captures": captures,
+        "interruptions": interruptions,
         "all_passed": (
             all(c["summary"]["all_checks_passed"] for c in matrix.values())
             and all(i["passed"] for i in interruptions.values())
@@ -700,15 +779,28 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("--repetitions must be >= 1")
     t0 = time.monotonic()
     report = run_benchmark(
-        url=args.url, output_root=args.output, browser_name=args.browser,
-        variant=args.variant, repetitions=args.repetitions,
+        url=args.url,
+        output_root=args.output,
+        browser_name=args.browser,
+        variant=args.variant,
+        repetitions=args.repetitions,
     )
-    print(json.dumps({
-        "variant": args.variant, "browser": args.browser,
-        "elapsed_s": round(time.monotonic() - t0, 2), "all_passed": report["all_passed"],
-        "report_path": (args.output / args.variant / args.browser / "report.json").as_posix(),
-        "matrix_summary": {k: v["summary"] for k, v in report["matrix"].items()},
-    }, indent=2, ensure_ascii=False))
+    print(
+        json.dumps(
+            {
+                "variant": args.variant,
+                "browser": args.browser,
+                "elapsed_s": round(time.monotonic() - t0, 2),
+                "all_passed": report["all_passed"],
+                "report_path": (
+                    args.output / args.variant / args.browser / "report.json"
+                ).as_posix(),
+                "matrix_summary": {k: v["summary"] for k, v in report["matrix"].items()},
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+    )
     return 0 if report["all_passed"] else 1
 
 

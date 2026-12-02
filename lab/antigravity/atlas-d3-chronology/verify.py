@@ -46,7 +46,11 @@ def _film(film_id: str, titre: str, annee: int, realisateur: str, acteurs: list[
 
 def _build_corpus() -> tuple[dict[str, dict], dict[str, list[dict]]]:
     chaplin_pivot = _film(
-        PIVOT_CHAPLIN, "Charlot patine", 1916, "Charlie Chaplin", ["Eric Campbell", "Edna Purviance"]
+        PIVOT_CHAPLIN,
+        "Charlot patine",
+        1916,
+        "Charlie Chaplin",
+        ["Eric Campbell", "Edna Purviance"],
     )
     chaplin_same = _film(
         NEIGHBOR_CHAPLIN,
@@ -56,20 +60,30 @@ def _build_corpus() -> tuple[dict[str, dict], dict[str, list[dict]]]:
         ["Eric Campbell", "Edna Purviance"],
     )
 
-    spread_pivot = _film(
-        PIVOT_SPREAD, "La Rue", 1924, "Ada Lumière", ["Max Linder"]
-    )
+    spread_pivot = _film(PIVOT_SPREAD, "La Rue", 1924, "Ada Lumière", ["Max Linder"])
     spread_neighbors = [
-        _film("11111111-1111-4111-8111-111111111101", "Le Départ", 1914, "Ada Lumière", ["Max Linder"]),
-        _film("11111111-1111-4111-8111-111111111102", "La Rue", 1919, "Ada Lumière", ["Max Linder"]),
-        _film("11111111-1111-4111-8111-111111111103", "Entre-deux", 1924, "Ada Lumière", ["Max Linder"]),
-        _film("11111111-1111-4111-8111-111111111104", "La Rue", 1931, "Ada Lumière", ["Max Linder"]),
-        _film("11111111-1111-4111-8111-111111111105", "Le Retour", 1938, "Ada Lumière", ["Max Linder"]),
+        _film(
+            "11111111-1111-4111-8111-111111111101", "Le Départ", 1914, "Ada Lumière", ["Max Linder"]
+        ),
+        _film(
+            "11111111-1111-4111-8111-111111111102", "La Rue", 1919, "Ada Lumière", ["Max Linder"]
+        ),
+        _film(
+            "11111111-1111-4111-8111-111111111103",
+            "Entre-deux",
+            1924,
+            "Ada Lumière",
+            ["Max Linder"],
+        ),
+        _film(
+            "11111111-1111-4111-8111-111111111104", "La Rue", 1931, "Ada Lumière", ["Max Linder"]
+        ),
+        _film(
+            "11111111-1111-4111-8111-111111111105", "Le Retour", 1938, "Ada Lumière", ["Max Linder"]
+        ),
     ]
 
-    dense_pivot = _film(
-        PIVOT_DENSE, "Chronique centrale", 1925, "Collectif Atlas", ["Clara Test"]
-    )
+    dense_pivot = _film(PIVOT_DENSE, "Chronique centrale", 1925, "Collectif Atlas", ["Clara Test"])
     dense_neighbors = [
         _film(
             f"22222222-2222-4222-8222-{i:012d}",
@@ -81,9 +95,7 @@ def _build_corpus() -> tuple[dict[str, dict], dict[str, list[dict]]]:
         for i in range(18)
     ]
 
-    empty_pivot = _film(
-        PIVOT_EMPTY, "Œuvre isolée", 1927, "Solo Cinéaste", ["Unique Interprète"]
-    )
+    empty_pivot = _film(PIVOT_EMPTY, "Œuvre isolée", 1927, "Solo Cinéaste", ["Unique Interprète"])
 
     pivots = {
         PIVOT_CHAPLIN: chaplin_pivot,
@@ -175,6 +187,7 @@ def run_verification(screenshot_dir: Path | None = None, engine: str = "chromium
             # 1. Zero D3 / chronology assets on home and non-pivot explorer
             for route in ("/", "/explorer"):
                 requests_seen: list[str] = []
+
                 def log_request(request):
                     requests_seen.append(request.url)
 
@@ -188,16 +201,25 @@ def run_verification(screenshot_dir: Path | None = None, engine: str = "chromium
             # 2. Chaplin same-year pivot: zero D3 before click, exactly 1 D3 fetch after click
             chaplin_url = f"{base_url}/explorer?pivot={PIVOT_CHAPLIN}&via=actor:Eric+Campbell"
             d3_requests: list[str] = []
-            page.on("request", lambda req: d3_requests.append(req.url) if "atlas-d3" in req.url else None)
+            page.on(
+                "request",
+                lambda req: d3_requests.append(req.url) if "atlas-d3" in req.url else None,
+            )
             page.goto(chaplin_url, wait_until="networkidle")
             assert len(d3_requests) == 0, f"D3 loaded before toggle: {d3_requests}"
             if screenshot_dir:
-                page.locator("#liens-de-film").screenshot(path=str(screenshot_dir / "before-chaplin-1440.png"))
+                page.locator("#liens-de-film").screenshot(
+                    path=str(screenshot_dir / "before-chaplin-1440.png")
+                )
 
             summary = page.locator("[data-atlas-chronology] > summary")
             summary.click()
-            page.locator("[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg").wait_for()
-            assert len(d3_requests) == 1, f"Expected 1 D3 request after open, got {len(d3_requests)}"
+            page.locator(
+                "[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg"
+            ).wait_for()
+            assert len(d3_requests) == 1, (
+                f"Expected 1 D3 request after open, got {len(d3_requests)}"
+            )
 
             # Re-closing and reopening must not re-fetch D3
             summary.click()
@@ -205,25 +227,41 @@ def run_verification(screenshot_dir: Path | None = None, engine: str = "chromium
             page.wait_for_timeout(150)
             assert len(d3_requests) == 1, f"D3 re-fetched on reopen: {len(d3_requests)}"
 
-            ticks = page.locator("svg.atlas-chrono-svg .atlas-chrono-tick-label").all_text_contents()
+            ticks = page.locator(
+                "svg.atlas-chrono-svg .atlas-chrono-tick-label"
+            ).all_text_contents()
             assert ticks == ["1915", "1916", "1917"], f"Unexpected same-year ticks: {ticks}"
             if screenshot_dir:
-                page.locator("#liens-de-film").screenshot(path=str(screenshot_dir / "after-chaplin-1440.png"))
-            results["checks"]["chaplin_same_year_lazy_load"] = {"ticks": ticks, "d3_requests": len(d3_requests)}
+                page.locator("#liens-de-film").screenshot(
+                    path=str(screenshot_dir / "after-chaplin-1440.png")
+                )
+            results["checks"]["chaplin_same_year_lazy_load"] = {
+                "ticks": ticks,
+                "d3_requests": len(d3_requests),
+            }
 
             # 3. Viewports 320 / 390 / 1440 with spread & dense corpus (no horizontal overflow + subset note)
             viewport_report = {}
             for width, height in ((320, 700), (390, 844), (1440, 900)):
                 page.set_viewport_size({"width": width, "height": height})
-                page.goto(f"{base_url}/explorer?pivot={PIVOT_DENSE}&via=actor:Clara+Test", wait_until="networkidle")
+                page.goto(
+                    f"{base_url}/explorer?pivot={PIVOT_DENSE}&via=actor:Clara+Test",
+                    wait_until="networkidle",
+                )
                 page.locator("[data-atlas-chronology] > summary").click()
-                page.locator("[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg").wait_for()
-                overflow = page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth")
+                page.locator(
+                    "[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg"
+                ).wait_for()
+                overflow = page.evaluate(
+                    "document.documentElement.scrollWidth > document.documentElement.clientWidth"
+                )
                 assert not overflow, f"Horizontal overflow detected at {width}x{height}"
                 caption_text = page.locator("[data-chronology-caption]").inner_text()
                 assert "Libellés affichés sur le graphique" in caption_text, caption_text
                 node_count = page.locator("svg.atlas-chrono-svg .atlas-chrono-node").count()
-                assert node_count == 19, f"Expected 19 plotted points (1 pivot + 18 neighbors), got {node_count}"
+                assert node_count == 19, (
+                    f"Expected 19 plotted points (1 pivot + 18 neighbors), got {node_count}"
+                )
                 viewport_report[f"{width}x{height}"] = {
                     "overflow": overflow,
                     "nodes": node_count,
@@ -237,7 +275,10 @@ def run_verification(screenshot_dir: Path | None = None, engine: str = "chromium
 
             # 4. Real keyboard navigation (Tab -> Enter -> Tab -> ArrowRight -> Enter jumps to list link)
             page.set_viewport_size({"width": 1440, "height": 900})
-            page.goto(f"{base_url}/explorer?pivot={PIVOT_SPREAD}&via=actor:Max+Linder", wait_until="networkidle")
+            page.goto(
+                f"{base_url}/explorer?pivot={PIVOT_SPREAD}&via=actor:Max+Linder",
+                wait_until="networkidle",
+            )
             summary = page.locator("[data-atlas-chronology] > summary")
             for _ in range(90):
                 page.keyboard.press("Tab")
@@ -246,22 +287,38 @@ def run_verification(screenshot_dir: Path | None = None, engine: str = "chromium
             else:
                 raise AssertionError("The chronology summary is not reachable with Tab")
             page.keyboard.press("Enter")
-            page.locator("[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg").wait_for()
+            page.locator(
+                "[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg"
+            ).wait_for()
             page.keyboard.press("Tab")
             focused_role = page.evaluate("document.activeElement?.getAttribute('data-node-key')")
             assert focused_role, "Tab did not enter SVG timeline"
             page.keyboard.press("ArrowRight")
             readout_text = page.locator("[data-chronology-readout]").inner_text()
-            assert "La Rue" in readout_text or "Le Retour" in readout_text or "Entre-deux" in readout_text
+            assert (
+                "La Rue" in readout_text
+                or "Le Retour" in readout_text
+                or "Entre-deux" in readout_text
+            )
             page.keyboard.press("Enter")
-            landed_in_list = page.evaluate("Boolean(document.activeElement?.closest('.atlas-neighbors'))")
+            landed_in_list = page.evaluate(
+                "Boolean(document.activeElement?.closest('.atlas-neighbors'))"
+            )
             assert landed_in_list, "Enter on neighbor dot did not focus the matching list card link"
-            results["checks"]["keyboard_navigation"] = {"readout": readout_text, "landed_in_list": landed_in_list}
+            results["checks"]["keyboard_navigation"] = {
+                "readout": readout_text,
+                "landed_in_list": landed_in_list,
+            }
 
             # 5. Empty neighbor case stays coherent without D3 load
             empty_d3 = []
-            page.on("request", lambda req: empty_d3.append(req.url) if "atlas-d3" in req.url else None)
-            page.goto(f"{base_url}/explorer?pivot={PIVOT_EMPTY}&via=actor:Unique+Interpr%C3%A8te", wait_until="networkidle")
+            page.on(
+                "request", lambda req: empty_d3.append(req.url) if "atlas-d3" in req.url else None
+            )
+            page.goto(
+                f"{base_url}/explorer?pivot={PIVOT_EMPTY}&via=actor:Unique+Interpr%C3%A8te",
+                wait_until="networkidle",
+            )
             page.locator("[data-atlas-chronology] > summary").click()
             page.wait_for_timeout(150)
             assert not empty_d3, f"D3 should not load when there are 0 neighbors: {empty_d3}"
@@ -276,7 +333,9 @@ def run_verification(screenshot_dir: Path | None = None, engine: str = "chromium
             fallback_page.route("**/atlas-d3-7.9.2.min.js", lambda route: route.abort())
             fallback_page.goto(chaplin_url, wait_until="networkidle")
             fallback_page.locator("[data-atlas-chronology] > summary").click()
-            fallback_page.locator("[data-atlas-chronology][data-chronology-state='fallback']").wait_for()
+            fallback_page.locator(
+                "[data-atlas-chronology][data-chronology-state='fallback']"
+            ).wait_for()
             fallback_text = fallback_page.locator("[data-chronology-fallback]").inner_text()
             assert "n’a pas pu être chargée" in fallback_text
             assert fallback_page.locator(".atlas-neighbors a").count() >= 2

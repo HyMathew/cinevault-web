@@ -104,7 +104,7 @@ def test_pivot_mixed_years_and_single_neighbor_counts_match_list(accounts):
     assert "Plus anciens : <strong>1</strong>" in mixed.text
     assert "Même année (1916) : <strong>1</strong>" in mixed.text
     assert "Plus récents : <strong>1</strong>" in mixed.text
-    assert 'data-chronology-stage hidden' in mixed.text
+    assert "data-chronology-stage hidden" in mixed.text
 
     # Single neighbor on a different year.
     api.search.return_value = {"films": [pivot, newer], "total": 2, "limit": 100, "offset": 0}
@@ -125,7 +125,10 @@ def test_pivot_zero_neighbors_stays_coherent_without_chart_stage(accounts):
     response = client.get("/explorer", query_string={"pivot": PIVOT_ID, "via": "director"})
     assert response.status_code == 200
     assert "<summary>Situer les films dans le temps</summary>" in response.text
-    assert "Aucun autre film relié pour ce lien et ces filtres autour de Charlot patine (1916)." in response.text
+    assert (
+        "Aucun autre film relié pour ce lien et ces filtres autour de Charlot patine (1916)."
+        in response.text
+    )
     assert "Aucun autre film pour ce lien et ces filtres." in response.text
     assert "data-chronology-stage" not in response.text
 
@@ -176,18 +179,26 @@ def test_template_handles_missing_years_without_inventing_dates(accounts):
     undated = _movie(NEIGHBOR_B_ID, "Film sans date", None)
 
     partial = render_network(pivot, [dated, undated])
-    assert "1 film relié sans année renseignée (hors axe, présent dans la liste ci-dessous)." in partial
+    assert (
+        "1 film relié sans année renseignée (hors axe, présent dans la liste ci-dessous)."
+        in partial
+    )
     assert "Plus récents : <strong>1</strong>" in partial
     assert 'data-chronology-year=""' in partial
     assert "Année non renseignée · Charlie Chaplin" in partial
     assert "data-chronology-stage" in partial
 
     all_undated = render_network(pivot, [undated])
-    assert "Aucun film relié n’a d’année renseignée à comparer avec Film repère (1920)." in all_undated
+    assert (
+        "Aucun film relié n’a d’année renseignée à comparer avec Film repère (1920)." in all_undated
+    )
     assert "data-chronology-stage" not in all_undated
 
     undated_pivot = render_network(_movie(PIVOT_ID, "Repère sans date", None), [dated])
-    assert "L’année de sortie du film de départ (Repère sans date) n’est pas renseignée" in undated_pivot
+    assert (
+        "L’année de sortie du film de départ (Repère sans date) n’est pas renseignée"
+        in undated_pivot
+    )
     assert "data-chronology-stage" not in undated_pivot
 
 
@@ -196,8 +207,14 @@ def test_chronology_assets_respect_gzip_budget_and_static_safety():
     script_bytes = (STATIC_DIR / "atlas-chronology.js").read_bytes()
     style_bytes = (STATIC_DIR / "atlas-chronology.css").read_bytes()
 
-    assert hashlib.sha256(vendor_d3).hexdigest() == "912111098ea99503a6f4967361d2bbdc9dbf58cf9c678c8e27e5b02d1a07f0c1"
-    assert hashlib.sha256((STATIC_DIR / "vendor/D3-LICENSE.txt").read_bytes()).hexdigest() == "2a6d2d5f32ba0b755ddbc1c833f766e30cdbe6ebe9a6d4e3e24427721f0b63d3"
+    assert (
+        hashlib.sha256(vendor_d3).hexdigest()
+        == "912111098ea99503a6f4967361d2bbdc9dbf58cf9c678c8e27e5b02d1a07f0c1"
+    )
+    assert (
+        hashlib.sha256((STATIC_DIR / "vendor/D3-LICENSE.txt").read_bytes()).hexdigest()
+        == "2a6d2d5f32ba0b755ddbc1c833f766e30cdbe6ebe9a6d4e3e24427721f0b63d3"
+    )
     assert len(vendor_d3) == 280_622
     vendor_gz = len(gzip.compress(vendor_d3, mtime=0))
     script_gz = len(gzip.compress(script_bytes, mtime=0))
@@ -222,7 +239,9 @@ def test_chronology_assets_respect_gzip_budget_and_static_safety():
         "mousemove",
         "pointerenter",
     ):
-        assert forbidden not in source, f"Forbidden pattern found in atlas-chronology.js: {forbidden}"
+        assert forbidden not in source, (
+            f"Forbidden pattern found in atlas-chronology.js: {forbidden}"
+        )
     assert "scaleLinear" in source
     assert ".data(" in source
     assert "getBBox" in source

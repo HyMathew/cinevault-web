@@ -362,16 +362,29 @@ def test_screening_skips_unknown_duration_and_reads_public_stock(accounts, monke
 
 def test_screening_pages_candidates_even_when_current_page_has_no_matches(accounts, monkeypatch):
     client, api = accounts
-    film = {**FILM, "id": "candidate", "titre": "Une durée courte", "genres": [],
-            "available_count": 1, "availability_by_support": {"blu-ray": 1}}
-    reject = {**film, "id": "unavailable", "available_count": 0,
-              "availability_by_support": {"blu-ray": 0}}
+    film = {
+        **FILM,
+        "id": "candidate",
+        "titre": "Une durée courte",
+        "genres": [],
+        "available_count": 1,
+        "availability_by_support": {"blu-ray": 1},
+    }
+    reject = {
+        **film,
+        "id": "unavailable",
+        "available_count": 0,
+        "availability_by_support": {"blu-ray": 0},
+    }
     api.search.side_effect = lambda **kwargs: {
         "films": [film] if kwargs["offset"] == 120 else [reject] * kwargs["limit"],
-        "offset": kwargs["offset"], "limit": kwargs["limit"], "total": 121,
+        "offset": kwargs["offset"],
+        "limit": kwargs["limit"],
+        "total": 121,
     }
-    monkeypatch.setitem(client.application.jinja_env.globals, "demo_media_for",
-                        lambda row: {"runtime": 15})
+    monkeypatch.setitem(
+        client.application.jinja_env.globals, "demo_media_for", lambda row: {"runtime": 15}
+    )
     params = {"duration": "20", "support": "blu-ray", "available": "1"}
     first = client.get("/seance", query_string=params)
     assert first.status_code == 200 and "0 films pour cette séance sur cette page" in first.text
@@ -391,10 +404,20 @@ def test_screening_pages_candidates_even_when_current_page_has_no_matches(accoun
 
 def test_screening_explains_unavailable_and_unknown_support_without_availability_filter(accounts):
     client, api = accounts
-    unavailable = {**FILM, "id": "unavailable", "titre": "Pas de Blu-ray libre",
-                   "available_count": 1, "availability_by_support": {"blu-ray": 0}}
+    unavailable = {
+        **FILM,
+        "id": "unavailable",
+        "titre": "Pas de Blu-ray libre",
+        "available_count": 1,
+        "availability_by_support": {"blu-ray": 0},
+    }
     unknown = {**FILM, "id": "unknown", "titre": "Projection absente", "genres": []}
-    api.search.return_value = {"films": [unavailable, unknown], "total": 2, "limit": 24, "offset": 0}
+    api.search.return_value = {
+        "films": [unavailable, unknown],
+        "total": 2,
+        "limit": 24,
+        "offset": 0,
+    }
     page = client.get("/seance?support=blu-ray")
     assert page.status_code == 200
     assert "Aucun prêt possible en Blu-ray" in page.text
@@ -412,8 +435,10 @@ def test_detail_keeps_discovery_return_local_with_known_filters(accounts):
     assert b'href="/explorer?decade=1900&amp;genre=Drame"' in atlas.data
     selection = client.get("/films/film-id", query_string={"return_to": "/seance?duration=20"})
     assert b'href="/seance?duration=20"' in selection.data
-    selection = client.get("/films/film-id", query_string={
-        "return_to": "/seance?duration=20&offset=120#screening-results"})
+    selection = client.get(
+        "/films/film-id",
+        query_string={"return_to": "/seance?duration=20&offset=120#screening-results"},
+    )
     assert b'href="/seance?duration=20&amp;offset=120#screening-results"' in selection.data
     for target in (
         "//example.org/explorer",

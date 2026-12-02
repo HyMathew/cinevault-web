@@ -324,7 +324,9 @@ def validate_geometry(geo: dict[str, Any], width: int) -> dict[str, Any]:
             err = abs(n["pos"]["x"] - expected_x)
             max_linear_error = max(max_linear_error, err)
         if max_linear_error > 1.0:
-            errors.append(f"D3 linear scale proportionality error: {max_linear_error:.2f}px > 1.0px")
+            errors.append(
+                f"D3 linear scale proportionality error: {max_linear_error:.2f}px > 1.0px"
+            )
 
     # Marker spacing on shared horizontal lanes
     for i, a in enumerate(nodes):
@@ -337,7 +339,9 @@ def validate_geometry(geo: dict[str, Any], width: int) -> dict[str, Any]:
     # Axis ticks: pivot year + at least one other explicit year, zero tick overlap
     ticks = geo["ticks"]
     if not any(t["year"] == dom_pivot["year"] and t["isPivot"] for t in ticks):
-        errors.append(f"Pivot year {dom_pivot['year']} missing or not highlighted in ticks: {ticks}")
+        errors.append(
+            f"Pivot year {dom_pivot['year']} missing or not highlighted in ticks: {ticks}"
+        )
     if not any(t["year"] != dom_pivot["year"] for t in ticks):
         errors.append(f"No explicit non-pivot year in ticks: {ticks}")
     for i in range(1, len(ticks)):
@@ -379,12 +383,19 @@ def validate_geometry(geo: dict[str, Any], width: int) -> dict[str, Any]:
     if readout["hidden"] or not readout["text"]:
         errors.append("Active readout is hidden or empty.")
     if readout["rect"]["top"] < geo["stageRect"]["bottom"] - 1:
-        errors.append("Active readout overlaps the chart stage instead of sitting in an independent zone.")
+        errors.append(
+            "Active readout overlaps the chart stage instead of sitting in an independent zone."
+        )
     if caption["hidden"] or not caption["text"]:
         errors.append("Chronology caption/legend is hidden or empty.")
 
-    visible_neighbor_labels = [l["text"] for l in labels if l["key"] != dom_pivot["key"]]
-    if len(visible_neighbor_labels) < len(dom_dated) and "Libellés affichés sur le graphique" not in caption["text"]:
+    visible_neighbor_labels = [
+        label["text"] for label in labels if label["key"] != dom_pivot["key"]
+    ]
+    if (
+        len(visible_neighbor_labels) < len(dom_dated)
+        and "Libellés affichés sur le graphique" not in caption["text"]
+    ):
         errors.append(f"Subset disclosure missing from caption: {caption['text']!r}")
 
     return {
@@ -397,7 +408,7 @@ def validate_geometry(geo: dict[str, Any], width: int) -> dict[str, Any]:
         "plotted_nodes": len(nodes),
         "max_linear_error_px": round(max_linear_error, 3),
         "ticks": [f"{t['text']}{'*' if t['isPivot'] else ''}" for t in ticks],
-        "visible_labels": [l["text"] for l in labels],
+        "visible_labels": [label["text"] for label in labels],
         "visible_neighbor_label_count": len(visible_neighbor_labels),
         "readout_text": readout["text"],
         "caption_text": caption["text"],
@@ -405,7 +416,9 @@ def validate_geometry(geo: dict[str, Any], width: int) -> dict[str, Any]:
     }
 
 
-def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_name: str) -> dict[str, Any]:
+def run_replay(
+    origin: str, fixture: dict[str, Any], output_dir: Path, browser_name: str
+) -> dict[str, Any]:
     from playwright.sync_api import sync_playwright
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -432,15 +445,23 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
             page.on("pageerror", lambda err: console_errors.append(f"pageerror: {err}"))
             page.on(
                 "console",
-                lambda msg: console_errors.append(f"console.error: {msg.text}") if msg.type == "error" else None,
+                lambda msg: (
+                    console_errors.append(f"console.error: {msg.text}")
+                    if msg.type == "error"
+                    else None
+                ),
             )
 
             non_pivot_counts: dict[str, Any] = {}
             for route in ("/", "/explorer"):
                 before = len(guard.chrono_requests)
                 resp = page.goto(f"{origin}{route}", wait_until="networkidle")
-                assert resp is not None and resp.status == 200, f"GET {route} returned {resp.status if resp else None}"
-                assert len(guard.chrono_requests) == before, f"Chronology assets loaded on {route}: {guard.chrono_requests[before:]}"
+                assert resp is not None and resp.status == 200, (
+                    f"GET {route} returned {resp.status if resp else None}"
+                )
+                assert len(guard.chrono_requests) == before, (
+                    f"Chronology assets loaded on {route}: {guard.chrono_requests[before:]}"
+                )
                 if route == "/explorer":
                     non_pivot_counts["explorer_title"] = page.title()
             report["checks"]["zero_load_home_and_explorer"] = {"ok": True, **non_pivot_counts}
@@ -448,8 +469,12 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
             # 2. Real pair: verify exact relation, list preservation, and lazy single D3 load
             d3_before_open = len(guard.d3_requests)
             resp = page.goto(target_url, wait_until="networkidle")
-            assert resp is not None and resp.status == 200, f"GET {target_url} returned {resp.status if resp else None}"
-            assert len(guard.d3_requests) == d3_before_open, f"D3 loaded before opening panel: {guard.d3_requests}"
+            assert resp is not None and resp.status == 200, (
+                f"GET {target_url} returned {resp.status if resp else None}"
+            )
+            assert len(guard.d3_requests) == d3_before_open, (
+                f"D3 loaded before opening panel: {guard.d3_requests}"
+            )
 
             branch_title = page.locator("#liens-de-film .atlas-branch-title").inner_text().strip()
             selected_via = page.locator("#atlas-via").input_value()
@@ -460,7 +485,12 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
                 f"Unexpected selected #atlas-via value: {selected_via!r}"
             )
 
-            pivot_title_dom = page.locator('[data-chronology-role="pivot"]').get_attribute("data-chronology-title") or ""
+            pivot_title_dom = (
+                page.locator('[data-chronology-role="pivot"]').get_attribute(
+                    "data-chronology-title"
+                )
+                or ""
+            )
             if fixture["pivot_title"]:
                 assert pivot_title_dom.strip() == fixture["pivot_title"], (
                     f"Pivot title mismatch: DOM={pivot_title_dom!r} vs fixture={fixture['pivot_title']!r}"
@@ -473,7 +503,9 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
 
             summary = page.locator("[data-atlas-chronology] > summary")
             summary.click()
-            page.locator("[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg").wait_for()
+            page.locator(
+                "[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg"
+            ).wait_for()
             assert len(guard.d3_requests) == d3_before_open + 1, (
                 f"Expected exactly 1 D3 request after opening, got {len(guard.d3_requests) - d3_before_open}"
             )
@@ -485,7 +517,9 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
             assert len(guard.d3_requests) == d3_before_open + 1, "D3 was re-fetched on reopen"
 
             list_after = snapshot_neighbor_list(page)
-            assert list_after == list_before, "The real HTML neighbor list changed after opening chronology"
+            assert list_after == list_before, (
+                "The real HTML neighbor list changed after opening chronology"
+            )
             report["checks"]["real_pair_relation_and_list"] = {
                 "pivot_title": pivot_title_dom,
                 "branch_title": branch_title,
@@ -502,12 +536,16 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
                 page.set_viewport_size({"width": vp_w, "height": vp_h})
                 page.goto(target_url, wait_until="networkidle")
                 page.locator("[data-atlas-chronology] > summary").click()
-                page.locator("[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg").wait_for()
+                page.locator(
+                    "[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg"
+                ).wait_for()
                 page.wait_for_timeout(100)
 
                 geo = inspect_chronology_geometry(page)
                 summary_vp = validate_geometry(geo, vp_w)
-                assert not summary_vp["errors"], f"Geometry/clarity errors at {vp_w}px: {summary_vp['errors']}"
+                assert not summary_vp["errors"], (
+                    f"Geometry/clarity errors at {vp_w}px: {summary_vp['errors']}"
+                )
 
                 chrono_png = output_dir / f"chronology-{browser_name}-{vp_w}.png"
                 section_png = output_dir / f"section-{browser_name}-{vp_w}.png"
@@ -529,7 +567,9 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
                 raise AssertionError("Chronology <summary> was not reachable with Tab")
 
             page.keyboard.press("Enter")
-            page.locator("[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg").wait_for()
+            page.locator(
+                "[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg"
+            ).wait_for()
             page.keyboard.press("Tab")
             initial_key = page.evaluate("document.activeElement?.getAttribute('data-node-key')")
             assert initial_key, "Tab did not enter the SVG timeline nodes"
@@ -544,21 +584,33 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
                 if step > 0:
                     page.keyboard.press("ArrowRight")
                 current_readout = page.locator("[data-chronology-readout]").inner_text().strip()
-                current_key = page.evaluate("document.activeElement?.getAttribute('data-node-key')") or ""
-                if fixture["target_title"] in current_readout and current_key.startswith("neighbor:"):
+                current_key = (
+                    page.evaluate("document.activeElement?.getAttribute('data-node-key')") or ""
+                )
+                if fixture["target_title"] in current_readout and current_key.startswith(
+                    "neighbor:"
+                ):
                     selected_target = True
                     readout_at_target = current_readout
                     selected_key = current_key
                     break
-            assert selected_target, f"Could not reach {fixture['target_title']!r} via keyboard arrows"
+            assert selected_target, (
+                f"Could not reach {fixture['target_title']!r} via keyboard arrows"
+            )
 
             # Hovering another node must NEVER displace keyboard selection or active readout
-            other_node = page.locator(f"svg.atlas-chrono-svg .atlas-chrono-node:not([data-node-key='{selected_key}'])").first
+            other_node = page.locator(
+                f"svg.atlas-chrono-svg .atlas-chrono-node:not([data-node-key='{selected_key}'])"
+            ).first
             other_node.hover()
             page.wait_for_timeout(100)
             readout_after_hover = page.locator("[data-chronology-readout]").inner_text().strip()
-            active_key_after_hover = page.locator("svg.atlas-chrono-svg .atlas-chrono-node.is-active").get_attribute("data-node-key")
-            focused_key_after_hover = page.evaluate("document.activeElement?.getAttribute('data-node-key')")
+            active_key_after_hover = page.locator(
+                "svg.atlas-chrono-svg .atlas-chrono-node.is-active"
+            ).get_attribute("data-node-key")
+            focused_key_after_hover = page.evaluate(
+                "document.activeElement?.getAttribute('data-node-key')"
+            )
             assert readout_after_hover == readout_at_target, (
                 f"Hover displaced active readout: {readout_at_target!r} -> {readout_after_hover!r}"
             )
@@ -585,7 +637,9 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
                     };
                 }"""
             )
-            assert landing["inList"] and landing["highlighted"], f"Activation did not land on highlighted card: {landing}"
+            assert landing["inList"] and landing["highlighted"], (
+                f"Activation did not land on highlighted card: {landing}"
+            )
             assert landing["cardTitle"] == fixture["target_title"], (
                 f"Activated wrong card: {landing['cardTitle']!r} != {fixture['target_title']!r}"
             )
@@ -602,13 +656,17 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
             ctx.close()
 
             # 5. Reduced motion context
-            rm_ctx = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+            rm_ctx = browser.new_context(
+                viewport={"width": 390, "height": 844}, reduced_motion="reduce"
+            )
             rm_page = rm_ctx.new_page()
             guard.attach(rm_page)
             rm_page.on("pageerror", lambda err: console_errors.append(f"rm pageerror: {err}"))
             rm_page.goto(target_url, wait_until="networkidle")
             rm_page.locator("[data-atlas-chronology] > summary").click()
-            rm_page.locator("[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg").wait_for()
+            rm_page.locator(
+                "[data-atlas-chronology][data-chronology-state='ready'] svg.atlas-chrono-svg"
+            ).wait_for()
             rm_info = rm_page.evaluate(
                 """() => {
                     const durations = sel => {
@@ -628,15 +686,25 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
                 transition = rm_info[field]
                 # Global reduced-motion uses an !important 0.01ms duration;
                 # a property of none proves no property can transition.
-                assert transition is None or transition["property"] == "none", f"Active transition under reduced motion: {field}={transition}"
-            rm_page.locator(f"svg.atlas-chrono-svg .atlas-chrono-node[data-node-key='{selected_key}']").click()
-            rm_landed = rm_page.evaluate("Boolean(document.activeElement?.closest('.atlas-neighbors > li'))")
-            assert rm_landed, "Click activation under reduced motion did not focus matching list card"
+                assert transition is None or transition["property"] == "none", (
+                    f"Active transition under reduced motion: {field}={transition}"
+                )
+            rm_page.locator(
+                f"svg.atlas-chrono-svg .atlas-chrono-node[data-node-key='{selected_key}']"
+            ).click()
+            rm_landed = rm_page.evaluate(
+                "Boolean(document.activeElement?.closest('.atlas-neighbors > li'))"
+            )
+            assert rm_landed, (
+                "Click activation under reduced motion did not focus matching list card"
+            )
             report["checks"]["reduced_motion"] = {**rm_info, "click_landed_in_list": rm_landed}
             rm_ctx.close()
 
             # 6. No-JavaScript context
-            nojs_ctx = browser.new_context(viewport={"width": 390, "height": 844}, java_script_enabled=False)
+            nojs_ctx = browser.new_context(
+                viewport={"width": 390, "height": 844}, java_script_enabled=False
+            )
             nojs_page = nojs_ctx.new_page()
             guard.attach(nojs_page)
             d3_before_nojs = len(guard.d3_requests)
@@ -653,10 +721,14 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
                     neighborTitles: Array.from(document.querySelectorAll('.atlas-neighbors > li h4 a')).map(a => a.textContent.trim()),
                 })"""
             )
-            assert nojs_state["open"] and nojs_state["summaryVisible"] and nojs_state["countsVisible"]
+            assert (
+                nojs_state["open"] and nojs_state["summaryVisible"] and nojs_state["countsVisible"]
+            )
             assert nojs_state["fallbackVisible"] and nojs_state["stageHidden"]
             assert fixture["target_title"] in nojs_state["neighborTitles"]
-            assert len(guard.d3_requests) == d3_before_nojs, "D3 requested while JavaScript is disabled"
+            assert len(guard.d3_requests) == d3_before_nojs, (
+                "D3 requested while JavaScript is disabled"
+            )
             nojs_png = output_dir / f"nojs-{browser_name}-390.png"
             nojs_page.locator("[data-atlas-chronology]").screenshot(path=str(nojs_png))
             report["checks"]["no_javascript"] = {
@@ -675,12 +747,19 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
             fail_page.route("**/atlas-d3-7.9.2.min.js", lambda route: route.abort())
             fail_page.goto(target_url, wait_until="networkidle")
             fail_page.locator("[data-atlas-chronology] > summary").click()
-            fail_page.locator("[data-atlas-chronology][data-chronology-state='fallback']").wait_for()
+            fail_page.locator(
+                "[data-atlas-chronology][data-chronology-state='fallback']"
+            ).wait_for()
             fallback_text = fail_page.locator("[data-chronology-fallback]").inner_text().strip()
-            assert "n’a pas pu être chargée" in fallback_text, f"Unexpected fallback text: {fallback_text!r}"
+            assert "n’a pas pu être chargée" in fallback_text, (
+                f"Unexpected fallback text: {fallback_text!r}"
+            )
             assert fail_page.locator("[data-chronology-stage]").is_hidden()
             fail_list = snapshot_neighbor_list(fail_page)
-            assert any(item["title"] == fixture["target_title"] and item["detailHref"] for item in fail_list)
+            assert any(
+                item["title"] == fixture["target_title"] and item["detailHref"]
+                for item in fail_list
+            )
             fail_png = output_dir / f"d3-failure-{browser_name}-390.png"
             fail_page.locator("[data-atlas-chronology]").screenshot(path=str(fail_png))
             report["checks"]["d3_failure_fallback"] = {
@@ -704,16 +783,34 @@ def run_replay(origin: str, fixture: dict[str, Any], output_dir: Path, browser_n
     }
 
     report_path = output_dir / f"report-{browser_name}.json"
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    report_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
     return report
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", required=True, help="Origin URL of the running local CineVault app (e.g. http://127.0.0.1:5000)")
-    parser.add_argument("--fixture", required=True, type=Path, help="Launcher JSON fixture containing v5.pivot.url, v5.actor, v5.target.title")
-    parser.add_argument("--output", required=True, type=Path, help="Directory for screenshots and JSON report")
-    parser.add_argument("--browser", choices=("chromium", "firefox"), default="chromium", help="Playwright browser engine")
+    parser.add_argument(
+        "--url",
+        required=True,
+        help="Origin URL of the running local CineVault app (e.g. http://127.0.0.1:5000)",
+    )
+    parser.add_argument(
+        "--fixture",
+        required=True,
+        type=Path,
+        help="Launcher JSON fixture containing v5.pivot.url, v5.actor, v5.target.title",
+    )
+    parser.add_argument(
+        "--output", required=True, type=Path, help="Directory for screenshots and JSON report"
+    )
+    parser.add_argument(
+        "--browser",
+        choices=("chromium", "firefox"),
+        default="chromium",
+        help="Playwright browser engine",
+    )
     args = parser.parse_args(argv)
 
     origin = parse_origin(args.url)

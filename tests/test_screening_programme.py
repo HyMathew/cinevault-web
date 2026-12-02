@@ -68,7 +68,7 @@ def test_screening_and_programme_navigation_has_single_clear_links(accounts):
     assert "screening-programme.css" not in screening.text
     screening_main = _main_html(screening.text)
     assert screening_main.count('href="/seance/programme"') == 1
-    assert '>Feuille de cabine</a>' in screening_main
+    assert ">Feuille de cabine</a>" in screening_main
 
     programme = client.get("/seance/programme")
     assert programme.status_code == 200
@@ -130,8 +130,7 @@ def test_screening_programme_orders_two_titles_with_justified_total(accounts, mo
     assert "14 min + 15 min d’entracte + 145 min" in page.text
     assert "0 → 14 min" in sheet and "14 → 29 min" in sheet and "29 → 174 min" in sheet
     assert (
-        'href="/seance/programme?first=film-b&amp;second=film-a&amp;intermission=15"'
-        in page.text
+        'href="/seance/programme?first=film-b&amp;second=film-a&amp;intermission=15"' in page.text
     )
     assert api.search.call_args.kwargs == {"include_posters": True, "sort": "title", "limit": 100}
     api.loans.assert_not_called()
@@ -150,8 +149,7 @@ def test_screening_programme_orders_two_titles_with_justified_total(accounts, mo
     assert detail.status_code == 200
     assert "Retour à la feuille de cabine" in detail.text
     assert (
-        'href="/seance/programme?first=film-a&amp;second=film-b&amp;intermission=15"'
-        in detail.text
+        'href="/seance/programme?first=film-a&amp;second=film-b&amp;intermission=15"' in detail.text
     )
     rejected = client.get("/films/film-a", query_string={"return_to": "/seance/programme?extra=1"})
     assert 'href="/films"' in rejected.text

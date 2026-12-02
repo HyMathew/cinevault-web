@@ -1,17 +1,21 @@
 import gzip
+
 import pytest
 
 from app import create_app
 
 
-@pytest.mark.parametrize("resource", [
-    "/static/overdrive.css",
-    "/static/atlas-chronology.css",
-    "/static/atlas-chronology.js",
-    "/static/vendor/atlas-d3-7.9.2.min.js",
-    "/static/edition-motion.js",
-    "/static/vendor/edition-gsap-3.15.1.min.js",
-])
+@pytest.mark.parametrize(
+    "resource",
+    [
+        "/static/overdrive.css",
+        "/static/atlas-chronology.css",
+        "/static/atlas-chronology.js",
+        "/static/vendor/atlas-d3-7.9.2.min.js",
+        "/static/edition-motion.js",
+        "/static/vendor/edition-gsap-3.15.1.min.js",
+    ],
+)
 def test_only_static_frontend_assets_negotiate_gzip(resource):
     app = create_app(
         {

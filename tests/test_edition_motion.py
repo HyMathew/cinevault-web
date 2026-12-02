@@ -107,7 +107,10 @@ def test_on_demand_motion_assets_stay_under_80kib_gzip_with_intact_license_and_s
     vendor_bytes = VENDOR_BUNDLE.read_bytes()
     module_bytes = MOTION_MODULE.read_bytes()
 
-    assert hashlib.sha256(vendor_bytes).hexdigest() == "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b"
+    assert (
+        hashlib.sha256(vendor_bytes).hexdigest()
+        == "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b"
+    )
     header = vendor_bytes[:320].decode("utf-8")
     assert "GSAP 3.15.1" in header
     assert "https://gsap.com/standard-license" in header

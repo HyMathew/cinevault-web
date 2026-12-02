@@ -20,7 +20,6 @@ import gzip
 import json
 import sys
 import threading
-import time
 from pathlib import Path
 from typing import Any
 from unittest.mock import Mock
@@ -389,7 +388,9 @@ def run_bench(url: str, browser_name: str, output_dir: Path | None) -> dict[str,
             page.wait_for_function(
                 "() => document.querySelector('#edition-case-dialog').open === true"
             )
-            page.wait_for_function("() => typeof window.gsap?.timeline === 'function'", timeout=5000)
+            page.wait_for_function(
+                "() => typeof window.gsap?.timeline === 'function'", timeout=5000
+            )
             page.wait_for_timeout(80)
 
             opened = _read_dialog_snapshot(page)
@@ -558,7 +559,9 @@ def run_bench(url: str, browser_name: str, output_dir: Path | None) -> dict[str,
             # Wait for delayed GSAP to finish arriving; ensure NO retroactive cue fires
             assert len(pending_gsap) == 1
             pending_gsap.pop().continue_()
-            page.wait_for_function("() => typeof window.gsap?.timeline === 'function'", timeout=5000)
+            page.wait_for_function(
+                "() => typeof window.gsap?.timeline === 'function'", timeout=5000
+            )
             page.wait_for_timeout(120)
             after_late_load = _read_dialog_snapshot(page)
             assert after_late_load["cueState"] is None, "Late load must not replay stale switch"
@@ -597,7 +600,9 @@ def run_bench(url: str, browser_name: str, output_dir: Path | None) -> dict[str,
             page.keyboard.press("Escape")
             page.unroute("**/edition-gsap-3.15.1.min.js")
             page.locator("[data-open-edition-case]").first.click()
-            page.wait_for_function("() => typeof window.gsap?.timeline === 'function'", timeout=5000)
+            page.wait_for_function(
+                "() => typeof window.gsap?.timeline === 'function'", timeout=5000
+            )
             page.wait_for_timeout(60)
             assert _read_dialog_snapshot(page)["selectedIndex"] == 0
             retried = _switch_edition_and_measure(page, 1)
@@ -637,7 +642,9 @@ def run_bench(url: str, browser_name: str, output_dir: Path | None) -> dict[str,
             ctx, page, tel = _new_tracked_page(browser, reduced_motion="no-preference")
             page.goto(url, wait_until="networkidle")
             page.locator("[data-open-edition-case]").first.click()
-            page.wait_for_function("() => typeof window.gsap?.timeline === 'function'", timeout=5000)
+            page.wait_for_function(
+                "() => typeof window.gsap?.timeline === 'function'", timeout=5000
+            )
             page.wait_for_timeout(60)
             mid_toggle = _switch_edition_and_measure(page, 1)
             assert mid_toggle["cueStateImmediate"] == "active"

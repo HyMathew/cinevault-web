@@ -440,7 +440,13 @@ def test_detail_keeps_discovery_return_local_with_known_filters(accounts):
         query_string={"return_to": "/seance?duration=20&offset=120#screening-results"},
     )
     assert b'href="/seance?duration=20&amp;offset=120#screening-results"' in selection.data
+    pivot = "013ad74e-326e-4c3c-a5e4-c7079890da75"
+    atlas_return = f"/explorer?pivot={pivot}&via=actor:Eric+Campbell#atlas-film-film-id"
+    anchored_atlas = client.get("/films/film-id", query_string={"return_to": atlas_return})
+    assert f'href="{atlas_return.replace("&", "&amp;")}"' in anchored_atlas.text
     for target in (
+        "/explorer#atlas-film-film-id",
+        f"/explorer?pivot={pivot}#atlas-film-other",
         "//example.org/explorer",
         "/explorer?view=manage",
         "/seance?duration=20&duration=45",
@@ -471,6 +477,10 @@ def test_atlas_preserves_pivot_and_explains_exact_credits(accounts):
     assert "Interprète en commun · Eric Campbell" in page.text
     assert "Charlot chef de rayon" in page.text
     assert 'aria-label="Films reliés à Charlot patine"' in page.text
+    for work in (pivot, neighbor):
+        anchor = f"atlas-film-{work['id']}"
+        assert f'id="{anchor}"' in page.text
+        assert f"%23{anchor}" in page.text
     assert f"pivot={neighbor['id']}" in page.text
     assert api.search.call_args.kwargs["actor"] == "Eric Campbell"
     assert "pivot" not in api.search.call_args.kwargs

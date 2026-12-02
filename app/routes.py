@@ -539,10 +539,11 @@ def detail(film_id):
     catalogue_url = url_for("pages.catalogue")
     home_url = url_for("pages.home")
     discover_url = url_for("insights.discover") if enterprise() else None
+    atlas_url = url_for("pages.explorer")
     paths = {
         home_url: ("Retour au programme", set()),
         catalogue_url: ("Retour au catalogue", CATALOGUE_QUERY_KEYS),
-        url_for("pages.explorer"): ("Retour à l’Atlas", ATLAS_QUERY_KEYS),
+        atlas_url: ("Retour à l’Atlas", ATLAS_QUERY_KEYS),
         url_for("pages.screening"): ("Retour à la séance", SCREENING_QUERY_KEYS),
         url_for("pages.screening_programme"): (
             "Retour à la feuille de cabine",
@@ -579,6 +580,10 @@ def detail(film_id):
             )
         elif target.path == catalogue_url and dict(pairs).get("view") == "manage":
             anchor_is_valid = target.fragment in ("", "catalogue-results")
+        elif target.path == atlas_url:
+            anchor_is_valid = not target.fragment or (
+                bool(dict(pairs).get("pivot")) and target.fragment == f"atlas-film-{film_id}"
+            )
         elif target.path == url_for("pages.screening"):
             anchor_is_valid = target.fragment in ("", "screening-results")
         elif enterprise() and target.path == catalogue_url:

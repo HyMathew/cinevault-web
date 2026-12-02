@@ -42,7 +42,8 @@
         <p class="atlas-pivot-label">Film de départ</p>
         <h3 id="atlas-pivot-title">{{ pivot.titre }}</h3>
         <p>{{ pivot.annee if pivot.annee is not none else 'Année non renseignée' }} · {{ pivot.realisateur }}</p>
-        <a href="{{ url_for('pages.detail', film_id=pivot.id, return_to=url_for('pages.explorer', **query)) }}">Voir sa fiche</a>
+        {% set pivot_anchor = 'atlas-film-' ~ pivot.id %}
+        <a id="{{ pivot_anchor }}" href="{{ url_for('pages.detail', film_id=pivot.id, return_to=url_for('pages.explorer', _anchor=pivot_anchor, **query)) }}">Voir sa fiche</a>
       </div>
     </article>
     <div class="atlas-branch">
@@ -117,7 +118,8 @@
             >
               <div class="atlas-neighbor-poster">{{ poster_image(film, media, '58px') }}</div>
               <div class="atlas-neighbor-main">
-                <h4><a href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.explorer', **query)) }}">{{ film.titre }}</a></h4>
+                {% set film_anchor = 'atlas-film-' ~ film.id %}
+                <h4><a id="{{ film_anchor }}" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.explorer', _anchor=film_anchor, **query)) }}">{{ film.titre }}</a></h4>
                 <p>{{ film.annee if film.annee is not none else 'Année non renseignée' }} · {{ film.realisateur }}{% if metadata[film.id].country %} · {{ metadata[film.id].country }}{% endif %}{% if metadata[film.id].runtime %} · {{ metadata[film.id].runtime }} min (démo){% endif %}</p>
                 <p class="atlas-neighbor-reason">{{ relationship[0] }} · {{ relationship[1] }}</p>
                 {% if stock[film.id] %}<p class="director-available">{% if query.get('support') %}Prêt possible en {{ supports[query.support] }}{% else %}Disponible au prêt{% endif %}</p>{% endif %}

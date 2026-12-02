@@ -175,6 +175,8 @@
   .edition-case-dialog .vault-object[data-vault-face] {
     width: min(9rem, 62%, calc(var(--case-stage-height) * .43));
   }
+  .edition-case-dialog .vault-front { grid-template-rows: auto minmax(0, 1fr); }
+  .edition-case-dialog .edition-case-caption { display: none; }
 }
 @media (forced-colors: active) {
   .edition-case-dialog .edition-face-controls button[aria-pressed="true"] {

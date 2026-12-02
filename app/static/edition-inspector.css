@@ -170,6 +170,19 @@
   .edition-case-dialog { --case-stage-height: clamp(14rem, 37dvh, 18.4rem); }
   .edition-case-body { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 }
+@media (max-width: 620px) and (max-height: 500px) {
+  .edition-case-dialog { --case-stage-height: clamp(7rem, 36dvh, 11rem); }
+  .edition-case-dialog .vault-object[data-vault-face] {
+    width: min(9rem, 62%, calc(var(--case-stage-height) * .43));
+  }
+}
+@media (forced-colors: active) {
+  .edition-case-dialog .edition-face-controls button[aria-pressed="true"] {
+    text-decoration: underline;
+    text-decoration-thickness: .14em;
+    text-underline-offset: .22em;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .edition-case-dialog :is(.vault-object[data-vault-face], .edition-case-scale) { transition: none; }
 }

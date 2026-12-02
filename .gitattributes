@@ -1,1 +1,5 @@
 /docker/alpine-runtime/*.sha256 text eol=lf
+/app/static/vendor/atlas-d3-7.9.2.min.js -text
+/app/static/vendor/D3-LICENSE.txt -text
+/app/static/vendor/D3-THIRD-PARTY-LICENSES.txt text eol=lf
+/app/static/atlas-chronology.* text eol=lf

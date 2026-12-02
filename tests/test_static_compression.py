@@ -1,9 +1,16 @@
 import gzip
+import pytest
 
 from app import create_app
 
 
-def test_only_static_frontend_assets_negotiate_gzip():
+@pytest.mark.parametrize("resource", [
+    "/static/overdrive.css",
+    "/static/atlas-chronology.css",
+    "/static/atlas-chronology.js",
+    "/static/vendor/atlas-d3-7.9.2.min.js",
+])
+def test_only_static_frontend_assets_negotiate_gzip(resource):
     app = create_app(
         {
             "TESTING": True,
@@ -12,7 +19,6 @@ def test_only_static_frontend_assets_negotiate_gzip():
         }
     )
     client = app.test_client()
-    resource = "/static/overdrive.css"
     with (
         client.get(resource, headers={"Accept-Encoding": "gzip"}) as compressed,
         client.get(resource, headers={"Accept-Encoding": "gzip;q=0.3, identity;q=1"}) as identity,

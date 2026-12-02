@@ -1,0 +1,328 @@
+/* Chronologie relationnelle de l’Atlas — chargée uniquement sur la vue pivot. */
+.atlas-chronology {
+  margin: .9rem 0 1.05rem;
+  border: 1px solid var(--control-border, #778ba1);
+  background: #142033;
+  min-width: 0;
+}
+
+.atlas-chronology > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: .65rem .9rem;
+  border: 0;
+  border-radius: 0;
+  color: var(--text, #f7f2ea);
+  font: 600 .98rem/1.35 var(--reading, system-ui, sans-serif);
+  cursor: pointer;
+  list-style: none;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.atlas-chronology > summary::-webkit-details-marker {
+  display: none;
+}
+
+.atlas-chronology > summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  font: 700 1.25rem/1 var(--reading, system-ui, sans-serif);
+  color: #f8d19e;
+}
+
+.atlas-chronology[open] > summary {
+  border-bottom: 1px solid #45596e;
+  background: #192940;
+}
+
+.atlas-chronology[open] > summary::after {
+  content: "−";
+}
+
+.atlas-chronology > summary:hover {
+  background: #1b2d45;
+  color: var(--accent, #d7eea7);
+}
+
+.atlas-chronology > summary:focus-visible {
+  outline: 3px solid var(--accent, #d7eea7);
+  outline-offset: -3px;
+}
+
+.atlas-chronology-body {
+  padding: .85rem .9rem .95rem;
+  min-width: 0;
+}
+
+.atlas-chronology-summary {
+  margin: 0;
+  color: var(--text, #f7f2ea);
+  font-size: .94rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.atlas-chronology-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem .85rem;
+  list-style: none;
+  margin: .65rem 0 0;
+  padding: 0;
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-chrono-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--text, #f7f2ea);
+}
+
+.atlas-chrono-swatch {
+  flex: 0 0 auto;
+  width: .68rem;
+  height: .68rem;
+  border-radius: 999px;
+}
+
+.atlas-chrono-pill--older .atlas-chrono-swatch {
+  background: #8ecae6;
+  border-radius: 2px;
+}
+
+.atlas-chrono-pill--same .atlas-chrono-swatch {
+  background: #f8d19e;
+  box-shadow: 0 0 0 2px #142033, 0 0 0 3.5px #f8d19e;
+}
+
+.atlas-chrono-pill--newer .atlas-chrono-swatch {
+  background: #d7eea7;
+}
+
+.atlas-chronology-undated {
+  margin: .55rem 0 0;
+  color: #f8d19e;
+  font-size: .88rem;
+  line-height: 1.4;
+}
+
+.atlas-chronology-stage {
+  margin-top: .75rem;
+  padding: .35rem .25rem .2rem;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  background: #101b2b;
+  border: 1px solid #586d87;
+}
+
+.atlas-chronology-stage[hidden],
+.atlas-chronology-readout[hidden],
+.atlas-chronology-caption[hidden],
+.atlas-chronology-fallback[hidden] {
+  display: none;
+}
+
+.atlas-chrono-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.atlas-chrono-pivot-rule {
+  stroke: #f8d19e;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  opacity: .85;
+}
+
+.atlas-chrono-baseline {
+  stroke: #8295ad;
+  stroke-width: 1.5;
+}
+
+.atlas-chrono-tick-mark {
+  stroke: #8295ad;
+  stroke-width: 1.25;
+}
+
+.atlas-chrono-tick-label {
+  fill: #c0cede;
+  font: 600 12px/1 var(--reading, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-chrono-tick.is-pivot-year .atlas-chrono-tick-label {
+  fill: #f8d19e;
+  font-weight: 700;
+}
+
+.atlas-chrono-gap {
+  stroke-width: 1.35;
+  opacity: .42;
+  transition: opacity .14s ease, stroke-width .14s ease;
+}
+
+.atlas-chrono-gap.is-active {
+  stroke-width: 2.4;
+  opacity: 1;
+}
+
+.atlas-chrono-gap--older {
+  stroke: #8ecae6;
+}
+
+.atlas-chrono-gap--same {
+  stroke: #f8d19e;
+}
+
+.atlas-chrono-gap--newer {
+  stroke: #d7eea7;
+}
+
+.atlas-chrono-label {
+  font: 600 11.5px/1.2 var(--reading, system-ui, sans-serif);
+  pointer-events: none;
+}
+
+.atlas-chrono-label--pivot {
+  fill: #f8d19e;
+  font-weight: 700;
+}
+
+.atlas-chrono-label--older,
+.atlas-chrono-label--newer {
+  fill: #f7f2ea;
+}
+
+.atlas-chrono-label--same {
+  fill: #f8d19e;
+}
+
+.atlas-chrono-node {
+  cursor: pointer;
+}
+
+.atlas-chrono-node:focus {
+  outline: none;
+}
+
+.atlas-chrono-hit {
+  fill: transparent;
+}
+
+.atlas-chrono-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+  transition: stroke .14s ease, opacity .14s ease;
+}
+
+.atlas-chrono-node--same .atlas-chrono-ring {
+  stroke: #f8d19e;
+  opacity: .82;
+}
+
+.atlas-chrono-mark {
+  stroke: #101b2b;
+  stroke-width: 1.5;
+}
+
+.atlas-chrono-node--pivot .atlas-chrono-mark,
+.atlas-chrono-node--same .atlas-chrono-mark {
+  fill: #f8d19e;
+}
+
+.atlas-chrono-node--older .atlas-chrono-mark {
+  fill: #8ecae6;
+}
+
+.atlas-chrono-node--newer .atlas-chrono-mark {
+  fill: #d7eea7;
+}
+
+.atlas-chrono-node:hover:not(.is-active) .atlas-chrono-ring {
+  stroke: #c0cede;
+  stroke-width: 1.5;
+  opacity: .72;
+}
+
+.atlas-chrono-node.is-active .atlas-chrono-ring {
+  stroke: #f7f2ea;
+  stroke-width: 2.5;
+  opacity: 1;
+}
+
+.atlas-chrono-node:focus-visible .atlas-chrono-ring {
+  stroke: #d7eea7;
+  stroke-width: 3;
+  opacity: 1;
+}
+
+.atlas-chronology-readout {
+  margin: .6rem 0 0;
+  padding: .5rem .7rem;
+  background: #101b2b;
+  border: 1px solid #3c5068;
+  border-inline-start: 4px solid #f8d19e;
+  color: var(--text, #f7f2ea);
+  font-size: .9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.atlas-chronology-readout[data-active-category="older"] {
+  border-inline-start-color: #8ecae6;
+}
+
+.atlas-chronology-readout[data-active-category="newer"] {
+  border-inline-start-color: #d7eea7;
+}
+
+.atlas-chronology-caption,
+.atlas-chronology-fallback {
+  margin: .55rem 0 0;
+  color: var(--muted, #c0cede);
+  font-size: .86rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.atlas-neighbors > li {
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.atlas-neighbors > li.is-chronology-highlighted {
+  border-color: #f8d19e;
+  background: #273955;
+}
+
+@media (max-width: 480px) {
+  .atlas-chronology > summary {
+    padding: .6rem .7rem;
+  }
+
+  .atlas-chronology-body {
+    padding: .7rem .65rem .8rem;
+  }
+
+  .atlas-chronology-stage {
+    padding: .25rem .1rem .15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-chronology > summary,
+  .atlas-chrono-gap,
+  .atlas-chrono-ring,
+  .atlas-neighbors > li {
+    transition: none;
+  }
+}

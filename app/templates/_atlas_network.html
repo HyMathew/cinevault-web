@@ -1,4 +1,24 @@
 {% from '_cinema_media.html' import poster_image with context %}
+<link rel="stylesheet" href="{{ url_for('static', filename='atlas-chronology.css') }}">
+{% set pivot_year = pivot.annee if (pivot.annee is integer and pivot.annee is not sameas true and pivot.annee is not sameas false) else none %}
+{% set chrono = namespace(older=0, same=0, newer=0, undated=0, min_year=pivot_year, max_year=pivot_year) %}
+{% for film in neighbors %}
+  {% set film_year = film.annee if (film.annee is integer and film.annee is not sameas true and film.annee is not sameas false) else none %}
+  {% if film_year is none %}
+    {% set chrono.undated = chrono.undated + 1 %}
+  {% elif pivot_year is not none %}
+    {% if film_year < pivot_year %}
+      {% set chrono.older = chrono.older + 1 %}
+    {% elif film_year > pivot_year %}
+      {% set chrono.newer = chrono.newer + 1 %}
+    {% else %}
+      {% set chrono.same = chrono.same + 1 %}
+    {% endif %}
+    {% if film_year < chrono.min_year %}{% set chrono.min_year = film_year %}{% endif %}
+    {% if film_year > chrono.max_year %}{% set chrono.max_year = film_year %}{% endif %}
+  {% endif %}
+{% endfor %}
+{% set dated_neighbors = chrono.older + chrono.same + chrono.newer %}
 <section id="liens-de-film" class="atlas-network" aria-labelledby="atlas-network-title" tabindex="-1">
   <header class="atlas-network-heading">
     <div>
@@ -8,13 +28,20 @@
     <a href="{{ url_for('pages.explorer', **dict(query, pivot=None, via=None, offset=None)) }}">Revenir à la frise</a>
   </header>
   <div class="atlas-network-grid">
-    <article class="atlas-pivot" aria-labelledby="atlas-pivot-title">
+    <article
+      class="atlas-pivot"
+      aria-labelledby="atlas-pivot-title"
+      data-chronology-role="pivot"
+      data-chronology-key="pivot:{{ pivot.id }}"
+      data-chronology-title="{{ pivot.titre }}"
+      data-chronology-year="{{ pivot_year if pivot_year is not none else '' }}"
+    >
       {% set media = demo_media_for(pivot) %}
       <div class="atlas-pivot-poster">{{ poster_image(pivot, media, '(max-width: 690px) 82px, 170px') }}</div>
       <div>
         <p class="atlas-pivot-label">Film de départ</p>
         <h3 id="atlas-pivot-title">{{ pivot.titre }}</h3>
-        <p>{{ pivot.annee }} · {{ pivot.realisateur }}</p>
+        <p>{{ pivot.annee if pivot.annee is not none else 'Année non renseignée' }} · {{ pivot.realisateur }}</p>
         <a href="{{ url_for('pages.detail', film_id=pivot.id, return_to=url_for('pages.explorer', **query)) }}">Voir sa fiche</a>
       </div>
     </article>
@@ -33,17 +60,65 @@
       </form>
       <h3 class="atlas-branch-title">{{ relationship[0] }} <span>{{ relationship[1] }}</span></h3>
       {% if not overview_complete %}<p class="atlas-note">Les liens affichés concernent cette page de résultats.</p>{% endif %}
+      <details
+        class="atlas-chronology"
+        data-atlas-chronology
+        data-d3-src="{{ url_for('static', filename='vendor/atlas-d3-7.9.2.min.js') }}"
+      >
+        <summary>Situer les films dans le temps</summary>
+        <div class="atlas-chronology-body">
+          {% if not neighbors %}
+            <p class="atlas-chronology-summary">
+              Aucun autre film relié pour ce lien et ces filtres{% if pivot_year is not none %} autour de {{ pivot.titre }} ({{ pivot_year }}){% endif %}.
+            </p>
+          {% elif pivot_year is none %}
+            <p class="atlas-chronology-summary">
+              L’année de sortie du film de départ ({{ pivot.titre }}) n’est pas renseignée : impossible de calculer les écarts d’années. Tous les films reliés restent dans la liste ci-dessous.
+            </p>
+          {% elif dated_neighbors == 0 %}
+            <p class="atlas-chronology-summary">
+              Aucun film relié n’a d’année renseignée à comparer avec {{ pivot.titre }} ({{ pivot_year }}). Tous les films restent accessibles dans la liste ci-dessous.
+            </p>
+          {% else %}
+            <p class="atlas-chronology-summary">
+              Repère : <strong>{{ pivot.titre }} ({{ pivot_year }})</strong>
+              · {% if chrono.min_year == chrono.max_year %}tous sortis en {{ pivot_year }} (écart de 0 an){% else %}de {{ chrono.min_year }} à {{ chrono.max_year }} ({{ chrono.max_year - chrono.min_year }} an{{ 's' if (chrono.max_year - chrono.min_year) > 1 }} d’amplitude){% endif %}.
+            </p>
+            <ul class="atlas-chronology-counts" aria-label="Répartition temporelle par rapport au film de départ">
+              <li class="atlas-chrono-pill atlas-chrono-pill--older"><span class="atlas-chrono-swatch" aria-hidden="true"></span>Plus anciens : <strong>{{ chrono.older }}</strong></li>
+              <li class="atlas-chrono-pill atlas-chrono-pill--same"><span class="atlas-chrono-swatch" aria-hidden="true"></span>Même année ({{ pivot_year }}) : <strong>{{ chrono.same }}</strong></li>
+              <li class="atlas-chrono-pill atlas-chrono-pill--newer"><span class="atlas-chrono-swatch" aria-hidden="true"></span>Plus récents : <strong>{{ chrono.newer }}</strong></li>
+            </ul>
+            {% if chrono.undated %}
+              <p class="atlas-chronology-undated">{{ chrono.undated }} film{{ 's' if chrono.undated > 1 }} relié{{ 's' if chrono.undated > 1 }} sans année renseignée (hors axe, présent{{ 's' if chrono.undated > 1 }} dans la liste ci-dessous).</p>
+            {% endif %}
+            <div class="atlas-chronology-stage" data-chronology-stage hidden></div>
+            <p class="atlas-chronology-readout" data-chronology-readout aria-live="polite" hidden></p>
+            <p class="atlas-chronology-caption" data-chronology-caption hidden></p>
+            <p class="atlas-chronology-fallback" data-chronology-fallback role="status">
+              La chronologie proportionnée nécessite JavaScript ; le résumé ci-dessus et la liste ci-dessous donnent toutes les années et tous les liens.
+            </p>
+          {% endif %}
+        </div>
+      </details>
       {% if not neighbors %}
         <p class="atlas-note">Aucun autre film pour ce lien et ces filtres.</p>
       {% else %}
         <ul class="atlas-neighbors" aria-label="Films reliés à {{ pivot.titre }}">
           {% for film in neighbors %}
             {% set media = demo_media_for(film) %}
-            <li>
+            {% set film_year = film.annee if (film.annee is integer and film.annee is not sameas true and film.annee is not sameas false) else none %}
+            <li
+              id="atlas-neighbor-{{ loop.index }}"
+              data-chronology-role="neighbor"
+              data-chronology-key="neighbor:{{ loop.index0 }}:{{ film.id }}"
+              data-chronology-title="{{ film.titre }}"
+              data-chronology-year="{{ film_year if film_year is not none else '' }}"
+            >
               <div class="atlas-neighbor-poster">{{ poster_image(film, media, '58px') }}</div>
               <div class="atlas-neighbor-main">
                 <h4><a href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.explorer', **query)) }}">{{ film.titre }}</a></h4>
-                <p>{{ film.annee }} · {{ film.realisateur }}{% if metadata[film.id].country %} · {{ metadata[film.id].country }}{% endif %}{% if metadata[film.id].runtime %} · {{ metadata[film.id].runtime }} min{% endif %}</p>
+                <p>{{ film.annee if film.annee is not none else 'Année non renseignée' }} · {{ film.realisateur }}{% if metadata[film.id].country %} · {{ metadata[film.id].country }}{% endif %}{% if metadata[film.id].runtime %} · {{ metadata[film.id].runtime }} min{% endif %}</p>
                 <p class="atlas-neighbor-reason">{{ relationship[0] }} · {{ relationship[1] }}</p>
                 {% if stock[film.id] %}<p class="director-available">Disponible au prêt{% if query.get('support') %} en {{ supports[query.support] }}{% endif %}</p>{% endif %}
                 <a class="atlas-repivot" href="{{ url_for('pages.explorer', **dict(query, pivot=film.id, via=None, offset=None)) }}#liens-de-film">Explorer ses liens<span class="visually-hidden"> autour de {{ film.titre }}</span></a>
@@ -55,3 +130,4 @@
     </div>
   </div>
 </section>
+<script src="{{ url_for('static', filename='atlas-chronology.js') }}" defer></script>

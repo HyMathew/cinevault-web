@@ -1,0 +1,19 @@
+{
+  "package": "d3",
+  "version": "7.9.2",
+  "license": "ISC",
+  "gitHead": "db118c93a429e82b83f091dbaa18fd0a82c06130",
+  "registry": "https://registry.npmjs.org/d3/7.9.2",
+  "tarball": "https://registry.npmjs.org/d3/-/d3-7.9.2.tgz",
+  "integrity": "sha512-ZKb/mONPVKzaO5UlcWcwN8bS4ezvQaYu+bsou+XgNABdGC800kwH651ADTbbTxMPHW13UlvbQafdmJQDk1w7Mg==",
+  "files": {
+    "d3.min.js": {
+      "sha256": "912111098ea99503a6f4967361d2bbdc9dbf58cf9c678c8e27e5b02d1a07f0c1",
+      "bytes": 280622
+    },
+    "LICENSE": {
+      "sha256": "2a6d2d5f32ba0b755ddbc1c833f766e30cdbe6ebe9a6d4e3e24427721f0b63d3",
+      "bytes": 731
+    }
+  }
+}

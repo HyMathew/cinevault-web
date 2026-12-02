@@ -15,9 +15,7 @@
   const faceButtons = [...dialog.querySelectorAll("[data-case-face]")];
   const zoomButtons = [...dialog.querySelectorAll("[data-case-zoom]")];
   const fields = [...dialog.querySelectorAll("[data-case-field]")];
-  const detailRows = [...dialog.querySelectorAll(".edition-case-details > div")].filter(
-    row => row.querySelector("[data-case-field]")
-  );
+  const metadata = dialog.querySelector(".edition-case-details");
   const motionVendorUrl = dialog.dataset.motionVendor;
   const motionModuleUrl = dialog.dataset.motionModule;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -127,7 +125,7 @@
           gsap,
           caseCue,
           title,
-          rows: detailRows,
+          metadata,
           onStateChange: state => {
             if (state === "running") dialog.dataset.editionCue = "active";
             else delete dialog.dataset.editionCue;

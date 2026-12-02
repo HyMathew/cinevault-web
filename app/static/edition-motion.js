@@ -1,12 +1,13 @@
-export function createEditionMotion({ gsap, caseCue, title, rows = [], onStateChange } = {}) {
+export function createEditionMotion({ gsap, caseCue, title, metadata, onStateChange } = {}) {
   let activeTimeline = null;
+  const targets = [caseCue, title, metadata].filter(Boolean);
 
   function cancel() {
     if (!activeTimeline) return;
     const timeline = activeTimeline;
     activeTimeline = null;
     timeline.revert();
-    for (const element of [caseCue, title, ...rows]) {
+    for (const element of targets) {
       if (element.getAttribute("style") === "") element.removeAttribute("style");
     }
     onStateChange?.("idle");
@@ -49,11 +50,11 @@ export function createEditionMotion({ gsap, caseCue, title, rows = [], onStateCh
       0.015
     );
 
-    if (rows.length) {
+    if (metadata) {
       timeline.fromTo(
-        rows,
+        metadata,
         { x: dir * 5, opacity: 0.78 },
-        { x: 0, opacity: 1, duration: 0.18, stagger: 0.016, ease: "power2.out" },
+        { x: 0, opacity: 1, duration: 0.26, ease: "power2.out" },
         0.025
       );
     }

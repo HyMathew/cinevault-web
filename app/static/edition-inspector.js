@@ -81,6 +81,7 @@
     const template = stage.querySelector("[data-case-poster]");
     if (!template) return;
     const image = template.content.firstElementChild.cloneNode();
+    image.draggable = false;
     image.addEventListener("error", () => image.remove(), { once: true });
     template.replaceWith(image);
   }

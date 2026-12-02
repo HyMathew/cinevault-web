@@ -22,6 +22,7 @@
 .scan-matches li { border-block-start: 1px solid var(--control-border); padding-block: .65rem; }
 .scan-matches p { margin: .15rem 0; }
 .scan-camera video { max-inline-size: min(100%, 28rem); max-block-size: 22rem; }
+.scan-camera[hidden], .scan-camera [data-camera-stop][hidden] { display: none; }
 .scan-label {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(7.25rem, 32%);

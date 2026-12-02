@@ -15,6 +15,7 @@
   let loading;
 
   function stop(message = "") {
+    const restoreFocus = Boolean(message) && document.activeElement === stopButton;
     generation += 1;
     clearTimeout(timer);
     controls?.stop();
@@ -26,6 +27,7 @@
     stopButton.hidden = true;
     start.disabled = false;
     status.textContent = message;
+    if (restoreFocus) start.focus();
   }
 
   function accept(value, current) {

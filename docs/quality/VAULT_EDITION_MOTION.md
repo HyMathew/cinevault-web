@@ -104,8 +104,10 @@ Le [banc de mesure](../../lab/antigravity/vault-cue-motion-measurement/measure.p
 | Firefox / 390 | 1,00 → 7,55 ms | 9,00 → 9,00 ms | 291,55 ms |
 | Firefox / 1440 | 1,00 → 6,55 ms | 9,00 → 10,00 ms | 289,00 ms |
 
-Le mouvement réduit n’a déclenché aucune animation ni demande de bibliothèque. Chromium n’a enregistré aucune longue tâche. Firefox ne fournit pas cette mesure dans ce banc. Les 5 à 8 ms supplémentaires côté DOM en mouvement normal restent dans la première frame locale dans la plupart des essais. Le titre reste lisible et le sélecteur conserve le focus. Une mesure CPU contrainte et un appareil physique restent à couvrir.
+Le mouvement réduit n’a déclenché aucune animation ni demande de bibliothèque. Chromium n’a enregistré aucune longue tâche dans le comparatif initial. Firefox ne fournit pas cette mesure dans ce banc. Les 5 à 8 ms supplémentaires côté DOM en mouvement normal restent dans la première frame locale dans la plupart des essais. Le titre reste lisible et le sélecteur conserve le focus.
 
-Le registre de modules du navigateur peut mémoriser l’échec d’un import ESM pendant toute la durée d’un document : l’inspecteur natif reste fonctionnel et un rechargement permet une nouvelle tentative. Les mesures locales ne garantissent ni 60 FPS universels ni la latence sur un appareil physique. WebKit et la revue artistique humaine restent des validations distinctes.
+Le Web `eff8ed1` et l’API `95b49de` ont servi au rejeu de 41 cycles de clavier par moteur dans Chromium avec CPU ×4 et WebKit 26.6. Aucun tween ciblé ne reste après les cycles de changement, fermeture, zoom et réduction du mouvement. WebKit a aussi exécuté 40 gestes isolés à 390 et 1440 px, avec les deux préférences. Son p95 d’intervalle entre frames atteint 39 ms. La série Chromium ×4, instrumentée sous charge concurrente, relève un p95 de 122,5 ms et une hausse de mémoire JavaScript après GC, de 2,50 à 2,92 Mo. Le dossier local `plan/vault-motion-workflows.md` porte la méthode, les reçus et la qualification encore nécessaire.
+
+Le registre de modules du navigateur peut mémoriser l’échec d’un import ESM pendant toute la durée d’un document. L’inspecteur natif reste fonctionnel et un rechargement permet une nouvelle tentative. La stabilité sous charge, la mesure sur appareil physique et la revue artistique humaine restent à qualifier.
 
 Références : [Mouvement · CineVault Magnum Opus](../design/MOTION_SYSTEM.md) · [Contrôles de sécurité](DELIVERY_SECURITY_CHECKS.md).

@@ -26,6 +26,6 @@ Les durées concernent des effets d’interface, indépendants du temps réseau 
 
 ## Calage physique d’édition et repères temporels
 
-Le boîtier conserve la rotation native, le zoom et la vue à plat. Le changement d’édition synchronise immédiatement les données, puis une timeline GSAP cœur de 280 ms au maximum coordonne le calage de l’objet, le titre et les propriétés d’édition. Le sélecteur focalisé reste immobile. Chaque nouveau geste annule et restaure les styles précédents ; la préférence mouvement réduit supprime la timeline. La bibliothèque n’est demandée qu’à l’ouverture d’un inspecteur multi-éditions. [Contrat et repli](../quality/VAULT_EDITION_MOTION.md).
+Le boîtier conserve la rotation native, le zoom et la vue à plat. Le changement d’édition synchronise immédiatement les données, puis une timeline GSAP cœur de 285 ms au maximum coordonne le calage de l’objet, le titre et les propriétés d’édition. Le sélecteur focalisé reste immobile. Chaque nouveau geste annule le calage en cours et restaure les styles précédents. La préférence mouvement réduit supprime la timeline. La bibliothèque est demandée à l’ouverture d’un inspecteur multi-éditions lorsque le mouvement est autorisé. [Contrat et repli](../quality/VAULT_EDITION_MOTION.md)
 
 L’Atlas emploie D3 pour l’échelle linéaire, les jointures et la géométrie, sans boucle d’animation. Les repères sont accessibles par clavier et forme, avec une liste native persistante. [Chronologie](../quality/ATLAS_CHRONOLOGY.md).

@@ -164,6 +164,48 @@ def _copy(value):
     ) and ("edition_id" not in value or _text(value["edition_id"]))
 
 
+def public_dossier(value, movie_id):
+    """Validate the atomic public projection before assigning stock to editions."""
+    if (
+        not _movie(value)
+        or value["id"] != movie_id
+        or not _fields(
+            value,
+            related=lambda items: isinstance(items, list) and len(items) <= 4,
+            copies=_array(_copy),
+            availability=lambda stock: _fields(
+                stock,
+                movie_id=_text,
+                total=_integer,
+                loaned=_integer,
+                free=_integer,
+                reserved=_integer,
+                available=_integer,
+                free_copy_ids=_array(_text),
+            ),
+        )
+    ):
+        return False
+    copies = {copy["id"]: copy for copy in value["copies"]}
+    editions = {edition["id"]: edition["support"] for edition in value.get("editions", [])}
+    stock = value["availability"]
+    free = set(stock["free_copy_ids"])
+    return (
+        stock["movie_id"] == movie_id
+        and len(copies) == stock["total"] == len(value["copies"])
+        and all(
+            copy["movie_id"] == movie_id
+            and (not copy.get("edition_id") or editions.get(copy["edition_id"]) == copy["support"])
+            for copy in copies.values()
+        )
+        and len(free) == stock["free"] == len(stock["free_copy_ids"])
+        and free <= copies.keys()
+        and all(copies[identity]["condition"] != "damaged" for identity in free)
+        and stock["free"] + stock["loaned"] <= stock["total"]
+        and stock["available"] == max(0, stock["free"] - stock["reserved"])
+    )
+
+
 def _profile(value):
     return _fields(
         value, id=_text, username=_text, display_name=_text, role=_text, enabled=_boolean

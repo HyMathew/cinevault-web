@@ -11,7 +11,13 @@ import requests
 from flask import has_request_context, request
 
 from .forms import SUPPORTS
-from .response_contracts import _text, allows_no_content, related_movies, valid_response
+from .response_contracts import (
+    _text,
+    allows_no_content,
+    public_dossier,
+    related_movies,
+    valid_response,
+)
 from .telemetry import record_api_request_id
 
 
@@ -142,14 +148,25 @@ class APIClient:
     def get(self, film_id, *, include_related=False):
         try:
             if self.enterprise:
-                movie = self._public_movie(film_id, include_related=include_related)
-                copies = self.copies(film_id)
+                dossier = self._public_dossier(film_id) if include_related else None
+                if dossier is not None:
+                    movie, copies, availability = (
+                        dossier,
+                        dossier["copies"],
+                        dossier["availability"],
+                    )
+                else:
+                    movie = self._public_movie(film_id, include_related=include_related)
+                    copies = self.copies(film_id)
+                    # The older API exposes separate snapshots. Only the aggregate stock is usable.
+                    availability = self.request(
+                        "GET", "/api/v1/availability", params={"movie_id": film_id}
+                    )
+                    availability = {k: v for k, v in availability.items() if k != "free_copy_ids"}
                 view = self.movie_view(movie, copies=copies)
                 if include_related:
                     view["related"] = related_movies(movie.get("related"), film_id)
-                view["availability"] = self._availability(
-                    film_id, copy_stock=include_related and bool(copies or view["editions"])
-                )
+                view["availability"] = availability
                 if view.get("external_source"):
                     view["poster"] = self.posters([film_id]).get(film_id)
                 return view
@@ -159,20 +176,17 @@ class APIClient:
                 return None
             raise
 
-    def _availability(self, film_id, *, copy_stock):
-        parameters = {"movie_id": film_id}
-        if copy_stock:
-            try:
-                return self.request(
-                    "GET", "/api/v1/availability", params={**parameters, "include": "copy-stock"}
-                )
-            except APIError as error:
-                if error.status != 422 or error.fields not in (
-                    {"movie_id": "Film requis."},
-                    {"include": "Projection inconnue."},
-                ):
-                    raise
-        return self.request("GET", "/api/v1/availability", params=parameters)
+    def _public_dossier(self, film_id):
+        path = "/api/v1/movies/" + quote(film_id, safe="")
+        try:
+            dossier = self.request("GET", path, params={"include": "dossier"})
+        except APIError as error:
+            if error.status == 422 and error.fields == {"include": "Projection inconnue."}:
+                return None
+            raise
+        if not public_dossier(dossier, film_id):
+            raise APIError(503, "Réponse invalide du service de données.")
+        return dossier
 
     def _public_movie(self, film_id, *, include_related=False):
         path = "/api/v1/movies/" + quote(film_id, safe="")

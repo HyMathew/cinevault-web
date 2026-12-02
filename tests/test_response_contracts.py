@@ -124,7 +124,8 @@ def transport(monkeypatch, responses):
     def send(method, url, **kwargs):
         key = (method, url.removeprefix("http://offline.invalid"))
         calls.append(key)
-        status, value = responses[key]
+        projected = (*key, dict(kwargs.get("params") or {}).get("include"))
+        status, value = responses[projected] if projected in responses else responses[key]
         return Response(status, value)
 
     monkeypatch.setattr("requests.request", send)
@@ -313,6 +314,16 @@ def test_detail_projects_public_related_films_with_explicit_reasons(monkeypatch)
                         {**peer, "id": MOVIE["id"]},
                         {**peer, "id": "unrelated", "shared_genres": []},
                     ],
+                    "copies": [],
+                    "availability": {
+                        "movie_id": MOVIE["id"],
+                        "total": 0,
+                        "loaned": 0,
+                        "free": 0,
+                        "reserved": 0,
+                        "available": 0,
+                        "free_copy_ids": [],
+                    },
                 },
             ),
             ("GET", "/api/v1/copies"): (200, {"copies": []}),
@@ -331,6 +342,15 @@ def test_detail_with_an_old_api_can_render_without_the_related_projection(monkey
     transport(
         monkeypatch,
         {
+            ("GET", "/api/v1/movies/synthetic-movie", "dossier"): (
+                422,
+                {
+                    "error": {
+                        "message": "Données invalides.",
+                        "fields": {"include": "Projection inconnue."},
+                    }
+                },
+            ),
             ("GET", "/api/v1/movies/synthetic-movie"): (200, MOVIE),
             ("GET", "/api/v1/copies"): (200, {"copies": []}),
             ("GET", "/api/v1/availability"): (200, {"available": 0}),
@@ -341,15 +361,25 @@ def test_detail_with_an_old_api_can_render_without_the_related_projection(monkey
 
 
 @pytest.mark.parametrize("old_api", [False, True])
-def test_detail_requests_copy_stock_for_copies_without_an_edition(monkeypatch, old_api):
+def test_detail_uses_only_atomic_stock_for_copies_without_an_edition(monkeypatch, old_api):
     movie_id = MOVIE["id"]
     copy = {"movie_id": movie_id, "location": "", "_etag": '"version"'}
     copies = [
         {**copy, "id": "copy-bluray", "support": "blu-ray", "condition": "good"},
         {**copy, "id": "copy-dvd", "support": "dvd", "condition": "damaged"},
     ]
-    stock = {"total": 2, "free": 1, "available": 1, "reserved": 0}
-    projected = [(200, {**stock, "free_copy_ids": ["copy-bluray"]})]
+    stock = {
+        "movie_id": movie_id,
+        "total": 2,
+        "loaned": 0,
+        "free": 1,
+        "available": 1,
+        "reserved": 0,
+        "free_copy_ids": ["copy-bluray"],
+    }
+    projected = [
+        (200, {**MOVIE, "editions": [], "related": [], "copies": copies, "availability": stock})
+    ]
     if old_api:
         rejected = {
             "error": {
@@ -357,25 +387,91 @@ def test_detail_requests_copy_stock_for_copies_without_an_edition(monkeypatch, o
                 "fields": {"include": "Projection inconnue."},
             }
         }
-        projected = [(422, rejected), (200, stock)]
-    calls = catalogue_transport(
-        monkeypatch,
-        [
-            (200, {**MOVIE, "editions": []}),
-            (200, {"copies": copies}),
-            *projected,
-        ],
-    )
+        projected = [(422, rejected), (200, MOVIE), (200, {"copies": copies}), (200, stock)]
+    calls = catalogue_transport(monkeypatch, projected)
     page = web_client(True).get(f"/films/{movie_id}")
 
     assert page.status_code == 200
-    expected = [{"movie_id": movie_id, "include": "copy-stock"}]
+    expected = [{"include": "dossier"}]
     if old_api:
-        expected.append({"movie_id": movie_id})
-    assert [params for _, url, params in calls if url.endswith("/availability")] == expected
+        expected.extend([{"include": "related"}, {"movie_id": movie_id}, {"movie_id": movie_id}])
+    assert [params for _, _, params in calls] == expected
     blu_ray, dvd = page.text.split('aria-labelledby="edition-dvd"', 1)
     assert ("À vérifier" if old_api else "Disponible en rayon") in blu_ray
     assert "Indisponible · abîmé" in dvd
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "damaged_is_free",
+        "wrong_movie",
+        "wrong_support",
+        "duplicate_copy",
+        "missing_free_copy",
+        "wrong_count",
+        "wrong_fifo",
+        "missing_projection",
+    ],
+)
+def test_dossier_rejects_inconsistent_projection_without_retry(monkeypatch, defect):
+    movie_id = MOVIE["id"]
+    edition = {"id": "edition-a", "label": "Édition A", "support": "dvd"}
+    copy = {
+        "id": "copy-a",
+        "movie_id": movie_id,
+        "location": "",
+        "_etag": '"version"',
+        "support": "dvd",
+        "condition": "good",
+        "edition_id": edition["id"],
+    }
+    stock = {
+        "movie_id": movie_id,
+        "total": 1,
+        "loaned": 0,
+        "free": 1,
+        "available": 1,
+        "reserved": 0,
+        "free_copy_ids": [copy["id"]],
+    }
+    dossier = {
+        **MOVIE,
+        "editions": [edition],
+        "related": [],
+        "copies": [copy],
+        "availability": stock,
+    }
+    if defect == "damaged_is_free":
+        copy["condition"] = "damaged"
+    elif defect == "wrong_movie":
+        copy["movie_id"] = "another-film"
+    elif defect == "wrong_support":
+        copy["support"] = "blu-ray"
+    elif defect == "duplicate_copy":
+        dossier["copies"].append(copy)
+    elif defect == "missing_free_copy":
+        stock["free_copy_ids"] = ["absent-copy"]
+    elif defect == "wrong_count":
+        stock["loaned"] = 1
+    elif defect == "wrong_fifo":
+        stock["reserved"] = 1
+    else:
+        dossier.pop("copies")
+    calls = catalogue_transport(monkeypatch, [(200, dossier)])
+    assert web_client(True).get(f"/films/{movie_id}").status_code == 503
+    assert len(calls) == 1 and calls[0][2] == {"include": "dossier"}
+
+
+def test_dossier_does_not_retry_unrelated_validation_error(monkeypatch):
+    calls = catalogue_transport(
+        monkeypatch,
+        [(422, {"error": {"message": "Film invalide.", "fields": {"movie_id": "Film requis."}}})],
+    )
+    api = APIClient("http://offline.invalid", enterprise=True)
+    with pytest.raises(APIError) as error:
+        api.get(MOVIE["id"], include_related=True)
+    assert error.value.status == 422 and len(calls) == 1
 
 
 def test_malformed_creation_preserves_fields_and_never_replays_post(monkeypatch):

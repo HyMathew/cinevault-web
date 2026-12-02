@@ -4,7 +4,7 @@ Le mouvement sert la continuité entre un choix, son résultat et le retour. Le 
 
 | Niveau | Interaction | Mouvement | Repli |
 | --- | --- | --- | --- |
-| Fonctionnel | Survol des boîtiers et ouverture de la recherche | 150 à 190 ms. Déplacement de 3 px pour les boîtiers, légère translation et opacité pour le dialogue. | Styles natifs, focus et contrôles inchangés. Le survol est limité aux pointeurs qui le prennent en charge. |
+| Fonctionnel | Survol des boîtiers et ouverture de la recherche | 150 à 190 ms. Déplacement de 3 px pour les boîtiers, translation de 9 px pour le dialogue, dont le champ reste visible dès la première image. | Styles natifs, focus et contrôles inchangés. Le survol est limité aux pointeurs qui le prennent en charge. |
 | Cinématique | Changement de film au Spotlight | Le titre répond au geste. Les métadonnées suivent à 38 ms et les actions à 67 ms. Le photogramme apparaît à son décodage par un effet de 265 ms. Chaque piste utilise la même courbe `cubic-bezier(.21,.72,.27,1)`. | Clavier et mouvement réduit affichent la sélection sans animation. Les liens GET produisent le même résultat et gardent l’historique natif. |
 | Signature | Catalogue vers fiche et retour | 360 ms, position et dimensions de la même affiche entre deux documents. Courbe `cubic-bezier(.21,.72,.27,1)`. | Navigation HTML normale sur moteurs incompatibles, image non prête, mouvement réduit ou destinations hors du couple catalogue et fiche. |
 
@@ -17,6 +17,8 @@ Quand le navigateur retrouve la connexion, la sélection courante peut reprendre
 La transition affiche nomme une seule image, après validation du couple de routes et de l’origine. Le nom temporaire est retiré à la fin de la transition pour permettre une nouvelle navigation et un retour par historique. L’image n’est jamais attendue pour envoyer la requête de navigation.
 
 Le navigateur reçoit la règle d’activation dans le document initial du catalogue et de la fiche. L’en-tête CSP autorise le hachage de cette seule règle sur ces routes. Les styles qui pilotent le mouvement restent dans la feuille dédiée.
+
+La recherche rapide rend le dialogue opaque dès son ouverture et déplace seulement sa surface. Au clavier, le champ reçoit immédiatement le focus et Échap le rend au déclencheur. La fermeture et la saisie suivante invalident les réponses en cours. Le mode de mouvement réduit ouvre le dialogue sans translation.
 
 ## Arbitrage
 

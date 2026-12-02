@@ -13,7 +13,7 @@
 }
 .director-directory .directory-summary {
   display: grid;
-  grid-template-columns: minmax(min(6.8rem, 39%), 1fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
   align-items: center;
   gap: .25rem .7rem;
   min-height: 2.75rem;
@@ -120,6 +120,9 @@
   }
   .directory-identity { grid-column: auto; }
   .directory-edit { justify-content: start; }
+}
+@media (max-width: 360px) {
+  .director-directory .directory-summary { column-gap: .45rem; }
 }
 @media (max-width: 600px) {
   [data-edition="signature"].management-context .directory-filters { gap: .65rem; }

@@ -11,7 +11,7 @@
     {% if has_poster %}<div class="cinema-poster detail-poster movie-poster" data-director-poster="{{ film.id }}">{{ poster_image(film, media, '(max-width: 600px) 104px, 208px', 'Affiche de ' ~ film.titre, eager=true) }}</div>{% endif %}
     <div class="film-heading-copy">
       <h1>{{ film.titre }}</h1>
-      <p class="lead">Réalisé par {{ film.realisateur }} · {{ film.annee }}{% if media and media.runtime %} · {{ media.runtime }} min{% endif %}{% if media and media.country %} · {{ media.country }}{% endif %}{% if film.genres %} · {{ film.genres|join(' · ') }}{% endif %}</p>
+      <p class="lead">Réalisé par {{ film.realisateur }} · {{ film.annee }}{% if media and media.runtime %} · {{ media.runtime }} min (démo){% endif %}{% if media and media.country %} · {{ media.country }}{% endif %}{% if film.genres %} · {{ film.genres|join(' · ') }}{% endif %}</p>
     </div>
   </header>
   <div class="film-overview">

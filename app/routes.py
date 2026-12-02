@@ -38,7 +38,9 @@ ATLAS_QUERY_KEYS = {
     "country",
     "duration",
 }
-SCREENING_QUERY_KEYS = {"genre", "support", "duration", "year", "decade", "available"}
+SCREENING_QUERY_KEYS = {"genre", "support", "duration", "year", "decade", "available", "offset"}
+SCREENING_PAGE_SIZE = 24
+MAX_CATALOGUE_OFFSET = 10_000
 PROGRAMME_QUERY_KEYS = {"first", "second", "intermission"}
 INTERMISSION_CHOICES = (0, 5, 10, 15, 20)
 CATALOGUE_QUERY_KEYS = {
@@ -309,6 +311,12 @@ def screening():
     ):
         abort(422)
     query = {key: value for key, value in request.args.items() if value}
+    offset_value = query.pop("offset", "0")
+    if not re.fullmatch(r"[0-9]{1,5}", offset_value) or int(offset_value) > MAX_CATALOGUE_OFFSET:
+        abort(422)
+    offset = int(offset_value)
+    if offset and not query:
+        abort(422)
     duration = query.get("duration")
     available = query.get("available")
     support = query.get("support")
@@ -327,14 +335,17 @@ def screening():
         abort(422)
     matches = []
     unknown_duration = 0
-    overview_complete = True
     stock = {}
+    runtimes = {}
+    previous_offset = next_offset = None
+    range_end = total = 0
     if query:
         result = api().search(
             include_availability=True,
             include_posters=True,
             sort="-year",
-            limit=100,
+            limit=SCREENING_PAGE_SIZE,
+            offset=offset,
             **({"include_availability_by_support": True} if support else {}),
             **{
                 key: value
@@ -342,28 +353,39 @@ def screening():
                 if key in ("genre", "support", "year", "decade")
             },
         )
-        overview_complete = result["total"] <= result["limit"]
+        total = result["total"]
+        range_end = min(total, offset + len(result["films"]))
+        following = offset + SCREENING_PAGE_SIZE
+        if offset:
+            last_page = ((max(total, 1) - 1) // SCREENING_PAGE_SIZE) * SCREENING_PAGE_SIZE
+            previous_offset = max(0, min(offset - SCREENING_PAGE_SIZE, last_page))
+        if following < total and following <= MAX_CATALOGUE_OFFSET:
+            next_offset = following
         artwork = current_app.jinja_env.globals["demo_media_for"]
         stock = availability_for(result["films"], support)
         for film in result["films"]:
             if available and not stock[film["id"]]:
                 continue
-            media = artwork(film)
-            runtime = media.get("runtime") if media else None
-            if duration and (type(runtime) is not int or runtime < 1):
+            runtime = metadata_for(film, artwork)["runtime"]
+            if duration and runtime is None:
                 unknown_duration += 1
                 continue
             if not duration or runtime <= int(duration):
                 matches.append(film)
+                runtimes[film["id"]] = runtime
     return render_template(
         "final_screening.html",
         query=query,
-        matches=matches[:12],
-        match_count=len(matches),
+        matches=matches,
         stock=stock,
+        runtimes=runtimes,
         unknown_stock=any(count is None for count in stock.values()),
         unknown_duration=unknown_duration,
-        overview_complete=overview_complete,
+        offset=offset,
+        previous_offset=previous_offset,
+        next_offset=next_offset,
+        range_end=range_end,
+        total=total,
     )
 
 
@@ -557,6 +579,8 @@ def detail(film_id):
             )
         elif target.path == catalogue_url and dict(pairs).get("view") == "manage":
             anchor_is_valid = target.fragment in ("", "catalogue-results")
+        elif target.path == url_for("pages.screening"):
+            anchor_is_valid = target.fragment in ("", "screening-results")
         elif enterprise() and target.path == catalogue_url:
             anchor_is_valid = target.fragment in ("", f"catalogue-film-{film_id}")
         else:

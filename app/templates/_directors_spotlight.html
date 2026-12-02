@@ -14,7 +14,7 @@
         <p class="spotlight-edition">À l’affiche</p>
         <h1 id="cinema-feature-title">{{ film.titre if film else 'Le cinéma se prête.' }}</h1>
         {% if film %}
-          <p class="cinema-metadata"><span>{{ film.annee }}</span><span>{{ film.realisateur }}</span>{% if media and media.runtime %}<span>{{ media.runtime }} min</span>{% endif %}</p>
+          <p class="cinema-metadata"><span>{{ film.annee }}</span><span>{{ film.realisateur }}</span>{% if media and media.runtime %}<span>{{ media.runtime }} min (démo)</span>{% endif %}</p>
         {% endif %}
       </div>
       <div class="spotlight-note">

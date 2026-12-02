@@ -348,16 +348,59 @@ def test_screening_skips_unknown_duration_and_reads_public_stock(accounts, monke
     assert page.status_code == 200
     assert b"12 min sur 20 min" in page.data and b"1 film pour cette" in page.data
     assert b"Duree inconnue" not in page.data and b">Reserve<" not in page.data
-    assert "1 exemplaire libre en Blu-ray" in page.text
+    assert "Jusqu’à 1 prêt possible en Blu-ray" in page.text
     assert "DVD seulement" not in page.text and "Sans stock par support" not in page.text
     assert "disponibilité inconnue" in page.text
     assert api.search.call_args.kwargs["support"] == "blu-ray"
     assert api.search.call_args.kwargs["include_availability_by_support"] is True
     page = client.get("/explorer?available=1&support=blu-ray")
-    assert "Disponible au prêt en Blu-ray" in page.text
+    assert "Prêt possible en Blu-ray" in page.text
     assert "DVD seulement" not in page.text and "Sans stock par support" not in page.text
     assert client.get("/seance?available=2").status_code == 422
     assert client.get("/seance?duration=90&duration=120").status_code == 422
+
+
+def test_screening_pages_candidates_even_when_current_page_has_no_matches(accounts, monkeypatch):
+    client, api = accounts
+    film = {**FILM, "id": "candidate", "titre": "Une durée courte", "genres": [],
+            "available_count": 1, "availability_by_support": {"blu-ray": 1}}
+    reject = {**film, "id": "unavailable", "available_count": 0,
+              "availability_by_support": {"blu-ray": 0}}
+    api.search.side_effect = lambda **kwargs: {
+        "films": [film] if kwargs["offset"] == 120 else [reject] * kwargs["limit"],
+        "offset": kwargs["offset"], "limit": kwargs["limit"], "total": 121,
+    }
+    monkeypatch.setitem(client.application.jinja_env.globals, "demo_media_for",
+                        lambda row: {"runtime": 15})
+    params = {"duration": "20", "support": "blu-ray", "available": "1"}
+    first = client.get("/seance", query_string=params)
+    assert first.status_code == 200 and "0 films pour cette séance sur cette page" in first.text
+    assert "Aucun film de cette page ne répond aux critères" in first.text
+    assert "offset=24#screening-results" in first.text
+    later = client.get("/seance", query_string={**params, "offset": "120"})
+    assert later.status_code == 200 and "1 film pour cette séance sur cette page" in later.text
+    assert "Une durée courte" in later.text and "Genre non renseigné" in later.text
+    assert "Jusqu’à 1 prêt possible en Blu-ray" in later.text
+    assert "121 à 121 sur 121" in later.text and "offset=96#screening-results" in later.text
+    assert "Page suivante" not in later.text
+    assert api.search.call_args.kwargs["offset"] == 120
+    assert client.get("/seance?offset=24").status_code == 422
+    for bad in ("-1", "10001", "200000", "1.5"):
+        assert client.get("/seance", query_string={**params, "offset": bad}).status_code == 422
+
+
+def test_screening_explains_unavailable_and_unknown_support_without_availability_filter(accounts):
+    client, api = accounts
+    unavailable = {**FILM, "id": "unavailable", "titre": "Pas de Blu-ray libre",
+                   "available_count": 1, "availability_by_support": {"blu-ray": 0}}
+    unknown = {**FILM, "id": "unknown", "titre": "Projection absente", "genres": []}
+    api.search.return_value = {"films": [unavailable, unknown], "total": 2, "limit": 24, "offset": 0}
+    page = client.get("/seance?support=blu-ray")
+    assert page.status_code == 200
+    assert "Aucun prêt possible en Blu-ray" in page.text
+    assert "Disponibilité inconnue" in page.text
+    assert "Genre non renseigné" in page.text
+    assert "Non renseigné min" not in page.text
 
 
 def test_detail_keeps_discovery_return_local_with_known_filters(accounts):
@@ -369,6 +412,9 @@ def test_detail_keeps_discovery_return_local_with_known_filters(accounts):
     assert b'href="/explorer?decade=1900&amp;genre=Drame"' in atlas.data
     selection = client.get("/films/film-id", query_string={"return_to": "/seance?duration=20"})
     assert b'href="/seance?duration=20"' in selection.data
+    selection = client.get("/films/film-id", query_string={
+        "return_to": "/seance?duration=20&offset=120#screening-results"})
+    assert b'href="/seance?duration=20&amp;offset=120#screening-results"' in selection.data
     for target in (
         "//example.org/explorer",
         "/explorer?view=manage",

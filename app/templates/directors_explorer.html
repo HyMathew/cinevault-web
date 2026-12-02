@@ -78,8 +78,8 @@
               <div class="cinema-poster">{{ poster_image(film, demo_media_for(film), '(max-width: 700px) 43vw, 170px') }}</div>
               <div class="cinema-card-copy">
                 <h4><a class="cinema-card-link" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.explorer', **query)) }}">{{ film.titre }}</a></h4>
-                <p>{{ film.annee }} <span>{{ film.realisateur }}</span>{% if metadata[film.id].country %} · {{ metadata[film.id].country }}{% endif %}{% if metadata[film.id].runtime %} · {{ metadata[film.id].runtime }} min{% endif %}</p>
-                {% if stock[film.id] %}<p class="director-available">Disponible au prêt{% if query.get('support') %} en {{ supports[query.support] }}{% endif %}</p>{% endif %}
+                <p>{{ film.annee }} <span>{{ film.realisateur }}</span>{% if metadata[film.id].country %} · {{ metadata[film.id].country }}{% endif %}{% if metadata[film.id].runtime %} · {{ metadata[film.id].runtime }} min (démo){% endif %}</p>
+                {% if stock[film.id] %}<p class="director-available">{% if query.get('support') %}Prêt possible en {{ supports[query.support] }}{% else %}Disponible au prêt{% endif %}</p>{% endif %}
                 <a class="atlas-repivot" href="{{ url_for('pages.explorer', **dict(query, pivot=film.id, via=None, offset=None)) }}#liens-de-film">Explorer ses liens<span class="visually-hidden"> autour de {{ film.titre }}</span></a>
               </div>
             </li>

@@ -118,9 +118,9 @@
               <div class="atlas-neighbor-poster">{{ poster_image(film, media, '58px') }}</div>
               <div class="atlas-neighbor-main">
                 <h4><a href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.explorer', **query)) }}">{{ film.titre }}</a></h4>
-                <p>{{ film.annee if film.annee is not none else 'Année non renseignée' }} · {{ film.realisateur }}{% if metadata[film.id].country %} · {{ metadata[film.id].country }}{% endif %}{% if metadata[film.id].runtime %} · {{ metadata[film.id].runtime }} min{% endif %}</p>
+                <p>{{ film.annee if film.annee is not none else 'Année non renseignée' }} · {{ film.realisateur }}{% if metadata[film.id].country %} · {{ metadata[film.id].country }}{% endif %}{% if metadata[film.id].runtime %} · {{ metadata[film.id].runtime }} min (démo){% endif %}</p>
                 <p class="atlas-neighbor-reason">{{ relationship[0] }} · {{ relationship[1] }}</p>
-                {% if stock[film.id] %}<p class="director-available">Disponible au prêt{% if query.get('support') %} en {{ supports[query.support] }}{% endif %}</p>{% endif %}
+                {% if stock[film.id] %}<p class="director-available">{% if query.get('support') %}Prêt possible en {{ supports[query.support] }}{% else %}Disponible au prêt{% endif %}</p>{% endif %}
                 <a class="atlas-repivot" href="{{ url_for('pages.explorer', **dict(query, pivot=film.id, via=None, offset=None)) }}#liens-de-film">Explorer ses liens<span class="visually-hidden"> autour de {{ film.titre }}</span></a>
               </div>
             </li>

@@ -12,7 +12,7 @@
       <a href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a>
     </div>
   </header>
-  <form class="screening-form" method="get">
+  <form class="screening-form" method="get" action="{{ url_for('pages.screening', _anchor='screening-results') }}">
     <div><label for="screening-duration">Temps disponible</label><select name="duration" id="screening-duration">
       <option value="">Toute durée</option>
       {% for minutes in ('20','45','90','120') %}<option value="{{ minutes }}"{% if query.get('duration') == minutes %} selected{% endif %}>{{ minutes }} min maximum</option>{% endfor %}
@@ -29,29 +29,36 @@
   </form>
   {% if query %}
     <section class="screening-results" aria-labelledby="screening-results">
-      <h2 id="screening-results">{{ match_count }} film{{ 's' if match_count != 1 }} pour cette séance</h2>
-      {% if not overview_complete %}<p>Sélection calculée sur les 100 résultats les plus récents. Affinez le genre, l’année ou le support pour consulter plus précisément le fonds.</p>{% endif %}
-      {% if match_count > matches|length %}<p>Les {{ matches|length }} premiers films par année de sortie sont affichés.</p>{% endif %}
+      <h2 id="screening-results">{{ matches|length }} film{{ 's' if matches|length != 1 }} pour cette séance{% if previous_offset is not none or next_offset is not none %} sur cette page{% endif %}</h2>
+      {% if range_end > offset and (previous_offset is not none or next_offset is not none) %}<p>Films examinés dans le catalogue : {{ offset + 1 }} à {{ range_end }} sur {{ total }}.</p>{% endif %}
+      {% if query.get('support') %}<p>La file de réservation s’applique à tous les supports d’un film. Le nombre de prêts possibles dans le format choisi dépend de l’attribution des exemplaires.</p>{% endif %}
       {% if unknown_duration %}<p>{{ unknown_duration }} film{{ 's' if unknown_duration != 1 }} écarté{{ 's' if unknown_duration != 1 }} dont la durée n’est pas renseignée.</p>{% endif %}
       {% if query.get('available') and unknown_stock %}<p>Certains films ont une disponibilité inconnue et sont écartés de la sélection.</p>{% endif %}
       {% if matches %}
         <ul class="screening-programme">
           {% for film in matches %}
             {% set media = demo_media_for(film) %}
+            {% set runtime = runtimes[film.id] %}
             <li>
               <div class="cinema-poster">{{ poster_image(film, media, '(max-width: 540px) 96px, 138px') }}</div>
               <div>
-                <h3><a href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.screening', **query)) }}">{{ film.titre }}</a></h3>
-                <p>{{ film.annee }} · {{ film.realisateur }}{% if media and media.runtime %} · {{ media.runtime }} min (corpus de démonstration){% endif %}</p>
+                <h3><a href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.screening', _anchor='screening-results', **dict(query, offset=offset) if offset else query)) }}">{{ film.titre }}</a></h3>
+                <p>{{ film.annee }} · {{ film.realisateur }}{% if runtime is not none %} · {{ runtime }} min (corpus de démonstration){% endif %}</p>
                 <ul class="screening-reasons">
-                  {% if query.get('duration') %}<li>{{ media.runtime }} min sur {{ query.duration }} min</li>{% endif %}
-                  {% if query.get('genre') %}<li>Genre {{ query.genre }}</li>{% endif %}
+                  {% if query.get('duration') %}<li>{{ runtime }} min sur {{ query.duration }} min</li>{% endif %}
+                  {% if film.genres %}<li>{{ film.genres|join(' · ') }}</li>{% else %}<li>Genre non renseigné</li>{% endif %}
                   {% if query.get('year') %}<li>Sorti en {{ film.annee }}</li>{% endif %}
                   {% if query.get('decade') %}<li>Années {{ query.decade }}</li>{% endif %}
                   {% if query.get('support') %}<li>{{ supports[query.support] }} au catalogue</li>{% endif %}
                   {% set free = stock[film.id] %}
-                  {% if free %}
-                    <li>{{ free }} exemplaire{{ 's' if free != 1 }} libre{{ 's' if free != 1 }}{% if query.get('support') %} en {{ supports[query.support] }}{% endif %}</li>
+                  {% if free is none %}
+                    <li>Disponibilité inconnue</li>
+                  {% elif not free %}
+                    <li>Aucun prêt possible{% if query.get('support') %} en {{ supports[query.support] }}{% endif %}</li>
+                  {% elif query.get('support') %}
+                    <li>Jusqu’à {{ free }} prêt{{ 's' if free != 1 }} possible{{ 's' if free != 1 }} en {{ supports[query.support] }}</li>
+                  {% else %}
+                    <li>{{ free }} prêt{{ 's' if free != 1 }} possible{{ 's' if free != 1 }}</li>
                   {% endif %}
                 </ul>
               </div>
@@ -59,7 +66,17 @@
           {% endfor %}
         </ul>
       {% else %}
-        <p>Aucun film ne répond à l’ensemble des critères. Essayez une durée plus longue ou retirez un filtre.</p>
+        {% if next_offset is not none %}
+          <p>Aucun film de cette page ne répond aux critères. La page suivante permet de poursuivre la recherche.</p>
+        {% else %}
+          <p>Aucun film{% if previous_offset is not none %} sur cette page{% endif %} ne répond à l’ensemble des critères. Essayez une durée plus longue ou retirez un filtre.</p>
+        {% endif %}
+      {% endif %}
+      {% if previous_offset is not none or next_offset is not none %}
+        <nav class="actions pagination" aria-label="Pagination de la sélection">
+          {% if previous_offset is not none %}<a class="button secondary" href="{{ url_for('pages.screening', _anchor='screening-results', **dict(query, offset=previous_offset)) }}">Page précédente</a>{% endif %}
+          {% if next_offset is not none %}<a class="button primary" href="{{ url_for('pages.screening', _anchor='screening-results', **dict(query, offset=next_offset)) }}">Page suivante</a>{% endif %}
+        </nav>
       {% endif %}
     </section>
   {% endif %}

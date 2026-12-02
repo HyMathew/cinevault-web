@@ -414,8 +414,8 @@ body[data-edition="signature"] {
 @media (prefers-reduced-motion: no-preference) {
   .cinema-hero-title { animation: settle-caption 330ms cubic-bezier(.16,.84,.24,1) both; }
   @keyframes settle-caption { from { transform: translateY(7px); } to { transform: translateY(0); } }
-  @starting-style { .quick-search[open] { transform: translateY(9px); opacity: 0; } }
-  .quick-search[open] { transition: transform 150ms ease-out, opacity 150ms ease-out; }
+  @starting-style { .quick-search[open] { transform: translateY(9px); } }
+  .quick-search[open] { transition: transform 150ms ease-out; }
 }
 @media (max-width: 1020px) {
   [data-edition="signature"] .film-results--posters { grid-template-columns: repeat(4, minmax(0, 1fr)); }

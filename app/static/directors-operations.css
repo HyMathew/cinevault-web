@@ -87,8 +87,16 @@
 .directory-results > .pagination {
   gap: .5rem;
 }
-#accounts-results:target { scroll-margin-block-start: 6rem; }
-.management-context #accounts-results:focus-visible { outline: 2px solid #573e68; }
+.directory-results #accounts-results {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  scroll-margin-block-start: 6rem;
+}
+.management-context #accounts-results:focus-visible {
+  outline: 2px solid #573e68;
+  outline-offset: -2px;
+}
 .management-context [data-director-submit][aria-busy="true"] button[type="submit"],
 .management-context [data-director-submit][aria-busy="true"] button[aria-disabled="true"] {
   cursor: progress;

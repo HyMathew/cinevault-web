@@ -256,7 +256,8 @@ def test_screening_of_an_old_api_reports_unknown_support_availability(monkeypatc
     result = web_client(True).get("/seance?support=dvd&available=1")
     assert result.status_code == 200
     assert "Synthetic film" not in result.text and "disponibilité inconnue" in result.text
-    assert calls[1][2] == {"sort": "-year", "limit": 100, "support": "dvd"}
+    assert calls[0][2]["include"] == "availability-by-support"
+    assert calls[1][2] == {"sort": "-year", "limit": 24, "offset": 0, "support": "dvd"}
 
 
 @pytest.mark.parametrize(

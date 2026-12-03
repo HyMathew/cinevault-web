@@ -39,7 +39,7 @@
         </div>
       {% endif %}
       <nav class="menu-links" aria-label="Menu de navigation">
-        <div class="shell-menu-scroll">
+        <div class="shell-menu-scroll"{% if g.user %} tabindex="-1"{% endif %}>
           <div class="mobile-primary shell-menu-group">
             {% for href,label,current in primary %}{{ nav_link(href,label,current,'shell-menu-item') }}{% endfor %}
           </div>

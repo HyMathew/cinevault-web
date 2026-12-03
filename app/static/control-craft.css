@@ -333,7 +333,7 @@ body[data-edition="signature"] main input[type="file"] {
 .shell-menu-scroll + .shell-menu-actions { padding-block-start: .35rem; border-block-start: 1px solid var(--shell-stroke); }
 .shell-account-short { display: none; }
 
-@media (min-height: 360px) {
+@media (min-height: 300px) {
   .shell-menu[open] .shell-menu-panel--account {
     display: flex;
     flex-direction: column;

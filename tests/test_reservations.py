@@ -138,3 +138,74 @@ def test_film_detail_links_existing_own_loan_even_without_reservation(
     assert label.encode() in page.data
     assert "Demander un prêt".encode() not in page.data
     assert "Réserver ce film".encode() not in page.data
+
+
+@pytest.mark.parametrize(
+    ("role", "scope", "expected_order"),
+    [
+        (
+            "manager",
+            "all",
+            ("Deuxième mise à disposition", "Première mise à disposition", "Toujours en attente"),
+        ),
+        (
+            "admin",
+            "all",
+            ("Deuxième mise à disposition", "Première mise à disposition", "Toujours en attente"),
+        ),
+        (
+            "manager",
+            "mine",
+            ("Toujours en attente", "Deuxième mise à disposition", "Première mise à disposition"),
+        ),
+        (
+            "member",
+            "mine",
+            ("Toujours en attente", "Deuxième mise à disposition", "Première mise à disposition"),
+        ),
+    ],
+)
+def test_reservations_show_available_copies_first_only_in_the_management_view(
+    accounts, role, scope, expected_order
+):
+    client, api = accounts
+    client.set_cookie("cinevault_auth", TOKEN)
+    api.me.return_value = {**PROFILE, "role": role}
+    fixture(api)
+    films = dict(
+        zip(
+            ("unavailable", "ready-b", "ready-a"),
+            (
+                "Toujours en attente",
+                "Deuxième mise à disposition",
+                "Première mise à disposition",
+            ),
+            strict=True,
+        )
+    )
+    result = api.reservations.return_value
+    result.update(
+        reservations=[
+            {
+                **RESERVATION,
+                "id": reservation_id,
+                "movie_id": reservation_id,
+            }
+            for reservation_id in films
+        ],
+        movies={identity: {"id": identity, "title": title} for identity, title in films.items()},
+        positions={"unavailable": 2, "ready-b": 1, "ready-a": 1},
+        ready_ids=["ready-a", "ready-b"],
+        total=51,
+        offset=24,
+    )
+
+    page = client.get(f"/reservations?scope={scope}&status=waiting&offset=24")
+    assert page.status_code == 200 and page.headers["Cache-Control"] == "no-store"
+    html = page.get_data(as_text=True)
+    offsets = [html.index(f">{title}</a>") for title in expected_order]
+    assert offsets == sorted(offsets)
+    assert html.count("· Copie disponible") == (2 if scope == "all" else 0)
+    assert "offset=0" in html and "offset=48" in html
+    assert [row["id"] for row in result["reservations"]] == list(films)
+    api.reservations.assert_called_once_with(TOKEN, scope=scope, status="waiting", offset="24")

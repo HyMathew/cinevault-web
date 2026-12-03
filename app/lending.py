@@ -193,8 +193,18 @@ def cancel(loan_id):
 @signed_in
 def reservation_list():
     query = request.args.to_dict()
+    result = api().reservations(token(), **query)
+    managing = g.user["role"] in ("manager", "admin") and query.get("scope") != "mine"
+    reservations = result["reservations"]
+    if managing:
+        ready_ids = set(result["ready_ids"])
+        reservations = sorted(reservations, key=lambda row: row["id"] not in ready_ids)
     return render_template(
-        "reservation_list.html", result=api().reservations(token(), **query), query=query
+        "reservation_list.html",
+        result=result,
+        query=query,
+        managing=managing,
+        reservations=reservations,
     )
 
 

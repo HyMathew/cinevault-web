@@ -329,7 +329,36 @@ body[data-edition="signature"] main input[type="file"] {
 .shell-menu-group { display: grid; gap: .15rem; }
 .shell-menu-group + .shell-menu-group { padding-block-start: .35rem; border-block-start: 1px solid var(--shell-stroke); }
 .shell-menu-actions { align-items: start; }
+.shell-menu-scroll { display: grid; align-content: start; gap: .35rem; }
+.shell-menu-scroll + .shell-menu-actions { padding-block-start: .35rem; border-block-start: 1px solid var(--shell-stroke); }
 .shell-account-short { display: none; }
+
+@media (min-height: 360px) {
+  .shell-menu[open] .shell-menu-panel--account {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .shell-menu-panel--account .shell-menu-identity { flex: 0 0 auto; }
+
+  .shell-menu-panel--account .menu-links {
+    min-block-size: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .shell-menu-panel--account .shell-menu-scroll {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--shell-stroke) var(--shell-bg);
+  }
+
+  .shell-menu-panel--account .shell-menu-actions {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: .35rem;
+  }
+}
 
 [data-edition="signature"] .header .shell-menu .shell-menu-item {
   display: flex;

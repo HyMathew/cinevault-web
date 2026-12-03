@@ -28,7 +28,7 @@
       {% if g.user %}<span class="shell-account-full">Mon compte</span><span class="shell-account-short" aria-hidden="true">Compte</span>{% else %}<span>Menu</span>{% endif %}
       <span class="control-chevron" aria-hidden="true"></span>
     </summary>
-    <div class="shell-menu-panel" tabindex="-1">
+    <div class="shell-menu-panel{% if g.user %} shell-menu-panel--account{% endif %}" tabindex="-1">
       {% if g.user %}
         <div class="shell-menu-identity">
           <span class="shell-menu-monogram" aria-hidden="true">{{ (g.user.display_name or g.user.username or 'C')[0:1]|upper }}</span>
@@ -39,24 +39,28 @@
         </div>
       {% endif %}
       <nav class="menu-links" aria-label="Menu de navigation">
-        <div class="mobile-primary shell-menu-group">
-          {% for href,label,current in primary %}{{ nav_link(href,label,current,'shell-menu-item') }}{% endfor %}
+        <div class="shell-menu-scroll">
+          <div class="mobile-primary shell-menu-group">
+            {% for href,label,current in primary %}{{ nav_link(href,label,current,'shell-menu-item') }}{% endfor %}
+          </div>
+          {% if g.user %}
+            <div class="shell-menu-group shell-menu-destinations">
+              {% if management %}
+                {{ menu_link(url_for('scan.identify'),'Identifier un exemplaire','scan',request.blueprint == 'scan') }}
+                {{ menu_link(url_for('transfer.catalogue'),'Import / export','transfer',endpoint == 'transfer.catalogue') }}
+                {{ menu_link(url_for('pages.catalogue'),'Espace membre','frame') }}
+              {% else %}
+                {{ menu_link(url_for('pages.home'),'Accueil','home',endpoint == 'pages.home') }}
+                {{ menu_link(url_for('pages.screening'),'Une séance','frame',endpoint == 'pages.screening') }}
+                {{ menu_link(url_for('insights.discover'),'Découvrir','orbit',endpoint == 'insights.discover') }}
+                {{ menu_link(url_for('lending.loan_list',scope='mine'),'Emprunts','tray',endpoint == 'lending.loan_list') }}
+                {{ menu_link(url_for('lending.reservation_list',scope='mine'),'Réservations','tray',endpoint == 'lending.reservation_list') }}
+                {% if can_manage %}{{ menu_link(url_for('insights.dashboard',scope='all'),'CineVault Studio','studio') }}{% endif %}
+              {% endif %}
+            </div>
+          {% endif %}
         </div>
         {% if g.user %}
-          <div class="shell-menu-group shell-menu-destinations">
-            {% if management %}
-              {{ menu_link(url_for('scan.identify'),'Identifier un exemplaire','scan',request.blueprint == 'scan') }}
-              {{ menu_link(url_for('transfer.catalogue'),'Import / export','transfer',endpoint == 'transfer.catalogue') }}
-              {{ menu_link(url_for('pages.catalogue'),'Espace membre','frame') }}
-            {% else %}
-              {{ menu_link(url_for('pages.home'),'Accueil','home',endpoint == 'pages.home') }}
-              {{ menu_link(url_for('pages.screening'),'Une séance','frame',endpoint == 'pages.screening') }}
-              {{ menu_link(url_for('insights.discover'),'Découvrir','orbit',endpoint == 'insights.discover') }}
-              {{ menu_link(url_for('lending.loan_list',scope='mine'),'Emprunts','tray',endpoint == 'lending.loan_list') }}
-              {{ menu_link(url_for('lending.reservation_list',scope='mine'),'Réservations','tray',endpoint == 'lending.reservation_list') }}
-              {% if can_manage %}{{ menu_link(url_for('insights.dashboard',scope='all'),'CineVault Studio','studio') }}{% endif %}
-            {% endif %}
-          </div>
           <div class="shell-menu-group shell-menu-actions">
             {{ nav_link(url_for('accounts.profile'),'Mon profil',endpoint == 'accounts.profile','shell-menu-item shell-profile-link') }}
             <form method="post" action="{{ url_for('accounts.logout') }}">

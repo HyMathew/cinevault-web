@@ -69,5 +69,8 @@ Les commandes principales du catalogue et des formulaires ont une hauteur cible 
 | Compte et navigation | Le bouton suit le contexte. Dans le Studio, il reste sous les destinations du rail sur écran large. Sur écran étroit, le panneau s’ancre à l’en-tête et sa liste défile lorsque le contenu dépasse la hauteur disponible. |
 | Crédits | Un pictogramme annonce l’attribution. L’état ouvert groupe le support, l’auteur, la source, la licence et la transformation. Le Spotlight laisse une réserve entre le bouton principal et l’anneau de focus. |
 | Recherche globale | La progression, l’absence de résultat et l’indisponibilité accompagnent le texte annoncé. L’indication de parcours par flèche n’apparaît que lorsque des suggestions existent. |
+| Champs et sélecteurs | Même rayon et focus que les commandes, chevron issu de la palette locale, fenêtre de sélection et clavier natifs. Les couleurs forcées rétablissent le chevron du navigateur. |
+| Fichier et divulgation | Bouton natif de sélection avec cible de 44 px et surface assortie. Les volets de filtres, d’aide au CSV et de collection partagent un chevron ouvert/fermé. |
+| Opération en attente | Les formulaires marqués occupés gardent leur libellé et portent un indicateur visuel à côté de l’action. L’indicateur reste statique lorsque le mouvement est réduit. |
 
 Le menu et les crédits utilisent le balisage de divulgation natif. Le menu garde son accès clavier en cas d’absence de JavaScript. Le petit module de navigation assure la fermeture à la sortie du focus et par Échap, avec restitution du focus dans ce dernier cas. Le mouvement d’ouverture est limité à 150 ms et disparaît sous réduction du mouvement. Les couleurs forcées utilisent les couleurs système pour conserver les indices d’état.

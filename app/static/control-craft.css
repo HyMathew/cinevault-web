@@ -45,6 +45,164 @@
   outline-offset: 3px;
 }
 
+/* Keep the operating system's select popup and keyboard handling. */
+body[data-edition="signature"] main select:not([multiple], [size]) {
+  appearance: none;
+  border-radius: var(--control-radius);
+  padding-inline-end: 2.5rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text) 50%),
+    linear-gradient(135deg, var(--text) 50%, transparent 50%);
+  background-position: right 1.18rem center, right .85rem center;
+  background-size: .35rem .35rem;
+  background-repeat: no-repeat;
+}
+
+body[data-edition="signature"] main :is(select, input:not([type="checkbox"], [type="radio"]), textarea) {
+  border-radius: var(--control-radius);
+}
+
+body[data-edition="signature"] main :is(select, input:not([type="checkbox"], [type="radio"]), textarea):not(:disabled):hover {
+  border-color: var(--accent);
+}
+
+body[data-edition="signature"] main :is(select, input, textarea):focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 3px;
+}
+
+body[data-edition="signature"] main :is(select, input, textarea):disabled {
+  cursor: not-allowed;
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+body[data-edition="signature"] main :is(select, input, textarea)[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: inset 3px 0 var(--danger);
+}
+
+body[data-edition="signature"] main input[type="file"] {
+  min-block-size: 3rem;
+  padding: .32rem .6rem .32rem .32rem;
+}
+
+[data-edition="signature"] input[type="file"]::file-selector-button {
+  min-block-size: 2.75rem;
+  margin-inline-end: .65rem;
+  padding: .4rem .7rem;
+  border: 1px solid var(--control-border);
+  border-radius: .32rem;
+  background: var(--control-quiet);
+  color: var(--text);
+  font: 650 .88rem/1.2 var(--reading);
+  cursor: pointer;
+}
+
+[data-edition="signature"] input[type="file"]:not(:disabled)::file-selector-button:hover {
+  border-color: var(--accent);
+  background: var(--control-pressed);
+}
+
+[data-edition="signature"] main :is(.csv-structure, .collection-controls, .atlas-filter-panel,
+  .workspace-disclosure, .recommendation-ranking, .cabin-editor, .collector-entry-menu,
+  .catalogue-filters) > summary {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  max-inline-size: 100%;
+  padding: .5rem .7rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: color-mix(in srgb, var(--surface) 90%, var(--text));
+  color: var(--text);
+  font-weight: 650;
+}
+
+[data-edition="signature"] main :is(.csv-structure, .collection-controls, .atlas-filter-panel,
+  .workspace-disclosure, .recommendation-ranking, .cabin-editor, .collector-entry-menu,
+  .catalogue-filters) > summary::marker { content: ""; }
+
+[data-edition="signature"] main :is(.csv-structure, .collection-controls, .atlas-filter-panel,
+  .workspace-disclosure, .recommendation-ranking, .cabin-editor, .collector-entry-menu,
+  .catalogue-filters) > summary::-webkit-details-marker { display: none; }
+
+[data-edition="signature"] main :is(.csv-structure, .collection-controls, .atlas-filter-panel,
+  .workspace-disclosure, .recommendation-ranking, .cabin-editor, .collector-entry-menu,
+  .catalogue-filters) > summary::after {
+  content: "";
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  inline-size: .45rem;
+  block-size: .45rem;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -.13rem;
+}
+
+[data-edition="signature"] main :is(.csv-structure, .collection-controls, .atlas-filter-panel,
+  .workspace-disclosure, .recommendation-ranking, .cabin-editor, .collector-entry-menu,
+  .catalogue-filters)[open] > summary::after { rotate: 225deg; translate: 0 .11rem; }
+
+[data-edition="signature"] main :is(.csv-structure, .collection-controls, .atlas-filter-panel,
+  .workspace-disclosure, .recommendation-ranking, .cabin-editor, .collector-entry-menu,
+  .catalogue-filters):is([open], :hover) > summary {
+  border-color: var(--accent);
+}
+
+[data-edition="signature"] .csv-structure[open] > p {
+  margin-block-start: .5rem;
+  padding: .75rem;
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 0 var(--control-radius) var(--control-radius) 0;
+  background: var(--surface);
+}
+
+[data-edition="signature"] :is(.checkbox-row, .atlas-check) input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+[data-edition="signature"] main :is(.notice, .alert)[role] {
+  border-radius: 0 var(--control-radius) var(--control-radius) 0;
+}
+
+[data-edition="signature"] main form[aria-busy="true"] .button[aria-disabled="true"] {
+  gap: .55rem;
+  cursor: progress;
+}
+
+[data-edition="signature"] main form[aria-busy="true"] .button[aria-disabled="true"]::after {
+  content: "";
+  inline-size: .9rem;
+  block-size: .9rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-edition="signature"] main form[aria-busy="true"] .button[aria-disabled="true"]::after {
+    animation: control-pending .7s linear infinite;
+  }
+  @keyframes control-pending { to { rotate: 1turn; } }
+}
+
+@media (forced-colors: active) {
+  body[data-edition="signature"] main select:not([multiple], [size]) {
+    appearance: auto;
+    padding-inline-end: .75rem;
+    background-image: none;
+  }
+  body[data-edition="signature"] main :is(select, input, textarea):focus-visible {
+    outline-color: Highlight;
+  }
+  [data-edition="signature"] main form[aria-busy="true"] .button[aria-disabled="true"]::after {
+    forced-color-adjust: none;
+    color: ButtonText;
+  }
+}
+
 [data-edition="signature"] .header {
   --shell-bg: #142031;
   --shell-raised: #1e2c3f;

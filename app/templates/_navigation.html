@@ -28,7 +28,7 @@
       {% if g.user %}<span class="shell-account-full">Mon compte</span><span class="shell-account-short" aria-hidden="true">Compte</span>{% else %}<span>Menu</span>{% endif %}
       <span class="control-chevron" aria-hidden="true"></span>
     </summary>
-    <div class="shell-menu-panel">
+    <div class="shell-menu-panel" tabindex="-1">
       {% if g.user %}
         <div class="shell-menu-identity">
           <span class="shell-menu-monogram" aria-hidden="true">{{ (g.user.display_name or g.user.username or 'C')[0:1]|upper }}</span>

@@ -148,7 +148,7 @@ body[data-edition="signature"].management-context {
   color: var(--manage-mark);
 }
 
-[data-edition="signature"].management-context .header :is(.account-link, .quick-search-trigger, .navigation-menu > summary) {
+[data-edition="signature"].management-context .header :is(.account-link, .quick-search-trigger, .navigation-menu:not(.shell-menu) > summary) {
   color: var(--text);
   border-color: var(--line);
 }
@@ -242,18 +242,18 @@ body[data-edition="signature"].management-context {
     text-decoration: none;
   }
 
-  [data-edition="signature"].management-context .header .navigation-menu {
+  [data-edition="signature"].management-context .header .navigation-menu:not(.shell-menu) {
     margin: auto 0 0;
     border-top: 1px solid var(--line);
     padding-top: .8rem;
   }
 
-  [data-edition="signature"].management-context .header .navigation-menu[open] {
+  [data-edition="signature"].management-context .header .navigation-menu:not(.shell-menu)[open] {
     flex-basis: auto;
     order: 0;
   }
 
-  [data-edition="signature"].management-context .header .navigation-menu > summary {
+  [data-edition="signature"].management-context .header .navigation-menu:not(.shell-menu) > summary {
     width: 100%;
     padding-inline: .7rem;
   }
@@ -284,17 +284,17 @@ body[data-edition="signature"].management-context {
     gap: .425rem;
   }
 
-  [data-edition="signature"].management-context .header .navigation-menu:not([open]) > summary {
+  [data-edition="signature"].management-context .header .navigation-menu:not(.shell-menu):not([open]) > summary {
     padding-inline: .5rem;
   }
 
-  [data-edition="signature"].management-context .header .navigation-menu[open] {
+  [data-edition="signature"].management-context .header .navigation-menu:not(.shell-menu)[open] {
     width: 100%;
     flex-basis: 100%;
     order: initial;
   }
 
-  [data-edition="signature"].management-context .header .navigation-menu[open] summary {
+  [data-edition="signature"].management-context .header .navigation-menu:not(.shell-menu)[open] summary {
     margin-inline-start: auto;
   }
 

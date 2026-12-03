@@ -1,9 +1,11 @@
 # CineVault Web
 
-Service de présentation Flask/Jinja de CineVault. Il communique exclusivement avec une API HTTP séparée (`cinevault-api`) et n’accède jamais directement au stockage (ni fichier JSON ni base MongoDB). Le mode pédagogique legacy est actif par défaut ; `ENTERPRISE_ENABLED=true` active comptes, catalogue partagé, éditions, exemplaires, Atlas, collections privées, prêts, réservations, import/export, tableau de bord, découverte, recherche externe et inventaire, lorsque le backend est configuré au même mode. TLS et les autres extensions d’exploitation restent à compléter dans le déploiement avant la livraison finale.
+Service de présentation Flask/Jinja de CineVault. Il communique exclusivement avec une API HTTP séparée (`cinevault-api`) et n’accède jamais directement au stockage (ni fichier JSON ni base MongoDB). Le mode pédagogique legacy est actif par défaut ; `ENTERPRISE_ENABLED=true` active comptes, catalogue partagé, éditions, exemplaires, Atlas, collections privées, prêts, réservations, import/export, tableau de bord, découverte, recherche externe et inventaire, lorsque le backend est configuré au même mode. Le profil HTTPS est qualifié en staging et en démonstration isolée sur RemoteLabz, distinctement de v1. La joignabilité et la confiance de la CA du laboratoire restent à vérifier depuis le poste évaluateur.
 
 - **Jalon documentaire** : livraison GitHub du 10 décembre 2026 (gel visé : 7 décembre 2026).
-- **Référence** : `b92c7fa2fa7093903d7c9cffcfd5cfe3e8e40a29`.
+- **Candidat universitaire** : [portail de livraison](https://hymathew.github.io/cinevault-infra-report/) · [preuves exactes CI et Swarm](https://github.com/HyMathew/cinevault-infra-report/blob/quality/cinevault-v2/evidence/public/university-delivery-qualification-20261202.json).
+- **Runtime qualifié** : [Web `049fae6`](https://github.com/HyMathew/cinevault-web/commit/049fae6e4e6abd28ee31356c4466ba50216c3a49), [CI et image signée](https://github.com/HyMathew/cinevault-web/actions/runs/46983819053). Les mises à jour documentaires postérieures ne changent pas le runtime ni son digest. L’acceptation artistique Magnum Opus reste distincte.
+- **Référence historique de la documentation** : `b92c7fa2fa7093903d7c9cffcfd5cfe3e8e40a29`.
 - **Architecture détaillée et diagramme Mermaid** : [docs/architecture.md](docs/architecture.md).
 
 ## Écosystème CineVault

@@ -52,6 +52,8 @@
       <link rel="stylesheet" href="{{ url_for('static', filename='directors-transition.css') }}">
       <script src="{{ url_for('static', filename='directors-transition.js') }}" defer></script>
     {% endif %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='control-craft.css') }}">
+    <script src="{{ url_for('static', filename='shell-menu.js') }}" defer></script>
     {% if request.endpoint == 'pages.home' %}<script src="{{ url_for('static', filename='directors-spotlight.js') }}" defer></script>{% endif %}
   {% endif %}
   {% if config.ENTERPRISE_ENABLED %}

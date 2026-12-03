@@ -1,3 +1,4 @@
+{% from '_control_icons.html' import control_icon %}
 {% macro demo_image(media, alt='', eager=false, sizes='(max-width: 600px) 46vw, 200px') -%}
   {% set variants = media.variants %}
   {% set largest = variants[-1] %}
@@ -28,11 +29,23 @@
 {% macro credits(media, poster=false, backdrop=false) -%}
   {% if media and ((poster and media.poster) or (backdrop and media.backdrop)) %}
     <details class="cinema-credits">
-      <summary>Crédits des images</summary>
+      <summary>
+        {{ control_icon('credits') }}<span>Crédits des images</span><span class="control-chevron" aria-hidden="true"></span>
+      </summary>
       <ul>
         {% for label, item in [('Affiche',media.poster if poster else none),('Photogramme',media.backdrop if backdrop else none)] if item %}
           {% set license = item.attribution %}
-          <li><a href="{{ license.sourceUrl }}">{{ label }} d’origine</a> · {{ license.artist }} · {% if license.licenseUrl %}<a href="{{ license.licenseUrl }}">{{ license.license }}</a>{% else %}{{ license.license }}{% endif %} · Redimensionné en WebP.</li>
+          <li>
+            <strong class="credit-medium">{{ label }}</strong>
+            <div class="credit-record">
+              <span class="credit-author">{{ license.artist }}</span>
+              <span class="credit-links">
+                <a href="{{ license.sourceUrl }}">{{ label }} d’origine</a>
+                {% if license.licenseUrl %}<a href="{{ license.licenseUrl }}">{{ license.license }}</a>{% else %}<span>{{ license.license }}</span>{% endif %}
+              </span>
+              <span class="credit-transform">Redimensionné en WebP.</span>
+            </div>
+          </li>
         {% endfor %}
       </ul>
     </details>

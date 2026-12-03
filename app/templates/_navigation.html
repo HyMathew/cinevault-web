@@ -1,3 +1,4 @@
+{% from '_control_icons.html' import control_icon %}
 {% macro nav_link(href, label, current=false, class='') -%}
 <a href="{{ href }}"{% if current %} aria-current="page"{% endif %}{% if class %} class="{{ class }}"{% endif %}>{{ label }}</a>
 {%- endmacro %}
@@ -17,35 +18,67 @@
 <nav class="primary-nav desktop-only" aria-label="Navigation principale">
   {% for href,label,current in primary %}{{ nav_link(href,label,current) }}{% endfor %}
 </nav>
-<details class="navigation-menu{{ ' mobile-menu-only' if enterprise and not g.user else '' }}">
-  <summary>{{ 'Gestion' if management else 'Menu' }}</summary>
-  <nav class="menu-links" aria-label="Autres destinations">
-    <div class="mobile-primary">
-      {% for href,label,current in primary %}{{ nav_link(href,label,current) }}{% endfor %}
-    </div>
-    {% if enterprise and g.user %}
-      {% if management %}
-        {{ nav_link(url_for('scan.identify'),'Identifier un exemplaire',request.blueprint == 'scan') }}
-        {{ nav_link(url_for('transfer.catalogue'),'Import / export',endpoint == 'transfer.catalogue') }}
-        {{ nav_link(url_for('pages.catalogue'),'Espace membre') }}
-      {% else %}
-        {{ nav_link(url_for('pages.home'),'Accueil',endpoint == 'pages.home') }}
-        {{ nav_link(url_for('pages.screening'),'Une séance',endpoint == 'pages.screening') }}
-        {{ nav_link(url_for('insights.discover'),'Découvrir',endpoint == 'insights.discover') }}
-        {{ nav_link(url_for('lending.loan_list',scope='mine'),'Emprunts',endpoint == 'lending.loan_list') }}
-        {{ nav_link(url_for('lending.reservation_list',scope='mine'),'Réservations',endpoint == 'lending.reservation_list') }}
-        {% if can_manage %}{{ nav_link(url_for('insights.dashboard',scope='all'),'CineVault Studio') }}{% endif %}
-      {% endif %}
-      {{ nav_link(url_for('accounts.profile'),'Mon profil',endpoint == 'accounts.profile','mobile-only') }}
-      <form method="post" action="{{ url_for('accounts.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="nav-button">Déconnexion</button></form>
-    {% elif not enterprise %}
-      {{ nav_link(url_for('pages.film_form'),'Ajouter un film',endpoint == 'pages.film_form') }}
-    {% else %}
-      {{ nav_link(url_for('accounts.login'),'Connexion',endpoint == 'accounts.login','mobile-only') }}
-    {% endif %}
-  </nav>
-</details>
+{% macro menu_link(href, label, icon, current=false, class='') -%}
+<a href="{{ href }}"{% if current %} aria-current="page"{% endif %} class="shell-menu-item{{ ' ' ~ class if class else '' }}">{{ control_icon(icon) }}<span>{{ label }}</span></a>
+{%- endmacro %}
 {% if enterprise %}
-  {% if g.user %}{{ nav_link(url_for('accounts.profile'),'Mon profil',endpoint == 'accounts.profile','account-link desktop-only') }}
-  {% else %}{{ nav_link(url_for('accounts.login'),'Connexion',endpoint == 'accounts.login','account-link desktop-only') }}{% endif %}
+  <details class="navigation-menu shell-menu{{ ' mobile-menu-only' if not g.user else '' }}" data-shell-menu>
+    <summary class="shell-menu-trigger"{% if g.user %} aria-label="Mon compte"{% endif %}>
+      {{ control_icon('account' if g.user else 'navigation') }}
+      {% if g.user %}<span class="shell-account-full">Mon compte</span><span class="shell-account-short" aria-hidden="true">Compte</span>{% else %}<span>Menu</span>{% endif %}
+      <span class="control-chevron" aria-hidden="true"></span>
+    </summary>
+    <div class="shell-menu-panel">
+      {% if g.user %}
+        <div class="shell-menu-identity">
+          <span class="shell-menu-monogram" aria-hidden="true">{{ (g.user.display_name or g.user.username or 'C')[0:1]|upper }}</span>
+          <div>
+            <strong>{{ g.user.display_name or g.user.username or 'Mon compte' }}</strong>
+            <span>{{ {'admin': 'Administration', 'manager': 'Gestion du fonds'}.get(g.user.role, 'Espace membre') }}</span>
+          </div>
+        </div>
+      {% endif %}
+      <nav class="menu-links" aria-label="Menu de navigation">
+        <div class="mobile-primary shell-menu-group">
+          {% for href,label,current in primary %}{{ nav_link(href,label,current,'shell-menu-item') }}{% endfor %}
+        </div>
+        {% if g.user %}
+          <div class="shell-menu-group shell-menu-destinations">
+            {% if management %}
+              {{ menu_link(url_for('scan.identify'),'Identifier un exemplaire','scan',request.blueprint == 'scan') }}
+              {{ menu_link(url_for('transfer.catalogue'),'Import / export','transfer',endpoint == 'transfer.catalogue') }}
+              {{ menu_link(url_for('pages.catalogue'),'Espace membre','frame') }}
+            {% else %}
+              {{ menu_link(url_for('pages.home'),'Accueil','home',endpoint == 'pages.home') }}
+              {{ menu_link(url_for('pages.screening'),'Une séance','frame',endpoint == 'pages.screening') }}
+              {{ menu_link(url_for('insights.discover'),'Découvrir','orbit',endpoint == 'insights.discover') }}
+              {{ menu_link(url_for('lending.loan_list',scope='mine'),'Emprunts','tray',endpoint == 'lending.loan_list') }}
+              {{ menu_link(url_for('lending.reservation_list',scope='mine'),'Réservations','tray',endpoint == 'lending.reservation_list') }}
+              {% if can_manage %}{{ menu_link(url_for('insights.dashboard',scope='all'),'CineVault Studio','studio') }}{% endif %}
+            {% endif %}
+          </div>
+          <div class="shell-menu-group shell-menu-actions">
+            {{ nav_link(url_for('accounts.profile'),'Mon profil',endpoint == 'accounts.profile','shell-menu-item shell-profile-link') }}
+            <form method="post" action="{{ url_for('accounts.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="nav-button shell-menu-item shell-signout" type="submit">{{ control_icon('signout') }}<span>Déconnexion</span></button>
+            </form>
+          </div>
+        {% else %}
+          <div class="shell-menu-group shell-menu-actions">
+            {{ menu_link(url_for('accounts.login'),'Connexion','account',endpoint == 'accounts.login') }}
+          </div>
+        {% endif %}
+      </nav>
+    </div>
+  </details>
+  {% if not g.user %}{{ nav_link(url_for('accounts.login'),'Connexion',endpoint == 'accounts.login','account-link desktop-only') }}{% endif %}
+{% else %}
+  <details class="navigation-menu">
+    <summary>Menu</summary>
+    <nav class="menu-links" aria-label="Autres destinations">
+      <div class="mobile-primary">{% for href,label,current in primary %}{{ nav_link(href,label,current) }}{% endfor %}</div>
+      {{ nav_link(url_for('pages.film_form'),'Ajouter un film',endpoint == 'pages.film_form') }}
+    </nav>
+  </details>
 {% endif %}

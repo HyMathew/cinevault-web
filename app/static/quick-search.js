@@ -8,9 +8,16 @@
   const query = document.getElementById("quick-search-query");
   const status = document.getElementById("quick-search-status");
   const films = document.getElementById("quick-search-films");
+  const keyboardHint = dialog.querySelector(".quick-search-keyboard");
   let returnFocus;
   let timer;
   let pending;
+
+  function setStatus(state, message = "") {
+    status.dataset.state = state;
+    status.textContent = message;
+    keyboardHint.hidden = state !== "results";
+  }
 
   function resetSuggestions() {
     clearTimeout(timer);
@@ -18,7 +25,7 @@
     pending = undefined;
     films.replaceChildren();
     films.hidden = true;
-    status.textContent = "";
+    setStatus("idle");
   }
 
   function openSearch() {
@@ -66,7 +73,7 @@
     if (!dialog.open) return;
     const controller = new AbortController();
     pending = controller;
-    status.textContent = "Recherche en cours…";
+    setStatus("loading", "Recherche en cours…");
     const url = new URL(dialog.dataset.suggestions, window.location.origin);
     url.searchParams.set("q", term);
     try {
@@ -76,10 +83,10 @@
       if (pending !== controller || !dialog.open) return;
       films.replaceChildren(...result.films.map(filmLink));
       films.hidden = !result.films.length;
-      status.textContent = resultMessage(result.total, result.films.length);
+      setStatus(films.hidden ? "empty" : "results", resultMessage(result.total, result.films.length));
     } catch {
       if (pending === controller && dialog.open) {
-        status.textContent = "Suggestions indisponibles. Vous pouvez lancer la recherche dans le catalogue.";
+        setStatus("error", "Suggestions indisponibles. Vous pouvez lancer la recherche dans le catalogue.");
       }
     } finally {
       if (pending === controller) pending = undefined;

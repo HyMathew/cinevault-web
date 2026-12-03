@@ -332,7 +332,7 @@ body[data-edition="signature"].management-context {
 }
 
 [data-edition="signature"].management-context .directory-filters :is(input, select) {
-  background: var(--surface);
+  background-color: var(--surface);
 }
 
 [data-edition="signature"].management-context .directory-filters label,

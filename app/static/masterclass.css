@@ -316,7 +316,7 @@
 }
 
 [data-edition="signature"] .directory-filters :is(input, select) {
-  background: var(--bg);
+  background-color: var(--bg);
 }
 
 .collection-sections,

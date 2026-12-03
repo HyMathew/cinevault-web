@@ -15,7 +15,7 @@
 .scan-record h2 span { color: var(--muted); font-size: .75em; }
 .scan-record dt { color: var(--muted); }
 .scan-record dd { margin-inline-start: 0; }
-.scan-record dl > div { display: grid; grid-template-columns: minmax(6.5rem, 25%) minmax(0, 1fr); gap: .4rem; padding-block: .4rem; }
+.scan-record dl > div { display: grid; grid-template-columns: minmax(7.5rem, 25%) minmax(0, 1fr); gap: .4rem; padding-block: .4rem; }
 .scan-state { font-weight: 700; }
 .scan-state[data-copy-state="on_shelf"] { color: var(--success); }
 .scan-matches { list-style: none; padding: 0; }

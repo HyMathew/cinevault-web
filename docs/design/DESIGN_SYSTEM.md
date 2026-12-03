@@ -60,3 +60,14 @@ La gestion attribue les mêmes rôles à une palette claire. Garder le fond du r
 Les commandes principales du catalogue et des formulaires ont une hauteur cible de 44 px. Les petits liens inclus dans des blocs plus grands conservent l’espacement et un focus. Les compositions passent à deux colonnes d’affiches sous 700 px, avec reflow des titres et des contrôles à 320 px. Vérifier aussi zoom, clavier, mode sans JavaScript et mouvement réduit sur le produit réel.
 
 [Exemples locaux](components.html)
+
+## Primitives Final Craft
+
+| Contrôle | Fonction et états |
+| --- | --- |
+| Bouton | Le primaire porte l’action de la tâche. Le secondaire utilise la surface locale. L’appui déplace le bouton d’un pixel lorsque le mouvement est autorisé. Le focus est un trait de deux pixels avec un décalage visible. |
+| Compte et navigation | Le bouton suit le contexte. Dans le Studio, il reste sous les destinations du rail sur écran large. Sur écran étroit, le panneau s’ancre à l’en-tête et sa liste défile lorsque le contenu dépasse la hauteur disponible. |
+| Crédits | Un pictogramme annonce l’attribution. L’état ouvert groupe le support, l’auteur, la source, la licence et la transformation. Le Spotlight laisse une réserve entre le bouton principal et l’anneau de focus. |
+| Recherche globale | La progression, l’absence de résultat et l’indisponibilité accompagnent le texte annoncé. L’indication de parcours par flèche n’apparaît que lorsque des suggestions existent. |
+
+Le menu et les crédits utilisent le balisage de divulgation natif. Le menu garde son accès clavier en cas d’absence de JavaScript. Le petit module de navigation assure la fermeture à la sortie du focus et par Échap, avec restitution du focus dans ce dernier cas. Le mouvement d’ouverture est limité à 150 ms et disparaît sous réduction du mouvement. Les couleurs forcées utilisent les couleurs système pour conserver les indices d’état.

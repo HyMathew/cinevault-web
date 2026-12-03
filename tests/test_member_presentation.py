@@ -108,8 +108,15 @@ def test_navigation_distinguishes_profile_and_personal_space(accounts):
     assert re.search(r'<a[^>]+href="/mon-espace"[^>]*>Mon espace</a>', page)
     assert re.search(r'<a[^>]+href="/profil"[^>]*>Mon profil</a>', page)
     assert re.search(r'<a[^>]+href="/films"[^>]+aria-current="page"', page)
-    assert re.search(r'<details[^>]+data-shell-menu[^>]*>\s*<summary[^>]+aria-label="Mon compte"[^>]*>', page, re.S)
-    assert re.search(r'<form method="post" action="/deconnexion">\s*<input[^>]+name="csrf_token"[^>]+value="[^"]+"', page)
+    assert re.search(
+        r'<details[^>]+data-shell-menu[^>]*>\s*<summary[^>]+aria-label="Mon compte"[^>]*>',
+        page,
+        re.S,
+    )
+    assert re.search(
+        r'<form method="post" action="/deconnexion">\s*<input[^>]+name="csrf_token"[^>]+value="[^"]+"',
+        page,
+    )
     assert 'aria-label="Menu de navigation"' in page
 
 

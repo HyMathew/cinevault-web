@@ -147,6 +147,7 @@ body[data-edition="signature"].management-context {
   --control-focus: var(--od-red-ink);
   background: var(--bg);
   color: var(--text);
+  padding: clamp(.85rem, 2vw, 1.65rem);
   border-radius: 0;
   border-block-start: 2px solid var(--accent);
 }

@@ -11,6 +11,7 @@
       <input id="scan-code" name="code" value="{{ code|default('') }}" required maxlength="51" autocomplete="off"
              spellcheck="false" enterkeyhint="search"
              aria-describedby="{{ 'scan-feedback scan-help' if message else 'scan-help' }}"{% if message %} aria-invalid="true" autofocus{% endif %}>
+      {% if message %}<p id="scan-feedback" class="field-error" role="alert">{{ message }}</p>{% endif %}
       <p id="scan-help" class="hint">Saisissez le code ou utilisez un lecteur qui envoie les frappes clavier, puis validez avec Entrée.</p>
     </div>
     <button class="button primary">Identifier</button>
@@ -23,7 +24,6 @@
     <p data-camera-status role="status"></p>
     <video playsinline muted aria-label="Aperçu de la caméra" hidden></video>
   </div>
-  {% if message %}<p id="scan-feedback" class="alert" role="alert">{{ message }}</p>{% endif %}
   {% if result and result.kind == 'copy' %}
     {% set entry = result['copy'] %}
     <article class="scan-record" aria-labelledby="scan-record-title">

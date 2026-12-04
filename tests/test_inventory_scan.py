@@ -72,7 +72,7 @@ def test_scanner_rejects_unrecognized_content_locally(accounts):
     assert (
         'aria-describedby="scan-feedback scan-help" aria-invalid="true" autofocus' in response.text
     )
-    assert 'id="scan-feedback" class="alert" role="alert"' in response.text
+    assert 'id="scan-feedback" class="field-error" role="alert"' in response.text
     api.inventory_lookup.assert_not_called()
 
 

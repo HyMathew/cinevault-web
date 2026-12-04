@@ -2,6 +2,8 @@
 .scan-search { display: flex; gap: .65rem; flex-wrap: wrap; align-items: start; }
 .scan-search .field { flex: 1 1 21rem; min-width: 0; }
 .scan-search .button { align-self: start; margin-top: 1.65rem; }
+.scan-search input + .hint { margin-block-start: .45rem; }
+.scan-search input + .field-error { margin-block: .6rem .4rem; }
 .scan-record {
   border: 1px solid var(--control-border);
   border-inline-start: .25rem solid var(--control-border);

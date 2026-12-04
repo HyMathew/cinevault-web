@@ -29,8 +29,10 @@
     {% set copy_state = {'on_loan':'En prêt','damaged':'Indisponible · abîmé','on_shelf':'En rayon'}[result.state] %}
     <article class="scan-record" aria-labelledby="scan-record-title">
       <header>
-        <h2 id="scan-record-title" tabindex="-1" autofocus aria-label="{{ result.movie.title }} ({{ result.movie.year }}) · {{ copy_state }}">{{ result.movie.title }} <span>({{ result.movie.year }})</span></h2>
-        <p class="scan-state" data-copy-state="{{ result.state }}">{{ copy_state }}</p>
+        <h2 id="scan-record-title" class="scan-copy-heading" tabindex="-1" autofocus>
+          <span class="scan-title">{{ result.movie.title }} <span class="scan-year">({{ result.movie.year }})</span></span>
+          <span class="scan-state" data-copy-state="{{ result.state }}">{{ copy_state }}</span>
+        </h2>
       </header>
       <dl>
         <div><dt>Exemplaire</dt><dd><code>{{ entry.id }}</code></dd></div>
@@ -55,8 +57,7 @@
   {% elif result and result.kind == 'edition' %}
     {% set edition_feedback = 'Ouvrez une édition pour choisir l’exemplaire à identifier.' if result.matches else 'Aucune édition enregistrée pour cet EAN.' %}
     <section class="scan-record" aria-labelledby="scan-edition-title">
-      <h2 id="scan-edition-title" tabindex="-1" autofocus aria-label="Éditions correspondant à l’EAN {{ code }} · {{ edition_feedback }}">Éditions correspondant à l’EAN {{ code }}</h2>
-      <p>{{ edition_feedback }}</p>
+      <h2 id="scan-edition-title" tabindex="-1" autofocus>Éditions correspondant à l’EAN {{ code }}<span class="scan-edition-feedback">{{ edition_feedback }}</span></h2>
       {% if result.matches %}
         <ul class="scan-matches">
           {% for item in result.matches %}

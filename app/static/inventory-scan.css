@@ -12,13 +12,15 @@
   background: var(--surface);
   overflow-wrap: anywhere;
 }
-.scan-record header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; }
 .scan-record h2 { margin-block: 0 .4rem; }
-.scan-record h2 span { color: var(--muted); font-size: .75em; }
+.scan-copy-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; }
+.scan-title { min-inline-size: 0; }
+.scan-year { color: var(--muted); font-size: .75em; }
+.scan-edition-feedback { display: block; color: var(--muted); font-size: 1rem; font-weight: 400; line-height: 1.5; margin-block-start: .45rem; letter-spacing: normal; }
 .scan-record dt { color: var(--muted); }
 .scan-record dd { margin-inline-start: 0; }
 .scan-record dl > div { display: grid; grid-template-columns: minmax(7.5rem, 25%) minmax(0, 1fr); gap: .4rem; padding-block: .4rem; }
-.scan-state { font-weight: 700; }
+.scan-state { color: var(--muted); font-size: 1rem; font-weight: 700; letter-spacing: normal; }
 .scan-state[data-copy-state="on_shelf"] { color: var(--success); }
 .scan-matches { list-style: none; padding: 0; }
 .scan-matches li { border-block-start: 1px solid var(--control-border); padding-block: .65rem; }

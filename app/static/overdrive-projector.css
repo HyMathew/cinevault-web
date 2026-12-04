@@ -94,7 +94,7 @@
   text-transform: uppercase;
   letter-spacing: -.055em;
   pointer-events: none;
-  text-shadow: 0 .06em .1em #0c0d0e8a;
+  text-shadow: 0 .035em .075em #0c0d0e9c;
 }
 
 .cinema-home .overdrive-projector .spotlight-title .overdrive-title-medium {
@@ -263,6 +263,10 @@
     align-items: end;
     border-block-end: 1px solid var(--od-rule);
   }
+  .cinema-home .overdrive-projector .spotlight-panel--still .spotlight-title {
+    align-self: start;
+    margin-block-start: .55rem;
+  }
   .cinema-home .overdrive-projector .spotlight-title h1 {
     font-size: clamp(5rem, 14.2vw, 14.25rem);
   }
@@ -277,7 +281,7 @@
     border-block-start: 1px solid var(--od-rule);
     border-block-end: 0;
     padding: .67rem 0 .58rem .82rem;
-    margin-block-start: calc(var(--projector-line) - 1rem);
+    margin-block-start: calc(var(--projector-line) - 2.45rem);
   }
   .overdrive-projector .spotlight-slate .spotlight-note { grid-template-columns: minmax(0, 1fr); gap: .22rem; }
   .cinema-home .overdrive-projector .spotlight-note > .spotlight-synopsis {

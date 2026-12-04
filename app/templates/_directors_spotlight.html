@@ -1,5 +1,5 @@
 {% from '_cinema_media.html' import chroma_key, credits, demo_image, poster_image with context %}
-{% macro spotlight_panel(film, initial=false, reel=()) -%}
+{% macro spotlight_panel(film, initial=false) -%}
   {% set media = demo_media_for(film) if film else none %}
   {% set chroma = chroma_key(media, still=true) %}
   <div class="spotlight-panel{{ ' spotlight-panel--still' if media and media.backdrop else '' }}" data-spotlight-panel="{{ film.id if film else '' }}"{% if chroma %} data-chroma="{{ chroma }}"{% endif %}>
@@ -30,19 +30,21 @@
         </div>
       </div>
     </div>
-    <div class="spotlight-slate">
-      <div class="spotlight-note">
-        <p class="spotlight-synopsis">{{ film.synopsis if film and film.synopsis else 'Découvrez les films de la vidéothèque et empruntez leurs exemplaires physiques.' }}</p>
-        {% if film and (film.copy_supports or film.available_count is defined) %}
-          <p class="spotlight-stock">
-            {% if film.copy_supports %}<span>{% for support in film.copy_supports %}{{ supports.get(support, support) }}{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}
-            {% if film.available_count is defined %}
-              <span class="cinema-feature-availability{{ ' is-available' if film.available_count else '' }}">{{ 'Disponible au prêt' if film.available_count else 'Aucun exemplaire libre hors réservations' }}</span>
-            {% endif %}
-          </p>
+  </div>
+{%- endmacro %}
+
+{% macro spotlight_notes(film, reel=()) -%}
+  {% set media = demo_media_for(film) if film else none %}
+  <div class="spotlight-note">
+    <p class="spotlight-synopsis">{{ film.synopsis if film and film.synopsis else 'Découvrez les films de la vidéothèque et empruntez leurs exemplaires physiques.' }}</p>
+    {% if film and (film.copy_supports or film.available_count is defined) %}
+      <p class="spotlight-stock">
+        {% if film.copy_supports %}<span>{% for support in film.copy_supports %}{{ supports.get(support, support) }}{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}
+        {% if film.available_count is defined %}
+          <span class="cinema-feature-availability{{ ' is-available' if film.available_count else '' }}">{{ 'Disponible au prêt' if film.available_count else 'Aucun exemplaire libre hors réservations' }}</span>
         {% endif %}
-        {{ credits(media, poster=not (media and media.backdrop), backdrop=true, reel=reel) }}
-      </div>
-    </div>
+      </p>
+    {% endif %}
+    {{ credits(media, poster=not reel and not (media and media.backdrop), backdrop=true, reel=reel) }}
   </div>
 {%- endmacro %}

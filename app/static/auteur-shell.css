@@ -58,9 +58,7 @@ body[data-edition="signature"].management-context {
 }
 
 [data-edition="signature"] .primary-nav a[aria-current="page"] {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: .48em;
+  text-decoration: none;
 }
 
 [data-edition="signature"] .header :is(.quick-search-trigger, .account-link, .shell-menu > .shell-menu-trigger) {
@@ -118,6 +116,94 @@ body[data-edition="signature"].management-context {
 
 [data-edition="signature"] :is(dialog, .notice, .empty) {
   border-inline-start: 2px solid var(--accent);
+}
+
+[data-edition="signature"] .quick-search {
+  padding: clamp(1rem, 3vw, 1.85rem);
+  background: linear-gradient(113deg, #241a35, #15101f 68%);
+  border: 1px solid #927bb3;
+  border-block-start: 3px solid #cbb7ff;
+  color: #f6f1ff;
+  --bg: #161022;
+  --muted: #d7cae5;
+  --accent: #cbb7ff;
+  --accent-ink: #1c1130;
+}
+
+[data-edition="signature"] .quick-search::backdrop { background: #100b18db; }
+[data-edition="signature"] .quick-search h2 {
+  font: italic 400 clamp(1.75rem, 5vw, 2.7rem)/.97 var(--auteur-display);
+  letter-spacing: -.05em;
+}
+
+[data-edition="signature"] .auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  inline-size: 100%;
+  max-inline-size: 68rem;
+  padding: 0;
+  margin: clamp(1.2rem, 6vw, 5.3rem) auto;
+  border: 1px solid #746186;
+  background: #1c1428;
+}
+
+[data-edition="signature"] .auth-page > .workspace-head {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: .8rem;
+  margin: 0;
+  padding: clamp(1.1rem, 4vw, 3.8rem);
+  min-block-size: 21rem;
+  border: 0;
+  background: radial-gradient(ellipse at 86% 30%, #5b4080, #241831 49%, #171022 81%);
+  overflow: hidden;
+}
+
+[data-edition="signature"] .auth-page > .workspace-head::after {
+  content: "";
+  position: absolute;
+  inset: -.2rem 11% -.2rem auto;
+  inline-size: 68%;
+  z-index: -1;
+  transform: skewX(-17deg);
+  border-inline: 1px solid #c1a8e8a8;
+  background: linear-gradient(90deg, #cbb7ff15, #cbb7ff40);
+  pointer-events: none;
+}
+
+[data-edition="signature"] .auth-page .workspace-head h1 {
+  font: italic 400 clamp(2.5rem, 6.7vw, 6.8rem)/.85 var(--auteur-display);
+  letter-spacing: -.075em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+[data-edition="signature"] .auth-page .workspace-head p {
+  max-inline-size: 36ch;
+  margin: 0;
+  color: #efe5ff;
+}
+
+[data-edition="signature"] .auth-credentials {
+  padding: clamp(1.1rem, 4vw, 3.8rem);
+  align-self: center;
+  min-inline-size: 0;
+}
+
+[data-edition="signature"] .auth-credentials .account-switch { text-align: start; }
+
+@media (max-width: 670px) {
+  [data-edition="signature"] .auth-page { grid-template-columns: minmax(0, 1fr); }
+  [data-edition="signature"] .auth-page > .workspace-head {
+    min-block-size: 0;
+    padding-block: 2.1rem 1.25rem;
+    border-block-end: 1px solid #746186;
+  }
 }
 
 [data-edition="signature"] .footer-brand {

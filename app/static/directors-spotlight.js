@@ -2,6 +2,7 @@
   const player = document.querySelector("[data-spotlight]");
   if (!player) return;
   const stage = player.querySelector("[data-spotlight-stage]");
+  const slate = player.querySelector("[data-spotlight-slate]");
   const choices = [...player.querySelectorAll("[data-spotlight-choice]")];
   if (choices.length < 2) return;
   const status = player.querySelector("[data-spotlight-status]");
@@ -104,19 +105,22 @@
     const visibleFrame = previous?.complete && previous.naturalWidth && !previous.hidden ? previous : retained;
     stopMotion();
     failedStill = null;
-    const next = document.importNode(panels.get(id).content.firstElementChild, true);
+    const template = panels.get(id).content;
+    const next = document.importNode(template.firstElementChild, true);
+    const notes = document.importNode(template.lastElementChild, true);
     const frame = next.querySelector(".cinema-hero-frame img");
     if (frame) {
       frame.loading = "eager";
       frame.fetchPriority = "high";
     }
-    const active = document.activeElement;
+    const restoreFocus = current.contains(document.activeElement) || slate.contains(document.activeElement);
     stage.replaceChildren(next);
+    slate.replaceChildren(notes);
     for (const choice of choices) {
       if (choice.dataset.spotlightChoice === id) choice.setAttribute("aria-current", "true");
       else choice.removeAttribute("aria-current");
     }
-    if (current.contains(active)) choices.find(choice => choice.dataset.spotlightChoice === id)?.focus();
+    if (restoreFocus) choices.find(choice => choice.dataset.spotlightChoice === id)?.focus();
     if (url) history.pushState(null, "", url);
     status.textContent = "Film à l’affiche : " + next.querySelector("h1").textContent.trim();
 

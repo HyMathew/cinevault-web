@@ -2,7 +2,7 @@
 {% block title %}Ma collection · CineVault{% endblock %}
 {% from '_cinema_media.html' import chroma_key, poster_image with context %}
 {% block content %}
-<div class="collector-room">
+<div class="collector-room auteur-vault">
   {% set kind = query.get('kind') %}
   {% set view_query = {'view': 'list'} if view == 'list' else {} %}
   <header class="collector-header">

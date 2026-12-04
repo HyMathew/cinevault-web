@@ -1,0 +1,179 @@
+/* A low-lit operating room, with the printed inventory in task light. */
+[data-edition="signature"].management-context main:has(> :is(.studio, .directory-heading, .catalogue-intro, .scan-workspace, .circulation-filters)) {
+  --office-carbon: #100d18;
+  --office-track: #211a2d;
+  --office-track-line: #655579;
+  --office-signal: #cab7ff;
+  --office-paper: #eee8f5;
+  --office-paper-light: #faf6ff;
+  --office-ink: #251b32;
+  --office-muted: #58456a;
+  --office-rule: #a896ba;
+  --office-mark: #553785;
+  --office-inset: clamp(.85rem, 3vw, 2.45rem);
+  --studio-cream: #f6f1ff;
+}
+
+[data-edition="signature"].management-context .studio.auteur-studio {
+  --studio-tint: #e3d8ed;
+  border-color: var(--office-track-line);
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-head {
+  min-block-size: clamp(8.5rem, 16vw, 14rem);
+  padding-block: clamp(1.7rem, 4vw, 3.8rem) clamp(1.1rem, 2.8vw, 2.25rem);
+  background:
+    linear-gradient(var(--office-signal),var(--office-signal)) 12px 12px / 1.4rem 1px no-repeat,
+    linear-gradient(var(--office-signal),var(--office-signal)) 12px 12px / 1px 1.4rem no-repeat,
+    radial-gradient(ellipse at 82% 120%, #4b326c, transparent 62%),
+    var(--office-carbon);
+  color: #f6f1ff;
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-head h1 {
+  font: italic 400 clamp(3rem, 8.45vw, 8.8rem)/.87 Georgia, serif;
+  letter-spacing: -.075em;
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-head h1 span {
+  font: 600 clamp(.9rem, 2vw, 1.4rem)/1.1 var(--reading), sans-serif;
+  letter-spacing: -.015em;
+  color: var(--office-signal);
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-head > a { color: #f6f1ff; }
+
+[data-edition="signature"].management-context .auteur-studio .studio-panel h2 {
+  font: italic 400 clamp(1.8rem, 3.25vw, 3.4rem)/.97 Georgia, serif;
+  letter-spacing: -.065em;
+  text-wrap: pretty;
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-circulation {
+  --studio-tint: #2f2440;
+  --studio-muted: #c9bfd7;
+  --studio-alert: #ffb6c1;
+  background: linear-gradient(120deg, #242033, var(--office-carbon) 66%);
+  color: #f6f1ff;
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-circulation .studio-panel-heading {
+  min-block-size: 4.65rem;
+  padding-block: .95rem .6rem;
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-queues {
+  display: block;
+  border-inline: 0;
+  border-block-start: 1px solid var(--office-track-line);
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-queue {
+  display: grid;
+  grid-template: auto / minmax(0, 1fr) minmax(2.6rem, auto) minmax(0, .66fr);
+  gap: .35rem clamp(.35rem, 1.3vw, 1rem);
+  align-items: center;
+  align-content: center;
+  min-block-size: 4rem;
+  padding: .3rem .66rem;
+  border: 0;
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-queue + .studio-queue {
+  border-inline-start: 0;
+  border-block-start: 1px solid var(--office-track-line);
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-queue .studio-count {
+  align-self: center;
+  justify-self: center;
+  margin: 0;
+  font: 400 clamp(1.85rem, 3.1vw, 3rem)/1 Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-queue a {
+  grid-column: auto;
+  justify-self: end;
+  text-align: end;
+  text-underline-offset: .24em;
+  color: var(--studio-accent);
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-queue-overdue {
+  background: #482435;
+  box-shadow: inset 3px 0 var(--studio-alert);
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-inventory {
+  background:
+    linear-gradient(135deg, #d7c7ed80, transparent 60%),
+    var(--office-paper);
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-stock strong {
+  font: italic 400 clamp(3.35rem, 7vw, 7.3rem)/.83 Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.076em;
+  padding-inline-end: .12em;
+}
+
+[data-edition="signature"].management-context .auteur-studio .studio-stock-counts :is(dt, dd) { color: var(--office-ink); }
+
+@container office-studio (min-width: 46rem) {
+  [data-edition="signature"].management-context .auteur-studio .studio-grid {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    gap: 1px;
+    background: var(--office-track-line);
+  }
+
+  [data-edition="signature"].management-context .auteur-studio .studio-circulation { grid-column: auto; }
+  [data-edition="signature"].management-context .auteur-studio .studio-history {
+    grid-column: 1 / -1;
+    border-inline-start: 0;
+  }
+
+  [data-edition="signature"].management-context .auteur-studio .studio-history .studio-activity-rows:first-of-type {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+@container office-studio (max-width: 35rem) {
+  [data-edition="signature"].management-context .auteur-studio .studio-queue {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .1rem .7rem;
+  }
+  [data-edition="signature"].management-context .auteur-studio .studio-queue a {
+    grid-column: 1 / -1;
+    justify-self: start;
+    text-align: start;
+  }
+}
+
+[data-edition="signature"].management-context main :is(.directory-heading, .catalogue-intro, .scan-workspace > .workspace-head) {
+  background:
+    radial-gradient(ellipse at 84% 120%, #442f63, transparent 65%),
+    var(--office-carbon);
+  color: #f6f1ff;
+}
+
+[data-edition="signature"].management-context main :is(.directory-heading, .catalogue-intro, .scan-workspace > .workspace-head) h1 {
+  font: italic 400 clamp(2.45rem, 6vw, 6.7rem)/.92 Georgia, serif;
+  letter-spacing: -.067em;
+}
+
+[data-edition="signature"].management-context .directory-filters {
+  border-block-start-color: var(--office-mark);
+}
+
+[data-edition="signature"].management-context .director-directory .member-admin-row:focus-within {
+  outline-color: var(--office-mark);
+}
+
+@media (forced-colors: active) {
+  [data-edition="signature"].management-context .auteur-studio :is(.studio-head, .studio-circulation) :focus-visible {
+    outline-color: Highlight;
+  }
+}

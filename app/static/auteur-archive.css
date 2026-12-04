@@ -1,0 +1,423 @@
+/* The public archive uses the same optical frame as the projection. */
+:where(.auteur-atlas, .auteur-vault, .auteur-vault-dialog, .auteur-screening, .cabin-head, .cabin-form, .collector-dashboard-head) {
+  --room-ink: #100d18;
+  --room-surface: #211a2d;
+  --room-edge: #655579;
+  --room-ray: #cab7ff;
+  --room-white: #f6f1ff;
+  --room-muted: #c9bfd7;
+  --room-paper: #eee8f5;
+  --room-paper-ink: #251b32;
+  --room-paper-mark: #553785;
+  --room-paper-muted: #58456a;
+  --room-inset: clamp(1rem, 3.2vw, 3.3rem);
+}
+
+/* One continuous field links the decade ruler, selected work and relations. */
+[data-edition="signature"] .auteur-atlas .atlas-header {
+  align-items: end;
+  min-block-size: clamp(12rem, 27vw, 23rem);
+  margin: 0;
+  padding: clamp(2.4rem, 7vw, 6rem) var(--room-inset) clamp(1.5rem, 4vw, 3.4rem);
+  border: 1px solid var(--room-edge);
+  border-block-end: 0;
+  background:
+    linear-gradient(var(--room-ray), var(--room-ray)) 16px 16px / 1.65rem 1px no-repeat,
+    linear-gradient(var(--room-ray), var(--room-ray)) 16px 16px / 1px 1.65rem no-repeat,
+    radial-gradient(ellipse at 68% 115%, #4d366a, transparent 63%),
+    var(--room-ink);
+  color: var(--room-white);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-header h1,
+[data-edition="signature"] .auteur-screening .screening-header h1,
+[data-edition="signature"] .auteur-vault .collector-header h1,
+[data-edition="signature"] .collector-dashboard-head h1 {
+  margin: 0;
+  color: var(--room-white);
+  font: italic 400 clamp(3.2rem, 8.5vw, 9.5rem)/.87 Georgia, serif;
+  letter-spacing: -.073em;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-header h1 span,
+[data-edition="signature"] .auteur-atlas .atlas-header h1 em {
+  display: block;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-header h1 em {
+  padding-inline-start: .49em;
+  font-size: .73em;
+  color: var(--room-ray);
+}
+
+[data-edition="signature"] .auteur-atlas .overdrive-atlas-lede {
+  align-self: end;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--room-edge);
+  color: var(--room-white);
+}
+
+[data-edition="signature"] .auteur-atlas .overdrive-atlas-lede p { color: inherit; }
+
+[data-edition="signature"] .auteur-atlas .atlas-filter-panel {
+  margin: 0 0 1.4rem;
+  padding-inline: var(--room-inset);
+  border: 1px solid var(--room-edge);
+  border-radius: 0;
+  background: var(--room-surface);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-filter-panel > summary {
+  margin-block: .4rem;
+  border-color: transparent;
+  background: none;
+  color: var(--room-white);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-map {
+  --od-archive-paper: var(--room-ink);
+  --od-archive-rule: var(--room-edge);
+  --od-archive-ink: var(--room-white);
+  --od-archive-secondary: var(--room-muted);
+  --od-archive-red-ink: var(--room-ray);
+  background: radial-gradient(ellipse at 75% 110%, #38264e, transparent 68%), var(--room-ink);
+  border: 1px solid var(--room-edge);
+  color: var(--room-white);
+}
+
+[data-edition="signature"] .auteur-atlas .auteur-atlas-index h2,
+[data-edition="signature"] .auteur-atlas .atlas-network-heading h2 {
+  font: italic 400 clamp(2.15rem, 5vw, 5.3rem)/.96 Georgia, serif;
+  letter-spacing: -.065em;
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-periods { border-block-color: var(--room-edge); }
+
+[data-edition="signature"] .auteur-atlas .atlas-periods li > a:is(:hover, [aria-current]) {
+  background: var(--room-surface);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-periods meter::-webkit-meter-bar { background: #433653; }
+[data-edition="signature"] .auteur-atlas .atlas-results .director-era h3 { color: var(--room-ray); }
+
+[data-edition="signature"] .auteur-atlas .atlas-network {
+  --archive-paper: var(--room-white);
+  --archive-caption: var(--room-muted);
+  --archive-amber: var(--room-ray);
+  --archive-carbon: var(--room-ink);
+  --archive-board: var(--room-surface);
+  --archive-seam: var(--room-edge);
+  --archive-rule: var(--room-edge);
+  --atlas-field: var(--room-surface);
+  --atlas-edge: var(--room-ray);
+  padding: var(--room-inset);
+  border: 1px solid var(--room-edge);
+  background:
+    linear-gradient(110deg, transparent 59%, #3b286648),
+    var(--room-ink);
+  color: var(--room-white);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-network-heading p { color: var(--room-muted); }
+
+[data-edition="signature"] .auteur-atlas .atlas-network-grid {
+  grid-template-columns: minmax(0, .64fr) minmax(0, 1.65fr);
+  gap: clamp(1rem, 3.5vw, 3.5rem);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-pivot {
+  --archive-paper: var(--room-white);
+  --archive-amber: var(--room-ray);
+  --archive-caption: var(--room-muted);
+  --archive-rule: var(--room-edge);
+  --text: var(--room-white);
+  --accent: var(--room-ray);
+  --muted: var(--room-muted);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: clamp(.85rem, 2vw, 1.8rem);
+  border: 1px solid var(--room-edge);
+  background: linear-gradient(135deg, #332444, var(--room-ink) 44%);
+  color: var(--room-white);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-pivot :is(a, .atlas-pivot-label) { color: var(--room-ray); }
+[data-edition="signature"] .auteur-atlas .atlas-pivot a:focus-visible { outline-color: var(--room-ray); }
+
+[data-edition="signature"] .auteur-atlas .atlas-pivot .atlas-pivot-poster {
+  inline-size: min(100%, 12rem);
+  margin-inline: auto;
+  outline-color: var(--room-edge);
+  box-shadow: .3rem .6rem 1.4rem #0008;
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-pivot h3 {
+  font: italic 400 clamp(1.85rem, 4vw, 3.25rem)/1 Georgia, serif;
+  letter-spacing: -.048em;
+  text-wrap: balance;
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-branch-title span { color: var(--room-ray); }
+
+[data-edition="signature"] .auteur-atlas .atlas-chronology {
+  --accent: var(--room-ray);
+  --text: var(--room-white);
+  margin-block-start: .7rem;
+  background: var(--room-ink);
+  border-color: var(--room-edge);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-chronology > summary::after { color: var(--room-ray); }
+
+[data-edition="signature"] .auteur-atlas .atlas-chronology:is([open], :hover) > summary {
+  color: var(--room-ray);
+  border-color: var(--room-edge);
+  background: var(--room-surface);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-chronology-stage {
+  border-color: var(--room-edge);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), #cab7ff17 calc(10% - 1px) 10%),
+    radial-gradient(ellipse at 50% 100%, #382a52, var(--room-ink) 78%);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-chronology-readout {
+  border-color: var(--room-edge);
+  border-inline-start-color: var(--room-ray);
+  background: var(--room-surface);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-neighbors > li {
+  border-color: var(--room-edge);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-neighbors > li.is-chronology-highlighted {
+  border-color: var(--room-ray);
+  background: #32234a;
+}
+
+/* The session is a single split object: programme copy and admission stub. */
+.auteur-screening-desk {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.3fr);
+  align-items: stretch;
+  margin-block: clamp(.8rem, 3vw, 2.8rem);
+  background: var(--room-ink);
+  border: 1px solid var(--room-edge);
+}
+
+[data-edition="signature"] .auteur-screening .screening-header {
+  display: grid;
+  align-content: space-between;
+  align-items: start;
+  gap: 1.35rem;
+  min-block-size: 15rem;
+  margin: 0;
+  padding: clamp(2.2rem, 5vw, 4.65rem) var(--room-inset);
+  background:
+    linear-gradient(var(--room-ray),var(--room-ray)) 12px 12px / 1.55rem 1px no-repeat,
+    linear-gradient(var(--room-ray),var(--room-ray)) 12px 12px / 1px 1.55rem no-repeat,
+    radial-gradient(ellipse at 110% 100%, #4d346b, transparent 67%),
+    var(--room-ink);
+  color: var(--room-white);
+}
+
+[data-edition="signature"] .auteur-screening .screening-header h1 {
+  font-size: clamp(3rem, 6.7vw, 7.3rem);
+  text-wrap: pretty;
+}
+
+[data-edition="signature"] .auteur-screening .screening-header p {
+  margin-block: 1.15rem 0;
+  color: var(--room-muted);
+}
+[data-edition="signature"] .auteur-screening .screening-header-links { justify-content: start; }
+
+[data-edition="signature"] .auteur-screening .screening-form {
+  --text: var(--room-paper-ink);
+  --muted: var(--room-paper-muted);
+  --surface: #faf6ff;
+  --line: #9c8bad;
+  --control-border: #8c789e;
+  --control-focus: var(--room-paper-mark);
+  --focus: var(--room-paper-mark);
+  --accent: var(--room-paper-mark);
+  display: grid;
+  align-content: center;
+  margin: 0;
+  padding: var(--room-inset);
+  border: 0;
+  border-inline-start: 2px dashed #8b75a5;
+  background: var(--room-paper);
+  color: var(--room-paper-ink);
+}
+
+[data-edition="signature"] .auteur-screening .screening-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem .7rem;
+}
+
+[data-edition="signature"] .auteur-screening .screening-field--support { grid-column: 1 / -1; }
+[data-edition="signature"] .auteur-screening .screening-form :is(input:not([type="checkbox"]), select) {
+  background: #faf6ff;
+  color: var(--room-paper-ink);
+  border-color: #8c789e;
+}
+[data-edition="signature"] .auteur-screening .screening-form .button.primary {
+  background: var(--room-paper-mark);
+  border-color: var(--room-paper-mark);
+  color: #fff;
+}
+[data-edition="signature"] .auteur-screening .screening-form .button.primary:hover { background: #352051; }
+[data-edition="signature"] .auteur-screening .screening-header-links > a { color: var(--room-white); }
+[data-edition="signature"] .auteur-screening .screening-form :focus-visible { outline-color: var(--room-paper-mark); }
+
+[data-edition="signature"] .cabin-head {
+  padding: var(--room-inset);
+  border: 1px solid var(--room-edge);
+  background: radial-gradient(ellipse at 88% 110%, #422e5a, transparent 67%), var(--room-ink);
+  color: var(--room-white);
+}
+[data-edition="signature"] .cabin-head h1 {
+  color: inherit;
+  font: italic 400 clamp(2.7rem, 6vw, 6.7rem)/.94 Georgia, serif;
+  letter-spacing: -.065em;
+}
+[data-edition="signature"] .cabin-head p { color: var(--room-muted); }
+[data-edition="signature"] .cabin-form { border-block-start: 2px solid var(--room-ray); }
+
+/* Light falls on the edition, with the control surface outside the beam. */
+[data-edition="signature"] .auteur-vault .collector-header,
+[data-edition="signature"] .collector-dashboard-head {
+  border-color: var(--room-edge);
+  border-inline-start-color: var(--room-ray);
+  background: radial-gradient(ellipse at 72% 125%, #493565, transparent 67%), var(--room-ink);
+  color: var(--room-white);
+}
+[data-edition="signature"] .auteur-vault .collector-header .collector-label { color: var(--room-ray); }
+[data-edition="signature"] .auteur-vault .collector-total { color: var(--room-muted); }
+[data-edition="signature"] .auteur-vault .collector-total strong { color: var(--room-ray); }
+
+[data-edition="signature"] .auteur-vault .collector-rack[data-view="shelf"] .collection-entry {
+  --od-archive-paper: var(--room-paper);
+  --od-archive-ink: var(--room-paper-ink);
+  --od-archive-rule: #a896ba;
+  --od-archive-secondary: var(--room-paper-muted);
+  --od-archive-red-ink: var(--room-paper-mark);
+  background:
+    linear-gradient(125deg, #cab7ff51, transparent 59%),
+    var(--room-paper);
+}
+
+[data-edition="signature"] .auteur-vault .collector-rack[data-view="shelf"] .collector-case {
+  box-shadow: .55rem .8rem 1.25rem #21163370;
+}
+
+[data-edition="signature"] .auteur-vault-dialog {
+  --archive-board: var(--room-ink);
+  --archive-rule: var(--room-edge);
+  --rack-edge: var(--room-edge);
+  --rack-text: var(--room-white);
+  --archive-caption: var(--room-muted);
+  --control-focus: var(--room-ray);
+  border-color: var(--room-edge);
+  border-block-start: 1px solid var(--room-ray);
+  background: var(--room-ink);
+  color: var(--room-white);
+}
+
+[data-edition="signature"] .auteur-vault-dialog::backdrop { background: #08060ddd; }
+
+[data-edition="signature"] .auteur-vault-dialog h2 {
+  font: italic 400 clamp(2.25rem, 5.1vw, 5.75rem)/.91 Georgia, serif;
+  letter-spacing: -.061em;
+}
+[data-edition="signature"] .auteur-vault-dialog .collector-label,
+[data-edition="signature"] .auteur-vault-dialog .overdrive-vault-gesture { color: var(--room-muted); }
+[data-edition="signature"] .auteur-vault-dialog .vault-dialog-body { align-items: stretch; }
+
+[data-edition="signature"] .auteur-vault-dialog .vault-stage {
+  border-color: #8269a4;
+  background:
+    linear-gradient(#e9d8ff, #e9d8ff) 12px 12px / 1.35rem 1px no-repeat,
+    linear-gradient(#e9d8ff, #e9d8ff) 12px 12px / 1px 1.35rem no-repeat,
+    linear-gradient(#e9d8ff, #e9d8ff) calc(100% - 12px) calc(100% - 12px) / 1.35rem 1px no-repeat,
+    linear-gradient(#e9d8ff, #e9d8ff) calc(100% - 12px) calc(100% - 12px) / 1px 1.35rem no-repeat,
+    radial-gradient(ellipse at 48% 20%, #f6eaff 0%, #b8a0d4 29%, #63497e 62%, #211832 100%);
+  box-shadow: inset 0 0 2.4rem #100d187f;
+}
+
+[data-edition="signature"] .auteur-vault-dialog .vault-stage::before {
+  background: radial-gradient(ellipse, #190125d1 7%, transparent 68%);
+  inset-block-end: 8%;
+}
+
+[data-edition="signature"] .auteur-vault-dialog .vault-object .vault-back {
+  background: linear-gradient(125deg, #faf4ff, #dccbec);
+  color: var(--room-paper-ink);
+  border-color: #71588c;
+}
+
+[data-edition="signature"] .auteur-vault-dialog .vault-back :is(strong, p, div) {
+  color: var(--room-paper-ink);
+  border-color: #a58cb9;
+}
+[data-edition="signature"] .auteur-vault-dialog :is(.vault-back > span, .vault-back div span) { color: var(--room-paper-mark); }
+[data-edition="signature"] .auteur-vault-dialog .vault-dialog-controls {
+  align-self: end;
+  padding: clamp(.8rem, 2vw, 1.35rem);
+  background: var(--room-surface);
+  border-block-end: 1px solid var(--room-edge);
+}
+[data-edition="signature"] .auteur-vault-dialog .vault-face-options { border-color: var(--room-edge); }
+[data-edition="signature"] .auteur-vault-dialog .vault-face-options .button.secondary {
+  color: var(--room-white);
+  border-color: var(--room-edge);
+  background: var(--room-ink);
+}
+[data-edition="signature"] .auteur-vault-dialog .vault-face-options .button.secondary[aria-pressed="true"] {
+  color: var(--room-ink);
+  border-color: var(--room-ray);
+  background: var(--room-ray);
+}
+[data-edition="signature"] .auteur-vault-dialog .vault-face-options .button.secondary:not([aria-pressed="true"]):hover {
+  color: var(--room-white);
+  border-color: var(--room-ray);
+  background: #322148;
+}
+
+[data-edition="signature"] main:has(> .collector-dashboard-head) {
+  --office-carbon: #100d18;
+  --office-track: #211a2d;
+  --office-track-line: #655579;
+  --office-signal: #cab7ff;
+  --office-paper: #eee8f5;
+  --office-paper-light: #faf6ff;
+  --office-ink: #251b32;
+  --office-muted: #58456a;
+  --office-rule: #a896ba;
+  --office-mark: #553785;
+}
+
+@media (max-width: 760px) {
+  [data-edition="signature"] .auteur-atlas .atlas-network-grid,
+  .auteur-screening-desk { grid-template-columns: minmax(0, 1fr); }
+
+  [data-edition="signature"] .auteur-atlas .atlas-pivot {
+    grid-template-columns: minmax(4.5rem, 26%) minmax(0, 1fr);
+  }
+  [data-edition="signature"] .auteur-atlas .atlas-header h1 em { padding-inline-start: .25em; }
+  [data-edition="signature"] .auteur-screening .screening-form {
+    border-inline-start: 0;
+    border-block-start: 2px dashed #8b75a5;
+  }
+}
+@media (max-width: 500px) {
+  [data-edition="signature"] .auteur-vault-dialog .vault-dialog-controls { padding: .5rem; }
+}

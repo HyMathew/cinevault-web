@@ -2,6 +2,8 @@
 {% from '_cinema_media.html' import poster_image with context %}
 {% block title %}Composer une séance · CineVault{% endblock %}
 {% block content %}
+  <div class="auteur-screening">
+  <div class="auteur-screening-desk">
   <header class="atlas-header screening-header">
     <div>
       <h1>Une séance ce soir</h1>
@@ -31,6 +33,7 @@
       <button class="button primary">Trouver des films</button>
     </div>
   </form>
+  </div>
   {% if query %}
     <section class="screening-results" aria-labelledby="screening-results">
       <div class="screening-results-head">
@@ -99,4 +102,5 @@
       {% endif %}
     </section>
   {% endif %}
+  </div>
 {% endblock %}

@@ -2,7 +2,7 @@
 {% from '_cinema_media.html' import poster_image with context %}
 {% block title %}Atlas du cinéma · CineVault{% endblock %}
 {% block content %}
-<div class="overdrive-atlas">
+<div class="overdrive-atlas auteur-atlas">
   <header class="director-explorer-head atlas-header">
     <h1><span>Atlas</span> <em>du cinéma</em></h1>
     <div class="overdrive-atlas-lede">
@@ -45,7 +45,7 @@
   {% else %}
   {% if counts %}
     <section class="atlas-map" aria-labelledby="atlas-map-title">
-      <header class="overdrive-atlas-index">
+      <header class="overdrive-atlas-index auteur-atlas-index">
         <h2 id="atlas-map-title">{{ 'Répartition des films' if overview_complete else 'Répartition sur cette page' }}</h2>
         <p>{{ filtered_count }} film{{ 's' if filtered_count != 1 }} <span>{{ periods[0] }}–{{ periods[-1] + 9 }}</span></p>
       </header>

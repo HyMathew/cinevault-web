@@ -92,6 +92,7 @@
     const current = stage.firstElementChild;
     if (!panels.has(id) || current.dataset.spotlightPanel === id) return;
 
+    const previous = current.querySelector(".cinema-hero-frame img");
     stopMotion();
     failedStill = null;
     const next = document.importNode(panels.get(id).content.firstElementChild, true);
@@ -100,7 +101,6 @@
       frame.loading = "eager";
       frame.fetchPriority = "high";
     }
-    const previous = current.querySelector(".cinema-hero-frame img");
     const active = document.activeElement;
     stage.replaceChildren(next);
     for (const choice of choices) {

@@ -21,6 +21,19 @@ body[data-edition="signature"]:not(.management-context) {
   --control-radius: .32rem;
 }
 
+body[data-edition="signature"].management-context {
+  --bg: #f3eadf;
+  --surface: #fffaf3;
+  --line: #ccb7a3;
+  --control-border: #8d7465;
+  --text: #241a15;
+  --muted: #614d42;
+  --manage-tint: #eadbce;
+  --manage-rail: #1b130f;
+  --manage-rail-selection: #3a281c;
+  --manage-mark: var(--premiere-amber);
+}
+
 [data-edition="signature"] .header {
   background: var(--premiere-carbon);
   color: var(--premiere-ink);
@@ -48,9 +61,9 @@ body[data-edition="signature"]:not(.management-context) {
   --shell-bg: #211710;
   --shell-text: var(--premiere-ink);
   --shell-muted: #d3bca9;
-  --shell-border: #8d7262;
-  --shell-hover: #342219;
-  --shell-accent: var(--premiere-amber);
+  --shell-stroke: #8d7262;
+  --shell-raised: #342219;
+  --shell-light: var(--premiere-amber);
 }
 [data-edition="signature"] .header .shell-menu > .shell-menu-trigger {
   background: #1b140f;
@@ -284,6 +297,7 @@ body[data-edition="signature"]:not(.management-context) {
 [data-edition="signature"]:not(.management-context) .catalogue-search {
   background: #211710;
   border-block-start: 2px solid var(--accent);
+  padding-inline: clamp(.55rem, 1.15vw, 1.1rem);
 }
 
 [data-edition="signature"] .film-results--posters .film-result {

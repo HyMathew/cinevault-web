@@ -1,6 +1,13 @@
 # CineVault Web
 
-Service de présentation Flask/Jinja de CineVault. Il appelle une API HTTP séparée et n'écrit jamais le fichier JSON. Le mode pédagogique legacy est actif par défaut ; `ENTERPRISE_ENABLED=true` active comptes, catalogue partagé, exemplaires, collections privées, prêts et réservations, lorsque le backend est configuré au même mode. TLS et les autres extensions restent à compléter avant la livraison finale.
+> [!IMPORTANT]
+> **Livraison RT0705 RC2 publiée et déployée** — le 4 décembre 2026, la préversion `v2.1.0-rt0705.rc2` a été publiée sur les trois dépôts et qualifiée sur RemoteLabz (`cvdemo`, accès privé OpenVPN). Les preuves et la configuration de livraison sont rattachées aux révisions exactes.
+>
+> [Web RC2](https://github.com/HyMathew/cinevault-web/releases/tag/v2.1.0-rt0705.rc2) · [API RC2](https://github.com/HyMathew/cinevault-api/releases/tag/v2.1.0-rt0705.rc2) · [Infrastructure RC2](https://github.com/HyMathew/cinevault-infra-report/releases/tag/v2.1.0-rt0705.rc2) · [Manifeste de livraison](https://github.com/HyMathew/cinevault-infra-report/releases/download/v2.1.0-rt0705.rc2/delivery-manifest.json) · [Portail documentaire](https://hymathew.github.io/cinevault-infra-report/)
+>
+> La version stable historique [v1.0.0](https://github.com/HyMathew/cinevault-web/releases/tag/v1.0.0) est préservée. Les instructions ci-dessous décrivent le socle de cette branche par défaut (v1) ; pour reproduire RC2, partir des trois tags et des guides du portail. L'accès du professeur depuis son propre VPN n'a pas été vérifié indépendamment.
+
+Service de présentation Flask/Jinja de CineVault. Il appelle une API HTTP séparée et n'écrit jamais le fichier JSON. Le mode pédagogique legacy est actif par défaut ; `ENTERPRISE_ENABLED=true` active comptes, catalogue partagé, exemplaires, collections privées, prêts et réservations, lorsque le backend est configuré au même mode. La terminaison TLS de RC2 est assurée par le reverse proxy de l'infrastructure.
 
 Documentation : [comptes et transmission de l'identité](docs/accounts.md), [collections privées](docs/collections.md), [prêts et retours](docs/loans.md), [réservations](docs/reservations.md), [import/export](docs/transfer.md), [tableau de bord et découverte](docs/insights.md), [recherche externe et affiches](docs/metadata.md). L'API demeure l'autorité pour les permissions et les règles métier ; le frontend ne transmet aucun rôle ou propriétaire comme preuve d'identité.
 
@@ -29,7 +36,7 @@ Le concept visuel `concept.png` est une maquette générée ; ses données ficti
 - B : `GET` et `POST /films/nouveau`, validation `app/forms.py`, templates `form.html` et `detail.html` ; le traitement transmet les données à l'API.
 - C : `GET /films/<id>`, client `app/api_client.py`, template `detail.html`. Les données viennent du fichier JSON **via l'API** ; le serveur web n'accède pas au fichier.
 
-`tests/test_exercices_pedagogiques.py` teste séparément les trois rendus avec un client API simulé pour B et C. Une vérification interservices avec fichier réel doit être exécutée avec les deux services ; les anciens journaux privés de développement ne sont pas inclus dans ce dépôt et ne constituent pas une preuve publique. Les données des tests sont fictives. Le déploiement complet nécessite aussi le projet d'infrastructure CineVault, qui fournit les configurations Compose et Swarm.
+`tests/test_exercices_pedagogiques.py` teste séparément les trois rendus avec un client API simulé pour B et C. Une vérification interservices avec fichier réel doit être exécutée avec les deux services ; celle de RC2 a validé les exercices A/B/C et la persistance après recréation de l'API (voir le manifeste de livraison). Les anciens journaux privés de développement ne constituent pas une preuve publique. Les données des tests sont fictives. Le déploiement complet nécessite aussi le projet d'infrastructure CineVault, qui fournit les configurations Compose et Swarm.
 
 ## Qualité et CI
 

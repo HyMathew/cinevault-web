@@ -10,11 +10,11 @@
       .map(template => [template.dataset.spotlightTemplate, template])
   );
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const easing = "cubic-bezier(.21,.72,.27,1)";
+  const easing = "cubic-bezier(.25,.68,.18,1)";
   const animations = new Set();
   let failedStill = null;
   let suspended = false;
-  const masks = globalThis.CSS?.supports("clip-path", "inset(0 100% 0 0)");
+  const masks = globalThis.CSS?.supports("clip-path", "inset(0 50% 0 50%)");
 
   function isCurrent(panel) {
     return !suspended && player.isConnected && stage.firstElementChild === panel;
@@ -57,7 +57,7 @@
       return;
     }
     const reveal = masks && outgoing?.isConnected
-      ? play(frame, {clipPath: "inset(0 100% 0 0)", transform: "scale(1.018)"}, 440, 0,
+      ? play(frame, {clipPath: "inset(0 48% 0 48%)", transform: "scale(1.08)"}, 620, 0,
         {clipPath: "inset(0)", transform: "none"})
       : play(frame, {opacity: outgoing?.isConnected ? 0 : .65, transform: "scale(1.026)"}, 310);
     if (outgoing) {
@@ -122,9 +122,11 @@
 
     const withMotion = animate && !reduced.matches && !document.hidden;
     if (withMotion) {
-      play(next.querySelector(".spotlight-title h1"), {opacity: .65, transform: "translateY(12px)"}, 350);
-      play(next.querySelector(".spotlight-title .cinema-metadata"), {opacity: .82, transform: "translateY(3px)"}, 170, 38);
-      play(next.querySelector(".spotlight-note .actions"), {opacity: .9, transform: "translateY(2px)"}, 160, 67);
+      play(next.querySelector(".spotlight-title h1"), {opacity: .68, transform: "translateX(.14em)"}, 420);
+      play(next.querySelector(".spotlight-title .cinema-metadata"), {opacity: .78, transform: "translateX(5px)"}, 220, 48);
+      if (!frame) {
+        play(next.querySelector(".cinema-feature-poster"), {opacity: .7, transform: "translateX(1.1rem)"}, 420);
+      }
     }
     if (frame) {
       // Retain the last decoded projection while the new image loads.

@@ -1,0 +1,320 @@
+.cinema-home .auteur-projector {
+  --spotlight-screen: var(--auteur-night);
+  --spotlight-ink: #f6f1ff;
+  --spotlight-accent: var(--auteur-lavender);
+  --spotlight-muted: #d0c4e0;
+  --gate-height: clamp(29rem, 44vw, 41rem);
+  --screen-gutter: var(--page-gutter);
+  padding: clamp(1rem, 2.4vw, 2.6rem) var(--screen-gutter) clamp(1.6rem, 4vw, 4rem);
+  background: radial-gradient(ellipse at 68% 32%, #31244a 0%, var(--auteur-night) 71%);
+  border: 0;
+}
+
+.cinema-home .auteur-projector .spotlight-panel {
+  position: relative;
+  display: grid;
+  grid-template: minmax(var(--gate-height), auto) auto / minmax(0, 1fr);
+  min-block-size: 0;
+  padding: 0;
+  background: none;
+  gap: 0;
+  isolation: isolate;
+}
+
+.cinema-home .auteur-projector .spotlight-panel .cinema-hero-frame,
+.cinema-home .auteur-projector .spotlight-panel .cinema-feature-poster {
+  grid-area: 1 / 1;
+  align-self: stretch;
+  justify-self: end;
+  position: relative;
+  inline-size: 77%;
+  block-size: auto;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  background: #20192d;
+  border: 1px solid #a68fc4;
+  border-inline-start-color: #5a4878;
+  border-radius: 0 2.8% 2.8% 0 / 0 46% 46% 0;
+  box-shadow: 0 0 5.5rem #8d68d33d;
+  overflow: hidden;
+}
+
+.cinema-home .auteur-projector .spotlight-panel .cinema-feature-poster {
+  display: grid;
+  justify-items: end;
+  align-items: center;
+  padding: 1.2rem 12%;
+  background: radial-gradient(ellipse at 70% 50%, #513769, #1d142a 69%);
+}
+
+.cinema-home .auteur-projector .cinema-feature-poster > picture,
+.cinema-home .auteur-projector .cinema-feature-poster > .system-poster {
+  display: block;
+  inline-size: min(100%, 16rem);
+}
+
+.cinema-home .auteur-projector .cinema-feature-poster img {
+  display: block;
+  inline-size: 100%;
+  max-block-size: calc(var(--gate-height) - 5rem);
+  object-fit: contain;
+}
+
+.cinema-home .auteur-projector .cinema-hero-frame img:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-position: 55% 41%;
+  object-fit: cover;
+}
+
+.cinema-home .auteur-projector .cinema-hero-frame [data-spotlight-outgoing] { z-index: 0; }
+.cinema-home .auteur-projector .cinema-hero-frame img:not([data-spotlight-outgoing]) { z-index: 1; }
+.cinema-home .auteur-projector .cinema-hero-frame img[data-overdrive-decoding] { opacity: 0; }
+.cinema-home .auteur-projector .cinema-hero-frame [data-spotlight-media-fallback] {
+  position: absolute;
+  z-index: 3;
+  inset: auto 1rem 1rem auto;
+  font-size: .86rem;
+}
+
+.cinema-home .auteur-projector .cinema-hero-frame::before,
+.cinema-home .auteur-projector .cinema-hero-frame::after,
+.cinema-home .auteur-projector .cinema-feature-poster::after {
+  content: "";
+  position: absolute;
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  border: 0;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cinema-home .auteur-projector .cinema-hero-frame::before {
+  z-index: 2;
+  background: linear-gradient(90deg, #100d18 0%, #100d18e8 10%, #100d18bd 28%, #100d181a 57%, transparent 76%);
+}
+
+.cinema-home .auteur-projector .cinema-hero-frame::after,
+.cinema-home .auteur-projector .cinema-feature-poster::after {
+  z-index: 2;
+  background: linear-gradient(0deg, #100d185e, transparent 36%), linear-gradient(116deg, transparent 79%, #c3a9ff23 92%, #d7c6ff4a);
+}
+
+.cinema-home .auteur-projector .spotlight-panel .spotlight-caption {
+  grid-area: 1 / 1;
+  z-index: 3;
+  position: relative;
+  align-self: end;
+  justify-self: start;
+  display: block;
+  max-inline-size: min(58%, 48rem);
+  margin: 0;
+  padding: 2.6rem 0 clamp(2rem, 5vw, 5rem) 0;
+  background: transparent;
+}
+
+.cinema-home .auteur-projector .spotlight-title h1 {
+  color: var(--spotlight-ink);
+  font: italic 400 clamp(4.4rem, 12.2vw, 12.2rem)/.87 var(--auteur-display);
+  letter-spacing: -.092em;
+  text-transform: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin: .1em 0 .2em;
+  padding-inline-end: .12em;
+  text-shadow: 0 .045em .24em #100d18;
+}
+
+.cinema-home .auteur-projector .spotlight-title .overdrive-title-medium { font-size: clamp(3.6rem, 9.2vw, 9.6rem); }
+.cinema-home .auteur-projector .spotlight-title .overdrive-title-long { font-size: clamp(3.35rem, 7.3vw, 7rem); }
+
+.cinema-home .auteur-projector .spotlight-edition {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0;
+  color: var(--spotlight-ink);
+  font: 550 .84rem/1.3 var(--reading);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.auteur-projector .spotlight-edition span {
+  display: inline-block;
+  inline-size: 1.44rem;
+  block-size: 1px;
+  background: var(--spotlight-accent);
+  box-shadow: .2rem 0 .7rem #dfccff;
+}
+
+.cinema-home .auteur-projector .spotlight-title .cinema-metadata {
+  color: #e5d9f6;
+  margin: 0 0 .8rem;
+  font-size: .94rem;
+}
+
+.auteur-projector .spotlight-title .actions { margin: 0; }
+.auteur-projector .spotlight-title .button.primary span { margin-inline-start: .55em; }
+.auteur-projector .spotlight-title .button.secondary { background: #1a1427; }
+
+.auteur-projector .spotlight-slate {
+  grid-area: 2 / 1;
+  padding-block: .9rem 0;
+}
+
+.auteur-projector .spotlight-note {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 2.2fr) minmax(12rem, 1fr) max-content;
+  gap: .9rem 1.35rem;
+  padding-block: .6rem .45rem;
+  border-block-start: 1px solid #736289;
+}
+
+.cinema-home .auteur-projector .spotlight-note .spotlight-synopsis {
+  margin: 0;
+  max-inline-size: 67ch;
+  color: #e5dbed;
+  font: 400 clamp(.98rem, 1.2vw, 1.15rem)/1.46 var(--auteur-display);
+}
+
+.auteur-projector .spotlight-note .spotlight-stock {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  align-self: center;
+  gap: .25rem .7rem;
+}
+
+.auteur-projector .spotlight-note .cinema-credits { margin: 0; }
+.auteur-projector .spotlight-note .cinema-credits[open] { grid-column: 1 / -1; }
+.auteur-projector .spotlight-note .cinema-credits summary { background: #251b35; }
+
+.cinema-home .auteur-projector .spotlight-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: row;
+  grid-auto-columns: unset;
+  margin: .7rem 0 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  gap: clamp(.45rem, 1.15vw, 1.06rem);
+}
+
+.cinema-home .auteur-projector .spotlight-choices a {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(2.4rem, .68fr) minmax(0, 1fr);
+  align-items: center;
+  min-block-size: 4.1rem;
+  gap: .55rem;
+  padding: .5rem;
+  border: 1px solid #716184;
+  border-block-start-width: 2px;
+  background: #171122;
+  color: var(--spotlight-ink);
+}
+
+.cinema-home .auteur-projector .spotlight-choices a[aria-current] {
+  background: #35264b;
+  border-color: #cbb7ff;
+}
+
+.cinema-home .auteur-projector .spotlight-choices a::after { display: none; }
+
+.auteur-projector .premiere-rail-frame {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1.85;
+  max-block-size: none;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #322740;
+}
+
+.auteur-projector .premiere-rail-frame img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.auteur-projector .premiere-rail-copy { gap: .19rem; }
+.auteur-projector .premiere-rail-copy .spotlight-number {
+  font: 600 .68rem/1 ui-monospace, monospace;
+  color: var(--spotlight-muted);
+}
+
+.auteur-projector .premiere-rail-copy > span:last-child {
+  font: 550 clamp(.78rem, 1.08vw, .98rem)/1.17 var(--reading);
+}
+
+@media (hover: hover) {
+  .cinema-home .auteur-projector .spotlight-choices a:hover { background: #3a2a50; color: #fff; }
+}
+
+.cinema-home .editorial-programme {
+  --bg: var(--auteur-print);
+  --text: var(--auteur-ink);
+  --accent: var(--auteur-violet-ink);
+  --surface: #e5dcee;
+  --control-border: #8a759c;
+  --control-focus: var(--auteur-violet-ink);
+  --programme-paper: #ebe0f2;
+  --programme-feature-paper: #e3d8ec;
+  --programme-rule: #9981af;
+  --programme-muted: #544661;
+  width: 100%;
+  margin: 0;
+  padding: clamp(1.35rem, 4vw, 4rem) var(--page-gutter);
+  background: var(--auteur-print);
+  color: var(--auteur-ink);
+  border: 0;
+}
+
+.cinema-home .editorial-programme .section-heading h2 {
+  font: italic 400 clamp(2.3rem, 5.6vw, 5.5rem)/.94 var(--auteur-display);
+  letter-spacing: -.052em;
+  max-inline-size: 12ch;
+  text-wrap: balance;
+}
+
+@media (max-width: 840px) {
+  .cinema-home .auteur-projector { --gate-height: clamp(18rem, 61vw, 34rem); }
+  .cinema-home .auteur-projector .spotlight-title h1 { font-size: clamp(4rem, 14vw, 8rem); }
+  .cinema-home .auteur-projector .spotlight-title .overdrive-title-medium { font-size: clamp(3.6rem, 11vw, 6.7rem); }
+  .cinema-home .auteur-projector .spotlight-title .overdrive-title-long { font-size: clamp(2.8rem, 8vw, 5.5rem); }
+  .auteur-projector .spotlight-note { grid-template-columns: minmax(0, 1fr) auto; gap: .48rem .7rem; }
+  .auteur-projector .spotlight-note .spotlight-synopsis { grid-column: 1 / -1; }
+  .auteur-projector .spotlight-note .cinema-credits { justify-self: end; }
+  .auteur-projector .spotlight-note .cinema-credits[open] { justify-self: stretch; }
+}
+
+@media (max-width: 590px) {
+  .cinema-home .auteur-projector .spotlight-panel .cinema-hero-frame,
+  .cinema-home .auteur-projector .spotlight-panel .cinema-feature-poster {
+    inline-size: 96%;
+    block-size: calc(var(--gate-height) - 1.9rem);
+  }
+  .cinema-home .auteur-projector .spotlight-panel .cinema-feature-poster { padding-inline-end: 8%; }
+  .cinema-home .auteur-projector .spotlight-panel .spotlight-caption {
+    max-inline-size: 99%;
+    padding-block: clamp(9.2rem, 47vw, 17rem) .3rem;
+  }
+  .cinema-home .auteur-projector .cinema-hero-frame::before {
+    background: linear-gradient(0deg, #100d18 0%, #100d1870 28%, transparent 69%);
+  }
+  .cinema-home .auteur-projector .cinema-hero-frame img { object-position: 47% 42%; }
+  .cinema-home .auteur-projector .spotlight-title .overdrive-title-long { font-size: clamp(2.6rem, 10vw, 4.7rem); }
+  .auteur-projector .spotlight-note { grid-template-columns: 1fr; }
+  .auteur-projector .spotlight-note .cinema-credits { justify-self: start; }
+  .cinema-home .auteur-projector .spotlight-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (forced-colors: active) {
+  .cinema-home .auteur-projector .cinema-hero-frame::before,
+  .cinema-home .auteur-projector .cinema-hero-frame::after { display: none; }
+  .cinema-home .auteur-projector .spotlight-panel .spotlight-caption { background: Canvas; padding-inline: .5rem; }
+  .cinema-home .auteur-projector .spotlight-choices a[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

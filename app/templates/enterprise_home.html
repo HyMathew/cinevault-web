@@ -19,15 +19,15 @@
   </ul>
 {%- endmacro %}
 {% block content %}
-  <section class="director-spotlight overdrive-projector{% if spotlight|length > 1 %} overdrive-projector--reel{% endif %}" aria-labelledby="cinema-feature-title" data-spotlight>
+  <section class="director-spotlight auteur-projector" aria-labelledby="cinema-feature-title" data-spotlight>
     <div data-spotlight-stage>{{ spotlight_panel(featured, initial=true, reel=spotlight) }}</div>
     {% if spotlight|length > 1 %}
       <nav class="spotlight-choices" aria-label="Films à l’affiche">
         {% for film in spotlight %}
           <a href="{{ url_for('pages.home', spotlight=film.id) }}" data-spotlight-choice="{{ film.id }}" tabindex="0"{% if featured.id == film.id %} aria-current="true"{% endif %}>
             {% set media = demo_media_for(film) %}
-            {% if media and media.poster %}
-              {% set preview = media.poster.variants[0] %}
+            {% if media and (media.backdrop or media.poster) %}
+              {% set preview = (media.backdrop or media.poster).variants[0] %}
               <span class="premiere-rail-frame" aria-hidden="true">
                 <img src="{{ url_for('demo_asset', filename=preview.path) }}" width="{{ preview.width }}" height="{{ preview.height }}" alt="" loading="lazy" decoding="async" fetchpriority="low">
               </span>

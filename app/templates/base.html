@@ -60,14 +60,8 @@
       <link rel="stylesheet" href="{{ url_for('static', filename='premiere-collection.css') }}">
     {% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='overdrive-review.css') }}">
-    {% if request.endpoint == 'pages.home' %}
-      <link rel="stylesheet" href="{{ url_for('static', filename='overdrive-projector.css') }}">
-    {% endif %}
     {% if not management and request.endpoint in ['pages.home', 'pages.catalogue', 'pages.detail', 'pages.explorer', 'pages.screening'] %}
       <link rel="stylesheet" href="{{ url_for('static', filename='overdrive-cuts.css') }}">
-    {% endif %}
-    {% if not management and request.endpoint == 'pages.catalogue' %}
-      <link rel="stylesheet" href="{{ url_for('static', filename='overdrive-gallery.css') }}">
     {% endif %}
     {% if not management and request.endpoint in ['pages.explorer', 'pages.detail', 'personal.collection_list', 'personal.collection_shelves', 'insights.dashboard'] %}
       <link rel="stylesheet" href="{{ url_for('static', filename='overdrive-archive.css') }}">
@@ -75,11 +69,26 @@
     {% if management or request.endpoint in ['insights.dashboard', 'insights.discover'] %}
       <link rel="stylesheet" href="{{ url_for('static', filename='overdrive-office.css') }}">
     {% endif %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='auteur-shell.css') }}">
+    {% if request.endpoint == 'pages.home' %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='auteur-projector.css') }}">
+    {% endif %}
+    {% if not management and request.endpoint in ['pages.catalogue', 'pages.detail'] %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='auteur-gallery.css') }}">
+    {% endif %}
+    {% if not management and request.endpoint == 'pages.catalogue' %}
+      <script src="{{ url_for('static', filename='auteur-gallery.js') }}" defer></script>
+    {% endif %}
+    {% if management %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='auteur-studio.css') }}">
+    {% elif request.endpoint in ['pages.explorer', 'pages.screening', 'pages.screening_programme', 'personal.collection_list', 'personal.collection_shelves', 'insights.dashboard'] %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='auteur-archive.css') }}">
+    {% endif %}
     <script src="{{ url_for('static', filename='shell-menu.js') }}" defer></script>
     {% if request.endpoint == 'pages.home' %}<script src="{{ url_for('static', filename='directors-spotlight.js') }}" defer></script>{% endif %}
   {% endif %}
   {% if config.ENTERPRISE_ENABLED %}
-    <meta name="theme-color" content="#0c0d0e">
+    <meta name="theme-color" content="#100d18">
     <link rel="icon" href="{{ url_for('static', filename='favicon-overdrive.png') }}" type="image/png" sizes="64x64">
   {% else %}
     <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">

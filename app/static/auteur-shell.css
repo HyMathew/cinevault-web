@@ -1,0 +1,137 @@
+/* Indirect light for the theatre, pale stock for working surfaces. */
+body[data-edition="signature"] {
+  --auteur-night: #100d18;
+  --auteur-raised: #20192d;
+  --auteur-print: #f0ebf4;
+  --auteur-ink: #241a33;
+  --auteur-lavender: #cab7ff;
+  --auteur-violet-ink: #593499;
+  --auteur-display: Georgia, "Times New Roman", serif;
+  --auteur-rule: #524567;
+  --od-black: var(--auteur-night);
+  --od-coal: var(--auteur-raised);
+  --od-paper: var(--auteur-print);
+  --od-ink: var(--auteur-ink);
+  --od-red: var(--auteur-lavender);
+  --od-red-ink: var(--auteur-violet-ink);
+  --od-rule: var(--auteur-rule);
+}
+
+body[data-edition="signature"]:not(.management-context) {
+  --control-border: #8e7da6;
+  --muted: #d0c4e0;
+  --accent-ink: #1c1130;
+  --control-focus: #dfccff;
+}
+
+body[data-edition="signature"].management-context {
+  --bg: #e1d9e8;
+  --surface: #f8f3fa;
+  --line: #aa9cb8;
+  --control-border: #7e688e;
+  --muted: #51425f;
+  --manage-tint: #e9e0ef;
+  --manage-rail-selection: #322443;
+}
+
+[data-edition="signature"] .header .brand {
+  color: #f6f1ff;
+  font: 600 clamp(1.02rem, 3vw, 1.77rem)/1.1 var(--auteur-display);
+  letter-spacing: -.055em;
+  text-transform: none;
+}
+
+[data-edition="signature"] .header .brand-aperture {
+  inline-size: .92em;
+  block-size: .59em;
+  border: 1px solid currentColor;
+  border-radius: 0 50% 50% 0;
+  transform: skewX(-14deg);
+  box-shadow: .14em 0 .45em #a685ff55;
+}
+
+[data-edition="signature"] .header .brand-aperture::after {
+  inset: .1em .2em;
+  border: 0;
+  border-inline-end: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+[data-edition="signature"] .primary-nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .48em;
+}
+
+[data-edition="signature"] .header :is(.quick-search-trigger, .account-link, .shell-menu > .shell-menu-trigger) {
+  color: #f5eeff;
+  border-color: #726188;
+  background-color: #1b1427;
+  border-radius: .15rem 1.4rem 1.4rem .15rem;
+}
+
+[data-edition="signature"] .header .shell-menu {
+  --shell-bg: #1a1424;
+  --shell-raised: #38264d;
+  --shell-text: #f6f1ff;
+  --shell-muted: #d5c7e4;
+  --shell-stroke: #76648b;
+  --shell-light: var(--auteur-lavender);
+}
+
+[data-edition="signature"] .shell-menu-panel {
+  border: 1px solid var(--shell-stroke);
+  border-block-start: 2px solid var(--shell-light);
+  box-shadow: 0 16px 38px #0e091bb3;
+}
+
+[data-edition="signature"] .shell-menu-identity {
+  background: linear-gradient(113deg, #392753, transparent 82%);
+}
+
+[data-edition="signature"] .header :is(.quick-search-trigger:hover, .account-link:hover, .shell-menu > .shell-menu-trigger:hover, .shell-menu[open] > .shell-menu-trigger) {
+  background: #352749;
+}
+
+[data-edition="signature"] .header :is(a, button, summary):focus-visible {
+  outline: 2px solid #dfccff;
+  outline-offset: 3px;
+}
+
+[data-edition="signature"] .demo-banner {
+  color: #e3d8ef;
+  background: #20192d;
+}
+
+[data-edition="signature"] :is(.button, .cinema-credits > summary) {
+  border-radius: .15rem .85rem .85rem .15rem;
+}
+
+[data-edition="signature"]:not(.management-context) .button.primary:hover {
+  background: #dfccff;
+  color: #1c1130;
+}
+
+[data-edition="signature"] :is(input:not([type=checkbox],[type=radio]), select, textarea) {
+  border-radius: .15rem;
+}
+
+[data-edition="signature"] :is(dialog, .notice, .empty) {
+  border-inline-start: 2px solid var(--accent);
+}
+
+[data-edition="signature"] .footer-brand {
+  font: italic 600 1.65rem/1.1 var(--auteur-display);
+  text-transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-edition="signature"] :is(.button, .quick-search-trigger, .account-link) {
+    transition: background-color 140ms, border-color 140ms, color 140ms;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-edition="signature"] .header :is(a, button, summary):focus-visible { outline-color: Highlight; }
+  [data-edition="signature"] .header .brand-aperture { box-shadow: none; }
+}

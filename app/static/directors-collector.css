@@ -356,6 +356,14 @@
   .vault-dialog:not(.edition-case-dialog) .vault-object {
     width: min(11rem, 65%, calc((var(--case-stage-height) - 1.6rem) * 8 / 13));
   }
+  .vault-dialog:not(.edition-case-dialog) .vault-back {
+    gap: .35rem;
+    padding: .5rem;
+    font-size: .76rem;
+  }
+  .vault-dialog:not(.edition-case-dialog) .vault-back strong {
+    font-size: 1.15rem;
+  }
 }
 @media (max-width: 365px) {
   [data-edition="signature"] .collector-rack[data-view="shelf"] { grid-template-columns: minmax(0, 1fr); }

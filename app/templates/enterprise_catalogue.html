@@ -17,7 +17,7 @@
     <div class="auteur-gallery-cartel">
       <p class="auteur-gallery-byline">{{ film.realisateur }} <span>{{ film.annee }}</span></p>
       <h3>{{ film.titre }}</h3>
-      <a class="button secondary" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.catalogue', _anchor=result_id, **query)) }}" data-auteur-gallery-detail>Voir la fiche <span aria-hidden="true">↗</span></a>
+      <a class="button primary" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.catalogue', _anchor=result_id, **query)) }}" data-auteur-gallery-detail>Voir la fiche <span aria-hidden="true">↗</span></a>
       {{ credits(media, poster=true, backdrop=true) }}
     </div>
   </div>
@@ -33,7 +33,7 @@
 {%- endmacro %}
 {% block title %}{{ 'Inventaire' if management_view else 'Le catalogue' }} · CineVault{% endblock %}
 {% block content %}
-{% if not management_view %}<div class="auteur-catalogue">{% endif %}
+{% if not management_view %}<div class="auteur-catalogue"><div class="auteur-catalogue-top">{% endif %}
 <section class="catalogue-intro section-heading">
   <div><h1>{% if management_view %}Inventaire{% else %}Le catalogue{% endif %}</h1></div>
   {% if management_view %}<div class="inventory-heading-actions">
@@ -83,6 +83,7 @@
   {% if management_view %}<button class="button primary search-submit">Rechercher</button>{% endif %}
   {% if filters_active or query.get('sort','title') != 'title' %}<a class="reset" href="{{ url_for('pages.catalogue',view='manage') if management_view else url_for('pages.catalogue') }}">Effacer les filtres</a>{% endif %}
 </form>
+{% if not management_view %}</div>{% endif %}
 <div class="catalogue-result-head">
   <p class="result-line" id="catalogue-results" tabindex="-1" role="status">{{ total }} film{{ 's' if total != 1 else '' }}{% if films and (offset or total > films|length) %} · {{ offset+1 }} à {{ offset+films|length }}{% endif %}</p>
   {% if films and not management_view %}

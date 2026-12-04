@@ -11,8 +11,16 @@
   min-inline-size: 0;
 }
 
+.auteur-catalogue-top {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: clamp(.85rem, 3.2vw, 3rem);
+  align-items: end;
+  padding-block: clamp(.75rem, 2.4vw, 1.7rem) .5rem;
+}
+
 [data-edition="signature"] .auteur-catalogue .catalogue-intro {
-  padding-block: clamp(1.05rem, 3vw, 2.45rem) .6rem;
+  padding: 0;
   margin: 0;
   border: 0;
 }
@@ -20,14 +28,15 @@
 [data-edition="signature"] .auteur-catalogue .catalogue-intro h1 {
   margin: 0;
   color: var(--gallery-ink);
-  font: italic 400 clamp(2.8rem, 6vw, 6.7rem)/.95 Georgia, serif;
-  letter-spacing: -.072em;
+  font: italic 400 clamp(2.75rem, 6vw, 6.7rem)/.95 Georgia, serif;
+  letter-spacing: -.067em;
+  text-transform: none;
 }
 
 [data-edition="signature"].member-context .auteur-catalogue .catalogue-search {
   gap: .55rem;
   padding: clamp(.55rem, 1.3vw, .95rem);
-  margin: .55rem 0 .45rem;
+  margin: 0;
   background: var(--gallery-mat);
   color: var(--gallery-ink);
   border: 1px solid var(--gallery-line);
@@ -105,7 +114,7 @@
   position: relative;
   isolation: isolate;
   align-content: end;
-  min-block-size: clamp(18rem, 35vw, 33rem);
+  min-block-size: clamp(18rem, 31vw, 29rem);
   padding: clamp(1rem, 3vw, 2.6rem);
 }
 
@@ -129,7 +138,7 @@
 
 .auteur-gallery-visual {
   position: absolute;
-  inset: 0 0 0 20%;
+  inset: 0 0 0 12%;
   overflow: hidden;
   background: var(--gallery-floor);
 }
@@ -149,6 +158,8 @@
   inset-block-end: clamp(1rem, 5vw, 4rem);
   inset-inline-end: clamp(1rem, 5vw, 4rem);
   inline-size: clamp(5.5rem, 12.5vw, 11.6rem);
+  transform: perspective(900px) rotateY(-12deg) rotateZ(2deg);
+  transform-origin: center right;
   box-shadow: .6rem .8rem 2.6rem #08060bc9;
 }
 
@@ -166,7 +177,7 @@
   inline-size: clamp(7rem, 18vw, 15rem);
   inset-block-end: auto;
   inset-block-start: 50%;
-  transform: translateY(-50%);
+  translate: 0 -50%;
 }
 
 .auteur-gallery-cartel {
@@ -200,7 +211,9 @@
   text-wrap: balance;
 }
 
-.auteur-gallery-cartel .button {
+[data-edition="signature"] .auteur-gallery-cartel .button.primary {
+  --accent: var(--gallery-light);
+  --accent-ink: #1b1229;
   background: var(--gallery-light);
   color: #1b1229;
   border-color: var(--gallery-light);
@@ -220,13 +233,16 @@
 .auteur-gallery-cartel .cinema-credits summary { min-block-size: 2.75rem; }
 
 .auteur-gallery-strip {
+  --perforation: repeating-linear-gradient(90deg, transparent 0 7px, #9684ae 7px 13px, transparent 13px 20px);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 1px;
   margin: 0;
-  padding: 1px 0 0;
+  padding: .6rem 0;
   list-style: none;
-  background: var(--gallery-line);
+  background: var(--perforation) top 3px left / auto 3px repeat-x,
+              var(--perforation) bottom 3px left / auto 3px repeat-x,
+              var(--gallery-mat);
 }
 
 .auteur-gallery-strip button {
@@ -366,14 +382,27 @@
   border-radius: 0;
 }
 
-.auteur-detail-back a { color: #cab7ff; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  ::view-transition-group(director-film-print) {
+    animation-duration: 470ms;
+    animation-timing-function: cubic-bezier(.2, .75, .2, 1);
+  }
+  ::view-transition-new(director-film-print) {
+    animation: auteur-print-latitude 340ms cubic-bezier(.2, .75, .2, 1) both;
+  }
+  @keyframes auteur-print-latitude {
+    from { opacity: .7; filter: brightness(1.18); clip-path: inset(5% 2%); }
+    to { opacity: 1; filter: none; clip-path: inset(0); }
+  }
+}
 
 @media (max-width: 1050px) {
+  .auteur-catalogue-top { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
   [data-edition="signature"] .auteur-catalogue .film-results--posters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 700px) {
-  .auteur-gallery-panel { min-block-size: max(20rem, 71vw); }
+  .auteur-gallery-panel { min-block-size: max(17rem, 65vw); }
   .auteur-gallery-visual { inset: 0 0 11% 0; }
   .auteur-gallery-matte::after {
     background: linear-gradient(0deg, #100d18 3%, #100d18d9 35%, transparent 90%);
@@ -382,7 +411,7 @@
     inset-block: .9rem auto;
     inline-size: clamp(4rem, 18vw, 8rem);
   }
-  .auteur-gallery-matte--poster .auteur-gallery-print { inset-block-start: 1.15rem; transform: none; }
+  .auteur-gallery-matte--poster .auteur-gallery-print { inset-block-start: 1.15rem; translate: none; }
   .auteur-gallery-cartel { max-inline-size: 100%; }
   .auteur-gallery-strip button { grid-template-columns: minmax(0, 1fr); align-content: start; gap: .28rem; padding: .32rem; }
   [data-edition="signature"] .auteur-catalogue .film-results--posters { grid-template-columns: repeat(2, minmax(0, 1fr)); }

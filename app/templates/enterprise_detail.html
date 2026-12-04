@@ -3,7 +3,7 @@
 {% block content %}
 {% set media = demo_media_for(film) %}
 {% set has_poster = (media and media.poster) or film.poster %}
-<div class="back auteur-detail-back"><a href="{{ return_to }}" tabindex="0">← {{ return_label }}</a></div>
+<div class="back"><a href="{{ return_to }}" tabindex="0">← {{ return_label }}</a></div>
 {% set chroma = chroma_key(media, still=true) %}
 <article class="member-detail auteur-detail{{ ' auteur-detail--still' if media and media.backdrop else '' }}" data-poster="{{ 'available' if has_poster else 'missing' }}"{% if chroma %} data-chroma="{{ chroma }}"{% endif %}>
   <div class="auteur-detail-projection">

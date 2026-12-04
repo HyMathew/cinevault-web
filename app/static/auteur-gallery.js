@@ -13,7 +13,7 @@
   );
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const forcedColors = matchMedia("(forced-colors: active)");
-  const supportsMask = globalThis.CSS?.supports("clip-path", "inset(0 100% 0 0)");
+  const supportsMask = globalThis.CSS?.supports("clip-path", "polygon(0 0, 100% 0, 100% 100%)");
   let running = [];
   let outgoing = null;
   let audio = null;
@@ -76,8 +76,11 @@
     }
     const cut = supportsMask && outgoing
       ? play(visual, [
-          {clipPath: "inset(0 0 0 100%)", transform: "translateX(.8%) scale(1.035)"},
-          {clipPath: "inset(0)", transform: "none"},
+          {
+            clipPath: "polygon(46% 41%, 54% 41%, 59% 46%, 59% 54%, 54% 59%, 46% 59%, 41% 54%, 41% 46%)",
+            transform: "scale(1.035)",
+          },
+          {clipPath: "polygon(0 0, 100% 0, 100% 0, 100% 100%, 100% 100%, 0 100%, 0 100%, 0 0)", transform: "none"},
         ], 430)
       : play(visual, [{opacity: .6, transform: "scale(1.018)"}, {opacity: 1, transform: "none"}], 320);
     const carried = outgoing;
@@ -160,9 +163,12 @@
     });
   }
 
-  stage.querySelector("[data-auteur-gallery-visual] img")?.addEventListener("error", event => {
-    event.currentTarget.closest("[data-auteur-gallery-visual]").hidden = true;
-  });
+  const firstFrame = stage.querySelector("[data-auteur-gallery-visual] img");
+  if (firstFrame) {
+    const hideFrame = () => { firstFrame.closest("[data-auteur-gallery-visual]").hidden = true; };
+    if (firstFrame.complete && !firstFrame.naturalWidth) hideFrame();
+    else firstFrame.addEventListener("error", hideFrame, {once: true});
+  }
   document.addEventListener("visibilitychange", () => { if (document.hidden) stopMotion(); });
   window.addEventListener("pagehide", stopMotion);
   reduced.addEventListener("change", stopMotion);

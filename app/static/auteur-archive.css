@@ -256,6 +256,26 @@
   border-inline-start: 2px dashed #8b75a5;
   background: var(--room-paper);
   color: var(--room-paper-ink);
+  color-scheme: light;
+}
+.auteur-screening-desk { position: relative; }
+@media (min-width: 761px) {
+  .auteur-screening-desk::before,
+  .auteur-screening-desk::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: calc((100% - 2px) * .40367);
+    inline-size: 1rem;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border: 1px solid var(--room-edge);
+    border-radius: 50%;
+    background: var(--room-ink);
+    pointer-events: none;
+  }
+  .auteur-screening-desk::before { inset-block-start: 0; }
+  .auteur-screening-desk::after { inset-block-start: 100%; }
 }
 
 [data-edition="signature"] .auteur-screening .screening-fields {
@@ -265,7 +285,7 @@
 
 [data-edition="signature"] .auteur-screening .screening-field--support { grid-column: 1 / -1; }
 [data-edition="signature"] .auteur-screening .screening-form :is(input:not([type="checkbox"]), select) {
-  background: #faf6ff;
+  background-color: #faf6ff;
   color: var(--room-paper-ink);
   border-color: #8c789e;
 }
@@ -326,6 +346,7 @@
   --rack-text: var(--room-white);
   --archive-caption: var(--room-muted);
   --control-focus: var(--room-ray);
+  --od-archive-red: var(--room-ray);
   border-color: var(--room-edge);
   border-block-start: 1px solid var(--room-ray);
   background: var(--room-ink);
@@ -420,4 +441,135 @@
 }
 @media (max-width: 500px) {
   [data-edition="signature"] .auteur-vault-dialog .vault-dialog-controls { padding: .5rem; }
+}
+
+/* The histogram is the subject of the entry, opposite its title on the same board. */
+[data-edition="signature"] .auteur-atlas .auteur-atlas-entry {
+  border: 1px solid var(--room-edge);
+  border-block-end: 0;
+  background:
+    linear-gradient(var(--room-ray), var(--room-ray)) 16px 16px / 1.65rem 1px no-repeat,
+    linear-gradient(var(--room-ray), var(--room-ray)) 16px 16px / 1px 1.65rem no-repeat,
+    radial-gradient(ellipse at 74% 112%, #4d366a, transparent 70%),
+    var(--room-ink);
+}
+
+[data-edition="signature"] .auteur-atlas .auteur-atlas-entry .atlas-header {
+  min-block-size: auto;
+  padding-block: clamp(2.2rem, 5vw, 4.65rem);
+  border: 0;
+  background: transparent;
+}
+
+[data-edition="signature"] .auteur-atlas .auteur-atlas-entry .atlas-map {
+  margin: 0;
+  padding: clamp(1rem, 3.2vw, 3rem);
+  border-width: 1px 0 0;
+  background: #100d185b;
+}
+
+[data-edition="signature"] .auteur-atlas .auteur-atlas-entry .auteur-atlas-index h2 {
+  font-size: clamp(1.95rem, 3.9vw, 4.1rem);
+}
+
+[data-edition="signature"] .auteur-atlas .atlas-repivot { color: var(--room-ray); }
+
+@media (min-width: 1040px) {
+  .auteur-atlas-entry.has-atlas-map {
+    display: grid;
+    grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr);
+    align-items: stretch;
+  }
+
+  [data-edition="signature"] .auteur-atlas .has-atlas-map .atlas-header {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    align-items: start;
+    gap: 1.55rem;
+  }
+
+  [data-edition="signature"] .auteur-atlas .has-atlas-map .atlas-header h1 {
+    font-size: clamp(4.1rem, 6.9vw, 7.1rem);
+    text-wrap: initial;
+  }
+
+  [data-edition="signature"] .auteur-atlas .has-atlas-map .atlas-header h1 em {
+    padding-inline-start: .22em;
+  }
+
+  [data-edition="signature"] .auteur-atlas .auteur-atlas-entry .atlas-map {
+    border-width: 0 0 0 1px;
+    align-content: center;
+  }
+
+  [data-edition="signature"] .auteur-atlas .has-atlas-map .atlas-periods {
+    grid-template-columns: repeat(auto-fit, minmax(5.3rem, 1fr));
+  }
+
+  [data-edition="signature"] .auteur-atlas .has-atlas-map .atlas-periods strong {
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+  }
+}
+
+/* Put the object and its cast shadow on one side of the light, the caption on the other. */
+@media (min-width: 780px) {
+  [data-edition="signature"] .auteur-vault-dialog[open] {
+    display: grid;
+    grid-template:
+      "stage caption" minmax(0, 1fr)
+      "stage controls" auto
+      / minmax(0, 1.23fr) minmax(0, 1fr);
+    gap: 0 clamp(.9rem, 2.2vw, 1.8rem);
+    padding: .8rem;
+  }
+
+  [data-edition="signature"] .auteur-vault-dialog > header {
+    grid-area: caption;
+    display: flex;
+    flex-flow: column-reverse;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: clamp(.55rem, 2vw, 1.3rem);
+    border: 0;
+  }
+
+  [data-edition="signature"] .auteur-vault-dialog > header > form { align-self: end; }
+  [data-edition="signature"] .auteur-vault-dialog > .vault-dialog-body { display: contents; }
+
+  [data-edition="signature"] .auteur-vault-dialog .vault-stage {
+    grid-area: stage;
+    align-self: stretch;
+    height: clamp(21rem, 58dvh, 29rem);
+  }
+
+  [data-edition="signature"] .auteur-vault-dialog .vault-dialog-controls {
+    grid-area: controls;
+    margin: 0;
+    border: 0;
+    background: linear-gradient(180deg,var(--room-surface),#242033);
+  }
+}
+
+[data-edition="signature"] .auteur-vault-dialog [data-vault-editions] {
+  background: var(--room-ray);
+  border-color: var(--room-ray);
+  color: var(--room-ink);
+}
+[data-edition="signature"] .auteur-vault-dialog [data-vault-editions]:hover {
+  background: var(--room-white);
+  border-color: var(--room-white);
+}
+[data-edition="signature"] .auteur-vault-dialog :focus-visible { outline-color: var(--room-ray); }
+[data-edition="signature"] .auteur-vault .collector-view [aria-current] {
+  border-color: var(--room-ray);
+  background: var(--room-ray);
+  color: var(--room-ink);
+}
+
+@media (forced-colors: active) {
+  [data-edition="signature"] .auteur-vault-dialog :focus-visible,
+  [data-edition="signature"] .auteur-screening .screening-form :focus-visible {
+    outline-color: Highlight;
+  }
 }

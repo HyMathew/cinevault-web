@@ -121,22 +121,29 @@
 [data-edition="signature"].management-context .auteur-studio .studio-stock-counts :is(dt, dd) { color: var(--office-ink); }
 
 @container office-studio (min-width: 46rem) {
-  [data-edition="signature"].management-context .auteur-studio .studio-grid {
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  [data-edition="signature"].management-context .studio.auteur-studio .studio-grid:has(.studio-history) {
+    grid-template:
+      "circulation stock" auto
+      "history stock" 1fr
+      / minmax(0, 1.18fr) minmax(0, 1fr);
     gap: 1px;
     background: var(--office-track-line);
   }
 
-  [data-edition="signature"].management-context .auteur-studio .studio-circulation { grid-column: auto; }
-  [data-edition="signature"].management-context .auteur-studio .studio-history {
-    grid-column: 1 / -1;
-    border-inline-start: 0;
+  [data-edition="signature"].management-context .studio.auteur-studio .studio-grid:has(.studio-history) .studio-circulation {
+    grid-area: circulation;
+    align-self: stretch;
   }
 
-  [data-edition="signature"].management-context .auteur-studio .studio-history .studio-activity-rows:first-of-type {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+  [data-edition="signature"].management-context .studio.auteur-studio .studio-grid:has(.studio-history) .studio-inventory {
+    grid-area: stock;
+    align-self: stretch;
+  }
+
+  [data-edition="signature"].management-context .studio.auteur-studio .studio-grid:has(.studio-history) .studio-history {
+    grid-area: history;
+    align-self: stretch;
+    border-inline-start: 0;
   }
 }
 

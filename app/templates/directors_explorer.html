@@ -3,13 +3,38 @@
 {% block title %}Atlas du cinéma · CineVault{% endblock %}
 {% block content %}
 <div class="overdrive-atlas auteur-atlas">
-  <header class="director-explorer-head atlas-header">
-    <h1><span>Atlas</span> <em>du cinéma</em></h1>
-    <div class="overdrive-atlas-lede">
-      <p>Parcourez le fonds par époque, puis suivez les liens d’un film par ses crédits, son genre ou sa décennie.</p>
-      <a class="button secondary" href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a>
-    </div>
-  </header>
+  <div class="auteur-atlas-entry{{ ' has-atlas-map' if counts and not pivot else '' }}">
+    <header class="director-explorer-head atlas-header">
+      <h1><span>Atlas</span> <em>du cinéma</em></h1>
+      <div class="overdrive-atlas-lede">
+        <p>Parcourez le fonds par époque, puis suivez les liens d’un film par ses crédits, son genre ou sa décennie.</p>
+        <a class="button secondary" href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a>
+      </div>
+    </header>
+    {% if counts and not pivot %}
+      <section class="atlas-map" aria-labelledby="atlas-map-title">
+        <header class="overdrive-atlas-index auteur-atlas-index">
+          <h2 id="atlas-map-title">{{ 'Répartition des films' if overview_complete else 'Répartition sur cette page' }}</h2>
+          <p>{{ filtered_count }} film{{ 's' if filtered_count != 1 }} <span>{{ periods[0] }}–{{ periods[-1] + 9 }}</span></p>
+        </header>
+        <ul class="atlas-periods">
+          {% for period in periods %}
+            {% set size = counts[period] %}
+            <li{% if not size %} class="atlas-gap"{% endif %}>
+              {% if size %}
+                <a href="{{ url_for('pages.explorer', **dict(query, decade=period)) }}#films-par-epoque"{% if query.get('decade') == period|string %} aria-current="true"{% endif %}>
+                  <strong>{{ period }}</strong><span>{{ size }} film{{ 's' if size != 1 }}</span>
+                  <meter value="{{ size }}" min="0" max="{{ peak }}" aria-hidden="true"></meter>
+                </a>
+              {% else %}
+                <span><strong>{{ period }}</strong><span>0 film</span></span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
   <details class="atlas-filter-panel">
     <summary>Filtres de l’Atlas</summary>
     <form class="filters workspace-filters atlas-filters" aria-label="Filtres de l’Atlas" action="{{ url_for('pages.explorer') }}{{ '#liens-de-film' if pivot else '#films-par-epoque' }}">
@@ -43,29 +68,6 @@
   {% if pivot %}
     {% include '_atlas_network.html' %}
   {% else %}
-  {% if counts %}
-    <section class="atlas-map" aria-labelledby="atlas-map-title">
-      <header class="overdrive-atlas-index auteur-atlas-index">
-        <h2 id="atlas-map-title">{{ 'Répartition des films' if overview_complete else 'Répartition sur cette page' }}</h2>
-        <p>{{ filtered_count }} film{{ 's' if filtered_count != 1 }} <span>{{ periods[0] }}–{{ periods[-1] + 9 }}</span></p>
-      </header>
-      <ul class="atlas-periods">
-        {% for period in periods %}
-          {% set size = counts[period] %}
-          <li{% if not size %} class="atlas-gap"{% endif %}>
-            {% if size %}
-              <a href="{{ url_for('pages.explorer', **dict(query, decade=period)) }}#films-par-epoque"{% if query.get('decade') == period|string %} aria-current="true"{% endif %}>
-                <strong>{{ period }}</strong><span>{{ size }} film{{ 's' if size != 1 }}</span>
-                <meter value="{{ size }}" min="0" max="{{ peak }}" aria-hidden="true"></meter>
-              </a>
-            {% else %}
-              <span><strong>{{ period }}</strong><span>0 film</span></span>
-            {% endif %}
-          </li>
-        {% endfor %}
-      </ul>
-    </section>
-  {% endif %}
   <section id="films-par-epoque" tabindex="-1" class="atlas-results" aria-labelledby="atlas-results-title">
     <header class="atlas-results-head">
       <h2 id="atlas-results-title">{{ 'Toutes les époques' if not query.get('decade') else 'Sélection de la décennie' }}</h2>

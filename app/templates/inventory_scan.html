@@ -9,7 +9,8 @@
     <div class="field">
       <label for="scan-code">Code CineVault, UUID ou EAN-13</label>
       <input id="scan-code" name="code" value="{{ code|default('') }}" required maxlength="51" autocomplete="off"
-             spellcheck="false" enterkeyhint="search" aria-describedby="scan-help">
+             spellcheck="false" enterkeyhint="search"
+             aria-describedby="{{ 'scan-feedback scan-help' if message else 'scan-help' }}"{% if message %} aria-invalid="true" autofocus{% endif %}>
       <p id="scan-help" class="hint">Saisissez le code ou utilisez un lecteur qui envoie les frappes clavier, puis validez avec Entrée.</p>
     </div>
     <button class="button primary">Identifier</button>
@@ -22,13 +23,13 @@
     <p data-camera-status role="status"></p>
     <video playsinline muted aria-label="Aperçu de la caméra" hidden></video>
   </div>
-  {% if message %}<p class="alert" role="alert">{{ message }}</p>{% endif %}
+  {% if message %}<p id="scan-feedback" class="alert" role="alert">{{ message }}</p>{% endif %}
   {% if result and result.kind == 'copy' %}
     {% set entry = result['copy'] %}
     <article class="scan-record" aria-labelledby="scan-record-title">
       <header>
-        <h2 id="scan-record-title">{{ result.movie.title }} <span>({{ result.movie.year }})</span></h2>
-        <p class="scan-state" data-copy-state="{{ result.state }}">{{ {'on_loan':'En prêt','damaged':'Indisponible · abîmé','on_shelf':'En rayon'}[result.state] }}</p>
+        <h2 id="scan-record-title" tabindex="-1" autofocus aria-describedby="scan-copy-state">{{ result.movie.title }} <span>({{ result.movie.year }})</span></h2>
+        <p id="scan-copy-state" class="scan-state" data-copy-state="{{ result.state }}">{{ {'on_loan':'En prêt','damaged':'Indisponible · abîmé','on_shelf':'En rayon'}[result.state] }}</p>
       </header>
       <dl>
         <div><dt>Exemplaire</dt><dd><code>{{ entry.id }}</code></dd></div>
@@ -52,16 +53,16 @@
     </article>
   {% elif result and result.kind == 'edition' %}
     <section class="scan-record" aria-labelledby="scan-edition-title">
-      <h2 id="scan-edition-title">Éditions correspondant à l’EAN {{ code }}</h2>
+      <h2 id="scan-edition-title" tabindex="-1" autofocus aria-describedby="scan-edition-feedback">Éditions correspondant à l’EAN {{ code }}</h2>
       {% if result.matches %}
-        <p>Ouvrez une édition pour choisir l’exemplaire à identifier.</p>
+        <p id="scan-edition-feedback">Ouvrez une édition pour choisir l’exemplaire à identifier.</p>
         <ul class="scan-matches">
           {% for item in result.matches %}
             <li><a href="{{ url_for('pages.detail', film_id=item.movie.id, return_to=return_inventory, _anchor='edition-' ~ item.edition.id) }}">{{ item.edition.label }}</a><p>{{ item.movie.title }} · {{ supports.get(item.edition.support, item.edition.support) }}</p></li>
           {% endfor %}
         </ul>
       {% else %}
-        <p>Aucune édition enregistrée pour cet EAN.</p>
+        <p id="scan-edition-feedback">Aucune édition enregistrée pour cet EAN.</p>
       {% endif %}
       {% if result.next_after %}
         <form method="post" action="{{ url_for('scan.identify', return_to=return_inventory) }}">

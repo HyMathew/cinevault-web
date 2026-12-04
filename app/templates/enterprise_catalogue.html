@@ -1,5 +1,27 @@
 {% extends 'base.html' %}
-{% from '_cinema_media.html' import poster_image with context %}
+{% from '_cinema_media.html' import credits, demo_image, poster_image with context %}
+{% macro projection_panel(film, initial=false) -%}
+  {% set media = demo_media_for(film) %}
+  {% set result_id = 'catalogue-film-' ~ film.id %}
+  <div class="auteur-gallery-panel" data-auteur-gallery-panel data-film-id="{{ film.id }}">
+    <div class="auteur-gallery-matte{% if not media.backdrop %} auteur-gallery-matte--poster{% endif %}" aria-hidden="true">
+      {% if media.backdrop %}
+        <div class="auteur-gallery-visual" data-auteur-gallery-visual>
+          {{ demo_image(media.backdrop, eager=initial, sizes="(max-width: 700px) 100vw, 75vw") }}
+        </div>
+      {% endif %}
+      <div class="auteur-gallery-print" data-director-poster="{{ film.id }}">
+        {{ poster_image(film, media, sizes="(max-width: 700px) 105px, 185px", eager=initial) }}
+      </div>
+    </div>
+    <div class="auteur-gallery-cartel">
+      <p class="auteur-gallery-byline">{{ film.realisateur }} <span>{{ film.annee }}</span></p>
+      <h3>{{ film.titre }}</h3>
+      <a class="button secondary" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.catalogue', _anchor=result_id, **query)) }}" data-auteur-gallery-detail>Voir la fiche <span aria-hidden="true">↗</span></a>
+      {{ credits(media, poster=true, backdrop=true) }}
+    </div>
+  </div>
+{%- endmacro %}
 {% macro lending_availability(count, compact=false) -%}
   {% if count is none %}
     <span class="catalogue-availability">Disponibilité à vérifier sur la fiche</span>
@@ -11,9 +33,9 @@
 {%- endmacro %}
 {% block title %}{{ 'Inventaire' if management_view else 'Le catalogue' }} · CineVault{% endblock %}
 {% block content %}
-{% if not management_view %}<div class="overdrive-gallery">{% endif %}
+{% if not management_view %}<div class="auteur-catalogue">{% endif %}
 <section class="catalogue-intro section-heading">
-  <div><h1>{% if management_view %}Inventaire{% else %}<span class="overdrive-gallery-article">Le</span> catalogue{% endif %}</h1></div>
+  <div><h1>{% if management_view %}Inventaire{% else %}Le catalogue{% endif %}</h1></div>
   {% if management_view %}<div class="inventory-heading-actions">
     <a class="button secondary" href="{{ url_for('scan.identify', return_to=url_for('pages.catalogue', _anchor='catalogue-results', **query)) }}">Identifier un exemplaire</a>
     <a class="button primary" href="{{ url_for('pages.film_form') }}">Ajouter un film</a></div>{% endif %}
@@ -74,26 +96,64 @@
   {% if management_view %}
   <div class="table-scroll"><table class="inventory-table"><caption class="visually-hidden">Films de la vidéothèque</caption><thead><tr><th scope="col">Film</th><th scope="col">Réalisateur</th><th scope="col">Année</th><th scope="col">Exemplaires</th></tr></thead><tbody>{% for film in films %}<tr><th scope="row"><a href="{{ url_for('pages.detail',film_id=film.id,return_to=url_for('pages.catalogue',_anchor='catalogue-results',**query),_anchor='editions-title') }}">{{ film.titre }}</a></th><td><span class="cell-label">Réalisateur : </span>{{ film.realisateur }}</td><td><span class="cell-label">Année : </span>{{ film.annee }}</td><td><span class="cell-label">Exemplaires : </span>{{ film.copy_count }}{% if film.copy_supports %} · {% for support in film.copy_supports %}{{ supports.get(support,support) }}{{ ', ' if not loop.last else '' }}{% endfor %}{% endif %}{{ lending_availability(stock[film.id]) }}</td></tr>{% endfor %}</tbody></table></div>
   {% else %}
+  {% if poster_grid %}
+    {% set projections = namespace(stills=[], posters=[]) %}
+    {% for film in films %}
+      {% set media = demo_media_for(film) %}
+      {% if media and media.poster %}
+        {% if media.backdrop and projections.stills|length < 4 %}
+          {% set projections.stills = projections.stills + [film] %}
+        {% elif not media.backdrop and projections.posters|length < 4 %}
+          {% set projections.posters = projections.posters + [film] %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    {% set projected = (projections.stills + projections.posters)[:4] %}
+    {% if projected %}
+      <section class="auteur-gallery" aria-labelledby="gallery-title" data-auteur-gallery>
+        <div class="auteur-gallery-header">
+          <h2 id="gallery-title">Table lumineuse</h2>
+          {% if projected|length > 1 %}
+            <button type="button" class="button secondary auteur-gallery-sound" aria-pressed="false" data-auteur-gallery-sound hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg>
+              Son du projecteur
+            </button>
+          {% endif %}
+        </div>
+        <div class="auteur-gallery-stage" data-auteur-gallery-stage>{{ projection_panel(projected[0], true) }}</div>
+        {% if projected|length > 1 %}
+          <ol class="auteur-gallery-strip" aria-label="Œuvres sur la table lumineuse" data-auteur-gallery-strip hidden>
+            {% for film in projected %}
+              {% set media = demo_media_for(film) %}
+              <li>
+                <button type="button" aria-pressed="{{ 'true' if loop.first else 'false' }}" data-auteur-gallery-choice="{{ film.id }}">
+                  <span class="auteur-gallery-miniature" aria-hidden="true">{{ demo_image(media.backdrop or media.poster, sizes="(max-width: 640px) 21vw, 117px") }}</span>
+                  <span>{{ film.titre }}</span>
+                </button>
+                <template data-auteur-gallery-template="{{ film.id }}">{{ projection_panel(film) }}</template>
+              </li>
+            {% endfor %}
+          </ol>
+          <p class="visually-hidden" role="status" data-auteur-gallery-status></p>
+        {% endif %}
+      </section>
+    {% endif %}
+  {% endif %}
   <p class="catalogue-stock-legend">Les exemplaires libres excluent les réservations prioritaires.</p>
   <ul class="film-results{{ ' film-results--posters' if poster_grid else '' }}">
     {% for film in films %}
       {% set media = demo_media_for(film) %}
-      {% set opening_print = poster_grid and loop.first and films|length > 2 and (film.poster or (media and media.poster)) %}
-      <li class="film-result{{ ' film-result--unillustrated' if not film.poster and not (media and media.poster) else '' }}{{ ' overdrive-gallery-opening' if opening_print else '' }}">
+      <li class="film-result{{ ' film-result--unillustrated' if not film.poster and not (media and media.poster) else '' }}">
         <div class="result-artwork" data-director-poster="{{ film.id }}">
           {% if poster_grid or (media and media.poster) %}
             <div class="cinema-poster">
-              {% if opening_print %}
-                {{ poster_image(film, media, sizes='(max-width: 430px) 104px, (max-width: 750px) 174px, 250px', eager=true) }}
-              {% else %}
-                {{ poster_image(film, media, sizes='(max-width: 750px) 43vw, (max-width: 1079px) 27vw, 21vw', eager=poster_grid and loop.index <= 2) }}
-              {% endif %}
+              {{ poster_image(film, media, sizes='(max-width: 700px) 43vw, (max-width: 1050px) 27vw, 20vw', eager=poster_grid and loop.index <= 2) }}
             </div>
           {% elif film.poster %}{% set poster=film.poster %}{% set poster_title=film.titre %}{% include 'poster.html' %}
           {% else %}{% include '_poster_fallback.html' %}{% endif %}
         </div>
         <div class="result-content">
-          <span class="overdrive-gallery-index" aria-hidden="true">{{ '%02d'|format(offset + loop.index) }}</span>
+          <span class="auteur-gallery-index" aria-hidden="true">{{ '%02d'|format(offset + loop.index) }}</span>
           {% set result_id = 'catalogue-film-' ~ film.id %}
           <h2><a class="result-title" id="{{ result_id }}" tabindex="0" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.catalogue', _anchor=result_id, **query)) }}" aria-label="Voir le film : {{ film.titre }}">{{ film.titre }}</a></h2>
           <p>{{ film.realisateur }} · {{ film.annee }}</p>

@@ -3,9 +3,10 @@
 {% block content %}
 {% set media = demo_media_for(film) %}
 {% set has_poster = (media and media.poster) or film.poster %}
-<div class="back"><a href="{{ return_to }}" tabindex="0">← {{ return_label }}</a></div>
+<div class="back auteur-detail-back"><a href="{{ return_to }}" tabindex="0">← {{ return_label }}</a></div>
 {% set chroma = chroma_key(media, still=true) %}
-<article class="member-detail" data-poster="{{ 'available' if has_poster else 'missing' }}"{% if chroma %} data-chroma="{{ chroma }}"{% endif %}>
+<article class="member-detail auteur-detail{{ ' auteur-detail--still' if media and media.backdrop else '' }}" data-poster="{{ 'available' if has_poster else 'missing' }}"{% if chroma %} data-chroma="{{ chroma }}"{% endif %}>
+  <div class="auteur-detail-projection">
   {% if media and media.backdrop %}<div class="film-scene">{{ demo_image(media.backdrop, eager=true, sizes="100vw") }}</div>{% endif %}
   <header class="film-heading">
     {% if has_poster %}<div class="cinema-poster detail-poster movie-poster" data-director-poster="{{ film.id }}">{{ poster_image(film, media, '(max-width: 600px) 104px, 208px', 'Affiche de ' ~ film.titre, eager=true) }}</div>{% endif %}
@@ -14,6 +15,7 @@
       <p class="lead">Réalisé par {{ film.realisateur }} · {{ film.annee }}{% if media and media.runtime %} · {{ media.runtime }} min (démo){% endif %}{% if media and media.country %} · {{ media.country }}{% endif %}{% if film.genres %} · {{ film.genres|join(' · ') }}{% endif %}</p>
     </div>
   </header>
+  </div>
   <div class="film-overview">
     <div class="film-actions">
     <section class="borrowing" aria-labelledby="borrowing-title">

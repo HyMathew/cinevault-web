@@ -1,0 +1,400 @@
+/* One optical vocabulary for the catalogue and its film dossiers. */
+.auteur-catalogue,
+.auteur-detail {
+  --gallery-floor: #100d18;
+  --gallery-mat: #20192d;
+  --gallery-ink: #f6f1ff;
+  --gallery-muted: #c9c1d5;
+  --gallery-light: #cab7ff;
+  --gallery-line: #62566e;
+  --gallery-ease: cubic-bezier(.2, .75, .2, 1);
+  min-inline-size: 0;
+}
+
+[data-edition="signature"] .auteur-catalogue .catalogue-intro {
+  padding-block: clamp(1.05rem, 3vw, 2.45rem) .6rem;
+  margin: 0;
+  border: 0;
+}
+
+[data-edition="signature"] .auteur-catalogue .catalogue-intro h1 {
+  margin: 0;
+  color: var(--gallery-ink);
+  font: italic 400 clamp(2.8rem, 6vw, 6.7rem)/.95 Georgia, serif;
+  letter-spacing: -.072em;
+}
+
+[data-edition="signature"].member-context .auteur-catalogue .catalogue-search {
+  gap: .55rem;
+  padding: clamp(.55rem, 1.3vw, .95rem);
+  margin: .55rem 0 .45rem;
+  background: var(--gallery-mat);
+  color: var(--gallery-ink);
+  border: 1px solid var(--gallery-line);
+  border-radius: 0;
+  --text: var(--gallery-ink);
+  --muted: var(--gallery-muted);
+  --line: var(--gallery-line);
+  --accent: var(--gallery-light);
+  --accent-ink: #1b1229;
+  --surface: var(--gallery-floor);
+  --control-border: #8c799e;
+  --control-focus: var(--gallery-light);
+}
+
+.auteur-catalogue .catalogue-search :is(.button, select, input, summary) { min-block-size: 2.75rem; }
+.auteur-catalogue .catalogue-search .reset { color: var(--gallery-light); }
+
+.auteur-catalogue .catalogue-result-head {
+  min-block-size: 2.8rem;
+  padding-block: .2rem;
+  margin: .4rem 0 .75rem;
+  border-block-end: 1px solid var(--gallery-line);
+}
+
+.auteur-catalogue .catalogue-displays a[aria-current] {
+  background: var(--gallery-light);
+  color: #1b1229;
+}
+
+.auteur-gallery {
+  display: grid;
+  color: var(--gallery-ink);
+  margin-block: 0 clamp(1.25rem, 4vw, 3.2rem);
+  background: var(--gallery-floor);
+  border: 1px solid var(--gallery-line);
+}
+
+.auteur-gallery-header {
+  display: flex;
+  gap: .65rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: .3rem clamp(.8rem, 2vw, 1.5rem);
+  background: var(--gallery-mat);
+  border-block-end: 1px solid var(--gallery-line);
+}
+
+[data-edition="signature"] .auteur-gallery-header h2 {
+  margin: 0;
+  color: var(--gallery-ink);
+  font: italic 400 clamp(1.125rem, 2.25vw, 1.9rem)/1.1 Georgia, serif;
+  letter-spacing: -.035em;
+}
+
+.auteur-gallery .auteur-gallery-sound {
+  min-block-size: 2.75rem;
+  gap: .4rem;
+  padding: .3rem .6rem;
+  font-size: .79rem;
+  color: var(--gallery-ink);
+  background: var(--gallery-floor);
+  border: 1px solid var(--gallery-line);
+}
+
+.auteur-gallery .auteur-gallery-sound[aria-pressed="true"] {
+  background: var(--gallery-light);
+  color: #1b1229;
+}
+
+.auteur-gallery-sound[hidden],
+.auteur-gallery-strip[hidden] { display: none; }
+
+.auteur-gallery-panel {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  align-content: end;
+  min-block-size: clamp(18rem, 35vw, 33rem);
+  padding: clamp(1rem, 3vw, 2.6rem);
+}
+
+.auteur-gallery-matte {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  background: radial-gradient(ellipse at 68% 58%, #514065 0, #181122 43%, #100d18 74%);
+}
+
+.auteur-gallery-matte::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #100d18 4%, #100d18df 24%, #100d1840 61%, transparent 90%),
+    linear-gradient(0deg, #100d18 0%, #100d18a8 18%, transparent 58%);
+}
+
+.auteur-gallery-visual {
+  position: absolute;
+  inset: 0 0 0 20%;
+  overflow: hidden;
+  background: var(--gallery-floor);
+}
+
+.auteur-gallery-visual[data-auteur-gallery-decoding] { visibility: hidden; }
+
+.auteur-gallery-visual img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.auteur-gallery-print {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: clamp(1rem, 5vw, 4rem);
+  inset-inline-end: clamp(1rem, 5vw, 4rem);
+  inline-size: clamp(5.5rem, 12.5vw, 11.6rem);
+  box-shadow: .6rem .8rem 2.6rem #08060bc9;
+}
+
+.auteur-gallery-print img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: contain;
+  background: #100d18;
+  border: 1px solid #caafd080;
+}
+
+.auteur-gallery-matte--poster .auteur-gallery-print {
+  inline-size: clamp(7rem, 18vw, 15rem);
+  inset-block-end: auto;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+
+.auteur-gallery-cartel {
+  display: grid;
+  gap: .55rem;
+  justify-items: start;
+  max-inline-size: min(41rem, 70%);
+}
+
+.auteur-gallery-byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .12rem .65rem;
+  margin: 0;
+  color: var(--gallery-muted);
+}
+
+.auteur-gallery-byline > span {
+  border-inline-start: 1px solid currentColor;
+  padding-inline-start: .65rem;
+  color: var(--gallery-light);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-edition="signature"] .auteur-gallery-cartel h3 {
+  margin: 0;
+  color: var(--gallery-ink);
+  font: italic 400 clamp(2.25rem, 5.5vw, 5.9rem)/.94 Georgia, serif;
+  letter-spacing: -.065em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.auteur-gallery-cartel .button {
+  background: var(--gallery-light);
+  color: #1b1229;
+  border-color: var(--gallery-light);
+  min-block-size: 2.75rem;
+  gap: .6rem;
+}
+
+.auteur-gallery-cartel .cinema-credits {
+  margin: 0;
+  color: var(--gallery-ink);
+  --surface: var(--gallery-floor);
+  --accent: var(--gallery-light);
+  --control-border: var(--gallery-line);
+  --control-focus: var(--gallery-light);
+}
+
+.auteur-gallery-cartel .cinema-credits summary { min-block-size: 2.75rem; }
+
+.auteur-gallery-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 1px 0 0;
+  list-style: none;
+  background: var(--gallery-line);
+}
+
+.auteur-gallery-strip button {
+  display: grid;
+  grid-template-columns: clamp(3rem, 8.5vw, 7.3rem) minmax(0, 1fr);
+  gap: .52rem;
+  align-items: center;
+  text-align: start;
+  inline-size: 100%;
+  min-block-size: 100%;
+  padding: .5rem;
+  border: 0;
+  border-radius: 0;
+  border-block-end: 3px solid transparent;
+  color: var(--gallery-ink);
+  background: var(--gallery-floor);
+  font: 600 clamp(.78rem, 1.25vw, .95rem)/1.1 var(--reading);
+}
+
+.auteur-gallery-strip button:is(:hover, [aria-pressed="true"]) { background: var(--gallery-mat); }
+.auteur-gallery-strip button[aria-pressed="true"] { border-block-end-color: var(--gallery-light); }
+.auteur-gallery-strip button:focus-visible { z-index: 1; position: relative; outline-offset: -3px; }
+
+.auteur-gallery-miniature {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--gallery-mat);
+}
+
+.auteur-gallery-miniature img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.auteur-gallery-strip button > span:last-child { overflow-wrap: anywhere; }
+
+[data-edition="signature"] .auteur-catalogue .film-results--posters {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(.7rem, 2.2vw, 2rem);
+}
+
+[data-edition="signature"] .auteur-catalogue .film-results--posters .film-result {
+  border-block-end: 1px solid var(--gallery-line);
+  border-radius: 0;
+  margin-block-end: 1.1rem;
+}
+
+[data-edition="signature"] .auteur-catalogue .film-results--posters .film-result:nth-child(even) {
+  margin-block: 1.1rem 0;
+}
+
+[data-edition="signature"] .auteur-catalogue .film-results--posters .result-artwork {
+  padding: .38rem;
+  border: 1px solid var(--gallery-line);
+  background: var(--gallery-mat);
+}
+
+[data-edition="signature"] .auteur-catalogue .film-results--posters .cinema-poster {
+  border: 0;
+  border-radius: 0;
+}
+
+.auteur-gallery-index {
+  display: block;
+  margin-block-end: .25rem;
+  color: var(--gallery-light);
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.auteur-gallery :is(button, a, summary):focus-visible,
+.auteur-catalogue .film-result:focus-within .cinema-poster {
+  outline: 2px solid var(--gallery-light);
+}
+
+/* The poster arrives in the same slot while the wider still fills the aperture. */
+.auteur-detail-projection {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-block-size: clamp(14rem, 33vw, 29rem);
+  background: radial-gradient(ellipse at 38% 100%, #382447, var(--gallery-floor) 68%);
+  border-block: 1px solid var(--gallery-line);
+}
+
+[data-edition="signature"].member-context .auteur-detail .film-scene {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  z-index: -1;
+  border: 0;
+}
+
+.auteur-detail .film-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #100d18 0%, #100d18b3 30%, #100d1810 64%);
+}
+
+[data-edition="signature"].member-context .auteur-detail .film-heading {
+  background: transparent;
+  border: 0;
+  padding: clamp(1rem, 3vw, 2.7rem);
+  align-items: end;
+}
+
+.auteur-detail .film-scene + .film-heading .detail-poster {
+  margin-block: 0;
+  outline: 1px solid #caafd080;
+  box-shadow: .6rem .8rem 2.6rem #08060bc9;
+}
+
+[data-edition="signature"].member-context .auteur-detail .film-heading h1 {
+  font: italic 400 clamp(2.6rem, 7.7vw, 8rem)/.89 Georgia, serif;
+  letter-spacing: -.07em;
+  color: var(--gallery-ink);
+  text-transform: none;
+  text-wrap: balance;
+}
+
+[data-edition="signature"].member-context .auteur-detail .film-heading .lead { color: var(--gallery-muted); }
+[data-edition="signature"] .auteur-detail .film-synopsis {
+  --bg: #eee8f5;
+  --text: #20172a;
+  --accent: #503176;
+  --muted: #574763;
+  --line: #887b94;
+  --control-focus: #503176;
+  color: var(--text);
+  background: var(--bg);
+  border-color: var(--accent);
+  margin: 0;
+}
+
+[data-edition="signature"].member-context .auteur-detail .borrowing {
+  --surface: var(--gallery-mat);
+  --line: var(--gallery-line);
+  border-radius: 0;
+}
+
+.auteur-detail-back a { color: #cab7ff; }
+
+@media (max-width: 1050px) {
+  [data-edition="signature"] .auteur-catalogue .film-results--posters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .auteur-gallery-panel { min-block-size: max(20rem, 71vw); }
+  .auteur-gallery-visual { inset: 0 0 11% 0; }
+  .auteur-gallery-matte::after {
+    background: linear-gradient(0deg, #100d18 3%, #100d18d9 35%, transparent 90%);
+  }
+  .auteur-gallery-print {
+    inset-block: .9rem auto;
+    inline-size: clamp(4rem, 18vw, 8rem);
+  }
+  .auteur-gallery-matte--poster .auteur-gallery-print { inset-block-start: 1.15rem; transform: none; }
+  .auteur-gallery-cartel { max-inline-size: 100%; }
+  .auteur-gallery-strip button { grid-template-columns: minmax(0, 1fr); align-content: start; gap: .28rem; padding: .32rem; }
+  [data-edition="signature"] .auteur-catalogue .film-results--posters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .auteur-detail-projection { min-block-size: clamp(17rem, 72vw, 27rem); }
+  [data-edition="signature"] .auteur-detail .detail-poster.movie-poster { width: clamp(4.4rem, 20vw, 7rem); }
+  [data-edition="signature"].member-context .auteur-detail .film-heading h1 { font-size: clamp(2rem, 9.5vw, 4rem); }
+}
+
+@media (forced-colors: active) {
+  .auteur-gallery-strip button[aria-pressed="true"],
+  .auteur-gallery .auteur-gallery-sound[aria-pressed="true"],
+  .auteur-catalogue .catalogue-displays a[aria-current] { outline: 2px solid Highlight; outline-offset: -3px; }
+  .auteur-gallery :is(button, a, summary):focus-visible { outline-color: Highlight; }
+  .auteur-gallery-matte::after, .auteur-detail .film-scene::after { display: none; }
+}

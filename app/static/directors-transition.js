@@ -2,6 +2,13 @@
   const catalogue = document.querySelector("[data-director-catalogue]")?.dataset.directorCatalogue;
   if (!catalogue) return;
 
+  const originAnchor = "[data-auteur-gallery-detail]";
+  let sourcePrint = null;
+  document.addEventListener("click", event => {
+    const link = event.target.closest(originAnchor);
+    sourcePrint = link?.closest("[data-auteur-gallery-panel]")?.querySelector("[data-director-poster] img");
+  });
+
   function nominate(transition, counterpart) {
     if (!transition) return;
     // The browser can cancel an opted-in navigation before the destination is ready.
@@ -27,8 +34,13 @@
       transition.skipTransition();
       return;
     }
-    const image = document.querySelector(`[data-director-poster="${CSS.escape(id)}"] img`);
-    if (!image?.complete || !image.naturalWidth || !image.getClientRects().length) {
+    const selector = `[data-director-poster="${CSS.escape(id)}"] img`;
+    const images = [...document.querySelectorAll(selector)];
+    const order = outgoingCatalogue && sourcePrint?.matches(selector)
+      ? [sourcePrint, ...images]
+      : images.reverse();
+    const image = order.find(poster => poster.complete && poster.naturalWidth && poster.getClientRects().length);
+    if (!image) {
       transition.skipTransition();
       return;
     }

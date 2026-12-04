@@ -117,3 +117,59 @@ body[data-edition="signature"].management-context {
 @media (max-width: 760px) {
   [data-edition="signature"] .header .brand { font-size: clamp(1.38rem, 5.3vw, 1.72rem); }
 }
+
+/* The dossier keeps the shared print handoff and adds a light reading table. */
+[data-edition="signature"].member-context .member-detail .film-scene {
+  border-radius: 0;
+  border: 1px solid var(--od-rule);
+  border-inline-start: .45rem solid #2a2930;
+}
+[data-edition="signature"].member-context .member-detail .film-heading {
+  background: var(--od-black);
+  border-radius: 0;
+  border-block-end: 2px solid var(--od-red);
+}
+[data-edition="signature"].member-context .member-detail .film-heading h1 {
+  color: var(--od-paper);
+  font-size: clamp(2.6rem, 8vw, 8rem);
+  text-transform: uppercase;
+  line-height: .82;
+  letter-spacing: -.042em;
+  overflow-wrap: anywhere;
+}
+[data-edition="signature"].member-context .member-detail .film-heading .lead { color: #ddd5ca; }
+[data-edition="signature"] .member-detail .film-synopsis {
+  --bg: var(--od-paper);
+  --text: var(--od-ink);
+  --accent: var(--od-red-ink);
+  --line: #9c8b7e;
+  --muted: #56483f;
+  --control-focus: var(--od-red-ink);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 0;
+  border-block-start: 2px solid var(--accent);
+}
+[data-edition="signature"] .member-detail .film-synopsis .synopsis {
+  font: 1.12rem/1.53 var(--premiere-editorial);
+}
+
+[data-edition="signature"] .screening form.screening-form {
+  --text: var(--od-ink);
+  --bg: var(--od-paper);
+  --surface: #f9f4e9;
+  --accent: var(--od-red-ink);
+  --accent-ink: #fff8f2;
+  --control-border: #8d7a70;
+  --control-focus: var(--od-red-ink);
+  background: var(--bg);
+  color: var(--text);
+  border: 0;
+  border-block-start: 2px solid var(--accent);
+  border-radius: 0;
+  padding-inline: clamp(.8rem, 2.2vw, 1.5rem);
+}
+[data-edition="signature"] .screening form.screening-form .button.primary:hover {
+  background: #75211c;
+  color: var(--accent-ink);
+}

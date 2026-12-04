@@ -5,7 +5,7 @@
   --spotlight-muted: #cfc6bf;
   --spotlight-accent: var(--od-red);
   --spotlight-edge: var(--page-gutter);
-  --gate-height: clamp(20rem, 35vw, 35rem);
+  --gate-height: clamp(18rem, 32vw, 34rem);
   --projector-line: clamp(3rem, 9.2vw, 8rem);
   background: var(--spotlight-screen);
   border-color: var(--od-rule);
@@ -235,7 +235,8 @@
 }
 
 .cinema-home .editorial-programme .section-heading {
-  border-block: 2px solid var(--od-red-ink) 1px solid var(--programme-rule);
+  border-block-start: 2px solid var(--od-red-ink);
+  border-block-end: 1px solid var(--programme-rule);
   padding-block: .62rem .72rem;
 }
 .cinema-home .editorial-programme .section-heading h2 {
@@ -253,6 +254,39 @@
 .cinema-home .editorial-programme .programme-feature-portrait .cinema-poster { padding: .28rem; border-radius: 0; }
 .cinema-home .editorial-programme .programme-side section { border-inline-start: 1px solid var(--programme-rule); }
 .cinema-home .editorial-programme .cinema-credits { --credits-surface: #ece3d4; color: var(--od-ink); }
+
+@media (min-width: 1100px) {
+  .cinema-home .overdrive-projector .spotlight-panel--still .spotlight-caption {
+    --projector-line: clamp(3rem, 7.3vw, 6.7rem);
+    grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
+    gap: clamp(.85rem, 2vw, 1.75rem);
+    align-items: end;
+    border-block-end: 1px solid var(--od-rule);
+  }
+  .cinema-home .overdrive-projector .spotlight-title h1 {
+    font-size: clamp(5rem, 14.2vw, 14.25rem);
+  }
+  .cinema-home .overdrive-projector .spotlight-title .overdrive-title-medium {
+    font-size: clamp(4.6rem, 8.7vw, 8.6rem);
+  }
+  .cinema-home .overdrive-projector .spotlight-title .overdrive-title-long {
+    font-size: clamp(3.2rem, 6.2vw, 6.2rem);
+  }
+  .cinema-home .overdrive-projector .spotlight-slate {
+    background: var(--od-black);
+    border-block-start: 1px solid var(--od-rule);
+    border-block-end: 0;
+    padding: .67rem 0 .58rem .82rem;
+    margin-block-start: calc(var(--projector-line) - 1rem);
+  }
+  .overdrive-projector .spotlight-slate .spotlight-note { grid-template-columns: minmax(0, 1fr); gap: .22rem; }
+  .cinema-home .overdrive-projector .spotlight-note > .spotlight-synopsis {
+    grid-area: auto;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  .cinema-home .overdrive-projector .spotlight-note .cinema-credits[open] > ul { max-inline-size: 100%; }
+}
 
 @media (min-width: 1100px) {
   .cinema-home .editorial-programme {

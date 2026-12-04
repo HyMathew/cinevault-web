@@ -71,6 +71,10 @@
   border-radius: 0;
 }
 
+[data-edition="signature"].management-context .studio .studio-grid:has(.studio-history) .studio-inventory {
+  grid-area: auto;
+}
+
 [data-edition="signature"].management-context .studio .studio-panel h2 {
   font: 700 clamp(1.8rem, 3.25vw, 3.14rem)/.96 var(--display);
   letter-spacing: -.022em;

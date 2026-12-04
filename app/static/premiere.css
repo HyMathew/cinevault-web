@@ -44,6 +44,22 @@ body[data-edition="signature"]:not(.management-context) {
   background: #1b140f;
 }
 [data-edition="signature"] .header .quick-search-trigger:hover { background: #2d2119; }
+[data-edition="signature"] .header .shell-menu {
+  --shell-bg: #211710;
+  --shell-text: var(--premiere-ink);
+  --shell-muted: #d3bca9;
+  --shell-border: #8d7262;
+  --shell-hover: #342219;
+  --shell-accent: var(--premiere-amber);
+}
+[data-edition="signature"] .header .shell-menu > .shell-menu-trigger {
+  background: #1b140f;
+  border-color: #8d7262;
+  color: var(--premiere-ink);
+}
+[data-edition="signature"] .header .shell-menu[open] > .shell-menu-trigger,
+[data-edition="signature"] .header .shell-menu > .shell-menu-trigger:hover { background: #2d2119; }
+
 [data-edition="signature"] .header :is(a, button, summary):focus-visible {
   outline: 2px solid var(--premiere-amber);
   outline-offset: 3px;
@@ -88,7 +104,7 @@ body[data-edition="signature"]:not(.management-context) {
 
 .cinema-home .spotlight-panel--still {
   grid-template-columns: minmax(0, 1fr);
-  min-block-size: clamp(29rem, 59vh, 37rem);
+  min-block-size: clamp(28rem, 56vh, 36rem);
   background: var(--spotlight-screen);
 }
 
@@ -115,7 +131,7 @@ body[data-edition="signature"]:not(.management-context) {
 
 .cinema-home .spotlight-panel--still .cinema-hero-frame::after {
   inset: -1px 0 -1px -1px;
-  background: linear-gradient(90deg, var(--spotlight-screen) 0%, #130e0bf2 10%, #130e0ba8 23%, #130e0b22 44%, transparent 58%);
+  background: linear-gradient(90deg, var(--spotlight-screen) 0%, #130e0bf2 9%, #130e0b89 21%, #130e0b12 39%, transparent 54%);
 }
 
 .cinema-home .spotlight-panel--still .cinema-hero-frame::before {
@@ -208,21 +224,6 @@ body[data-edition="signature"]:not(.management-context) {
   overflow-wrap: anywhere;
 }
 .premiere-rail-copy .spotlight-number { font: 650 .65rem/1 var(--reading); letter-spacing: .12em; }
-
-.premiere-rail-credits {
-  padding-inline: var(--spotlight-edge);
-  color: var(--spotlight-muted);
-  font-size: .79rem;
-  border-block-start: 1px solid #483225;
-}
-.premiere-rail-credits summary {
-  display: list-item;
-  padding-block: .48rem;
-  cursor: pointer;
-  inline-size: fit-content;
-}
-.premiere-rail-credits ul { padding-inline-start: 1rem; margin-block: .25rem .7rem; }
-.premiere-rail-credits a { text-underline-offset: .15em; }
 
 /* Programme structure follows the relationship between the lead print and the line-up. */
 .cinema-home .editorial-programme {

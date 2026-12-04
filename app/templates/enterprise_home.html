@@ -20,7 +20,7 @@
 {%- endmacro %}
 {% block content %}
   <section class="director-spotlight" aria-labelledby="cinema-feature-title" data-spotlight>
-    <div data-spotlight-stage>{{ spotlight_panel(featured, initial=true) }}</div>
+    <div data-spotlight-stage>{{ spotlight_panel(featured, initial=true, reel=spotlight) }}</div>
     {% if spotlight|length > 1 %}
       <nav class="spotlight-choices" aria-label="Films à l’affiche">
         {% for film in spotlight %}
@@ -35,23 +35,9 @@
           </a>
         {% endfor %}
       </nav>
-      {% if config.CINEVAULT_DEMO_MEDIA %}
-        <details class="premiere-rail-credits">
-          <summary>Crédits des photogrammes de la bande</summary>
-          <ul>
-            {% for film in spotlight %}
-              {% set media = demo_media_for(film) %}
-              {% if media and media.backdrop %}
-                {% set attribution = media.backdrop.attribution %}
-                <li><a href="{{ attribution.sourceUrl }}">{{ film.titre }}</a> · {{ attribution.artist }} · {% if attribution.licenseUrl %}<a href="{{ attribution.licenseUrl }}">{{ attribution.license }}</a>{% else %}{{ attribution.license }}{% endif %} · Redimensionné en WebP.</li>
-              {% endif %}
-            {% endfor %}
-          </ul>
-        </details>
-      {% endif %}
       <p class="visually-hidden" role="status" data-spotlight-status></p>
       {% for film in spotlight %}
-        <template data-spotlight-template="{{ film.id }}">{{ spotlight_panel(film) }}</template>
+        <template data-spotlight-template="{{ film.id }}">{{ spotlight_panel(film, reel=spotlight) }}</template>
       {% endfor %}
     {% endif %}
   </section>

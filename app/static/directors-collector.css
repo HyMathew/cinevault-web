@@ -350,7 +350,11 @@
 }
 @media (min-width: 501px) and (max-height: 450px) {
   .vault-dialog:not(.edition-case-dialog) .vault-stage {
-    height: clamp(10rem, 58dvh, 16rem);
+    --case-stage-height: clamp(10rem, 58dvh, 16rem);
+    height: var(--case-stage-height);
+  }
+  .vault-dialog:not(.edition-case-dialog) .vault-object {
+    width: min(11rem, 65%, calc((var(--case-stage-height) - 1.6rem) * 8 / 13));
   }
 }
 @media (max-width: 365px) {

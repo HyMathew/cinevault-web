@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% from '_cinema_media.html' import credits, demo_image, poster_image with context %}
-{% macro projection_panel(film, initial=false) -%}
+{% macro projection_panel(film, initial=false, reel=()) -%}
   {% set media = demo_media_for(film) %}
   {% set result_id = 'catalogue-film-' ~ film.id %}
   <div class="auteur-gallery-panel" data-auteur-gallery-panel data-film-id="{{ film.id }}">
@@ -18,7 +18,7 @@
       <p class="auteur-gallery-byline">{{ film.realisateur }} <span>{{ film.annee }}</span></p>
       <h3>{{ film.titre }}</h3>
       <a class="button primary" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.catalogue', _anchor=result_id, **query)) }}" data-auteur-gallery-detail>Voir la fiche <span aria-hidden="true">↗</span></a>
-      {{ credits(media, poster=true, backdrop=true) }}
+      {{ credits(media, poster=true, backdrop=true, reel=reel, reel_backdrops=true) }}
     </div>
   </div>
 {%- endmacro %}
@@ -121,7 +121,7 @@
             </button>
           {% endif %}
         </div>
-        <div class="auteur-gallery-stage" data-auteur-gallery-stage>{{ projection_panel(projected[0], true) }}</div>
+        <div class="auteur-gallery-stage" data-auteur-gallery-stage>{{ projection_panel(projected[0], true, reel=projected[1:]) }}</div>
         {% if projected|length > 1 %}
           <ol class="auteur-gallery-strip" aria-label="Œuvres sur la table lumineuse" data-auteur-gallery-strip hidden>
             {% for film in projected %}
@@ -131,7 +131,7 @@
                   <span class="auteur-gallery-miniature" aria-hidden="true">{{ demo_image(media.backdrop or media.poster, sizes="(max-width: 640px) 21vw, 117px") }}</span>
                   <span>{{ film.titre }}</span>
                 </button>
-                <template data-auteur-gallery-template="{{ film.id }}">{{ projection_panel(film) }}</template>
+                <template data-auteur-gallery-template="{{ film.id }}">{{ projection_panel(film, reel=projected|rejectattr('id', 'equalto', film.id)|list) }}</template>
               </li>
             {% endfor %}
           </ol>

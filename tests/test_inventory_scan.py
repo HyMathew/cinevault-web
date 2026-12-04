@@ -50,12 +50,10 @@ def test_scanner_refuses_non_managers_and_uses_explicit_return_link(accounts):
     assert response.status_code == 200 and response.headers["Cache-Control"] == "no-store"
     assert "En prêt" in response.text and "Édition non renseignée" in response.text
     assert (
-        'id="scan-record-title" tabindex="-1" autofocus aria-describedby="scan-copy-state"'
+        'id="scan-record-title" tabindex="-1" autofocus aria-label="Le théâtre du banc (1942) · En prêt"'
         in response.text
     )
-    assert (
-        'id="scan-copy-state" class="scan-state" data-copy-state="on_loan">En prêt' in response.text
-    )
+    assert 'class="scan-state" data-copy-state="on_loan">En prêt' in response.text
     assert f'href="/emprunts/{LOAN}/retour"' in response.text
     api.inventory_lookup.assert_called_once_with(
         TOKEN, f"CINEVAULT:COPY:{COPY.upper()}", after=None
@@ -84,10 +82,10 @@ def test_ean_lookup_focuses_the_edition_result_with_its_summary(accounts):
     response = client.post(SCANNER, data={"csrf_token": token, "code": "9780201379624"})
     assert response.status_code == 200
     assert (
-        'id="scan-edition-title" tabindex="-1" autofocus aria-describedby="scan-edition-feedback"'
+        'id="scan-edition-title" tabindex="-1" autofocus aria-label="Éditions correspondant à l’EAN 9780201379624 · Aucune édition enregistrée pour cet EAN."'
         in response.text
     )
-    assert 'id="scan-edition-feedback">Aucune édition enregistrée pour cet EAN.' in response.text
+    assert "<p>Aucune édition enregistrée pour cet EAN.</p>" in response.text
 
 
 def test_printed_label_is_generated_from_copy_identity(accounts):

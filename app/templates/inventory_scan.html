@@ -26,10 +26,11 @@
   </div>
   {% if result and result.kind == 'copy' %}
     {% set entry = result['copy'] %}
+    {% set copy_state = {'on_loan':'En prêt','damaged':'Indisponible · abîmé','on_shelf':'En rayon'}[result.state] %}
     <article class="scan-record" aria-labelledby="scan-record-title">
       <header>
-        <h2 id="scan-record-title" tabindex="-1" autofocus aria-describedby="scan-copy-state">{{ result.movie.title }} <span>({{ result.movie.year }})</span></h2>
-        <p id="scan-copy-state" class="scan-state" data-copy-state="{{ result.state }}">{{ {'on_loan':'En prêt','damaged':'Indisponible · abîmé','on_shelf':'En rayon'}[result.state] }}</p>
+        <h2 id="scan-record-title" tabindex="-1" autofocus aria-label="{{ result.movie.title }} ({{ result.movie.year }}) · {{ copy_state }}">{{ result.movie.title }} <span>({{ result.movie.year }})</span></h2>
+        <p class="scan-state" data-copy-state="{{ result.state }}">{{ copy_state }}</p>
       </header>
       <dl>
         <div><dt>Exemplaire</dt><dd><code>{{ entry.id }}</code></dd></div>
@@ -52,17 +53,16 @@
       <p><a href="{{ url_for('pages.detail', film_id=result.movie.id, return_to=return_inventory, _anchor='exemplaire-' ~ entry.id) }}">Ouvrir le dossier de l’œuvre</a></p>
     </article>
   {% elif result and result.kind == 'edition' %}
+    {% set edition_feedback = 'Ouvrez une édition pour choisir l’exemplaire à identifier.' if result.matches else 'Aucune édition enregistrée pour cet EAN.' %}
     <section class="scan-record" aria-labelledby="scan-edition-title">
-      <h2 id="scan-edition-title" tabindex="-1" autofocus aria-describedby="scan-edition-feedback">Éditions correspondant à l’EAN {{ code }}</h2>
+      <h2 id="scan-edition-title" tabindex="-1" autofocus aria-label="Éditions correspondant à l’EAN {{ code }} · {{ edition_feedback }}">Éditions correspondant à l’EAN {{ code }}</h2>
+      <p>{{ edition_feedback }}</p>
       {% if result.matches %}
-        <p id="scan-edition-feedback">Ouvrez une édition pour choisir l’exemplaire à identifier.</p>
         <ul class="scan-matches">
           {% for item in result.matches %}
             <li><a href="{{ url_for('pages.detail', film_id=item.movie.id, return_to=return_inventory, _anchor='edition-' ~ item.edition.id) }}">{{ item.edition.label }}</a><p>{{ item.movie.title }} · {{ supports.get(item.edition.support, item.edition.support) }}</p></li>
           {% endfor %}
         </ul>
-      {% else %}
-        <p id="scan-edition-feedback">Aucune édition enregistrée pour cet EAN.</p>
       {% endif %}
       {% if result.next_after %}
         <form method="post" action="{{ url_for('scan.identify', return_to=return_inventory) }}">

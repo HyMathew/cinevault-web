@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_cinema_media.html' import credits, demo_image, poster_image with context %}
+{% from '_cinema_media.html' import credits, poster_image with context %}
 {% from '_control_icons.html' import control_icon %}
 {% from '_directors_spotlight.html' import spotlight_panel with context %}
 {% block title %}Accueil · CineVault{% endblock %}
@@ -26,8 +26,11 @@
         {% for film in spotlight %}
           <a href="{{ url_for('pages.home', spotlight=film.id) }}" data-spotlight-choice="{{ film.id }}" tabindex="0"{% if featured.id == film.id %} aria-current="true"{% endif %}>
             {% set media = demo_media_for(film) %}
-            {% if media and media.backdrop %}
-              <span class="premiere-rail-frame" aria-hidden="true">{{ demo_image(media.backdrop, sizes="(max-width: 760px) 57px, 88px") }}</span>
+            {% if media and media.poster %}
+              {% set preview = media.poster.variants[0] %}
+              <span class="premiere-rail-frame" aria-hidden="true">
+                <img src="{{ url_for('demo_asset', filename=preview.path) }}" width="{{ preview.width }}" height="{{ preview.height }}" alt="" loading="lazy" decoding="async" fetchpriority="low">
+              </span>
             {% else %}
               <span class="premiere-rail-frame premiere-rail-frame--empty" aria-hidden="true">{{ control_icon('credits') }}</span>
             {% endif %}

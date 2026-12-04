@@ -26,15 +26,15 @@
   {%- endif -%}
 {%- endmacro %}
 
-{% macro credits(media, poster=false, backdrop=false, reel=(), selected=none) -%}
+{% macro credits(media, poster=false, backdrop=false, reel=()) -%}
   {% set records = [] %}
   {% if media and poster and media.poster %}{% set records = records + [('Affiche', media.poster)] %}{% endif %}
   {% if media and backdrop and media.backdrop %}{% set records = records + [('Photogramme', media.backdrop)] %}{% endif %}
   {% set strip = namespace(records=[]) %}
-  {% for film in reel if film.id != selected %}
+  {% for film in reel %}
     {% set alternate = demo_media_for(film) %}
-    {% if alternate and alternate.backdrop %}
-      {% set strip.records = strip.records + [('Photogramme · ' ~ film.titre, alternate.backdrop)] %}
+    {% if alternate and alternate.poster %}
+      {% set strip.records = strip.records + [('Affiche · ' ~ film.titre, alternate.poster)] %}
     {% endif %}
   {% endfor %}
   {% if records or strip.records %}

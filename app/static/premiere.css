@@ -222,14 +222,14 @@ body[data-edition="signature"].management-context {
 .premiere-rail-frame {
   display: grid;
   place-items: center;
-  inline-size: clamp(3.4rem, 6vw, 5.5rem);
-  aspect-ratio: 16 / 10;
+  inline-size: clamp(2.15rem, 3.05vw, 3rem);
+  aspect-ratio: 2 / 3;
   border: 1px solid #806554;
   border-radius: .2rem;
   overflow: hidden;
   flex: none;
 }
-.premiere-rail-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.premiere-rail-frame img { display: block; width: 100%; height: 100%; object-fit: contain; background: #100c09; }
 .premiere-rail-frame--empty { background: #2f2118; color: var(--spotlight-accent); }
 .premiere-rail-copy { display: grid; gap: .19rem; min-inline-size: 0; }
 .premiere-rail-copy > span:last-child {

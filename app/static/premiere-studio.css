@@ -264,3 +264,29 @@
     outline-offset: -2px;
   }
 }
+
+[data-edition="signature"].management-context .studio .studio-breakdown > summary {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  inline-size: fit-content;
+}
+
+[data-edition="signature"].management-context .studio .studio-breakdown > summary::marker { content: ""; }
+[data-edition="signature"].management-context .studio .studio-breakdown > summary::-webkit-details-marker { display: none; }
+
+[data-edition="signature"].management-context .studio .studio-breakdown > summary::after {
+  content: "";
+  flex: none;
+  inline-size: .43rem;
+  block-size: .43rem;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -.13rem;
+}
+
+[data-edition="signature"].management-context .studio .studio-breakdown[open] > summary::after {
+  rotate: 225deg;
+  translate: 0 .11rem;
+}

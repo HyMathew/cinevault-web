@@ -228,3 +228,26 @@
 
   [data-edition="signature"] .vault-stage { border-color: CanvasText; }
 }
+
+[data-edition="signature"] .vault-object .vault-back {
+  background: #2b1d16;
+  border-color: #b5815b;
+  color: #f7e9d8;
+}
+
+[data-edition="signature"] .vault-back > strong {
+  margin-block: .35rem;
+  padding-block: .22rem .45rem;
+  border-block-end: 1px solid #87684e;
+}
+
+[data-edition="signature"] .vault-back > div {
+  padding-block: .3rem;
+  color: #e4cbb4;
+  border-block-start: 1px solid #6f503e;
+}
+
+[data-edition="signature"] .vault-object .vault-spine {
+  background: #3a281e;
+  color: #f7e9d8;
+}

@@ -35,7 +35,7 @@
             <a class="button primary" href="{{ url_for('pages.catalogue') }}">Explorer le catalogue</a>
           {% endif %}
         </div>
-        {{ credits(media, backdrop=true, reel=reel, selected=film.id if film else none) }}
+        {{ credits(media, backdrop=true, reel=reel) }}
       </div>
       {% if film and not (media and media.backdrop) %}
         <div class="cinema-feature-poster">{{ poster_image(film, media, '(max-width: 600px) 120px, 180px') }}</div>

@@ -28,10 +28,15 @@
 }
 
 .atlas-chronology > summary::after {
-  content: "+";
+  content: "";
   flex: 0 0 auto;
-  font: 700 1.25rem/1 var(--reading, system-ui, sans-serif);
+  width: .55rem;
+  height: .55rem;
+  margin-inline: .2rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
   color: #f8d19e;
+  transform: translateY(-.1rem) rotate(45deg);
 }
 
 .atlas-chronology[open] > summary {
@@ -40,7 +45,7 @@
 }
 
 .atlas-chronology[open] > summary::after {
-  content: "−";
+  transform: translateY(.1rem) rotate(225deg);
 }
 
 .atlas-chronology > summary:hover {

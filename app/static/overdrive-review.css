@@ -154,7 +154,7 @@ body[data-edition="signature"].management-context {
   font: 1.12rem/1.53 var(--premiere-editorial);
 }
 
-[data-edition="signature"] .screening form.screening-form {
+[data-edition="signature"] main > form.screening-form {
   --text: var(--od-ink);
   --bg: var(--od-paper);
   --surface: #f9f4e9;
@@ -169,7 +169,23 @@ body[data-edition="signature"].management-context {
   border-radius: 0;
   padding-inline: clamp(.8rem, 2.2vw, 1.5rem);
 }
-[data-edition="signature"] .screening form.screening-form .button.primary:hover {
+[data-edition="signature"] main > form.screening-form .button.primary:hover {
   background: #75211c;
   color: var(--accent-ink);
+}
+
+[data-edition="signature"] .screening-header {
+  align-items: end;
+  border-block-end: 1px solid var(--od-rule);
+  padding-block: clamp(1.05rem,3vw,2.4rem) .9rem;
+}
+
+[data-edition="signature"] .screening-header h1 {
+  font: 700 clamp(3.2rem,8vw,8rem)/.82 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -.038em;
+}
+
+[data-edition="signature"] :is(.screening-header, .film-heading) :focus-visible {
+  outline-color: #ffb1a7;
 }

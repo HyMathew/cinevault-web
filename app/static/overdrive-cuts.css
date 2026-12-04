@@ -1,0 +1,23 @@
+/* Incoming page typography moves on the same axis as the projection. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .overdrive-gallery .catalogue-intro h1,
+  .overdrive-atlas .atlas-header h1 {
+    animation: overdrive-type-cut 420ms cubic-bezier(.2,.82,.22,1) both;
+  }
+  @keyframes overdrive-type-cut {
+    from { opacity: .58; transform: translateY(9px); clip-path: inset(0 0 24%); }
+    to { opacity: 1; transform: none; clip-path: inset(0); }
+  }
+  ::view-transition-group(director-film-print) {
+    animation-duration: 440ms;
+    animation-timing-function: cubic-bezier(.2,.82,.22,1);
+  }
+  ::view-transition-old(director-film-print) { animation-duration: 210ms; }
+  ::view-transition-new(director-film-print) {
+    animation: overdrive-print-expose 370ms cubic-bezier(.2,.82,.22,1) both;
+  }
+  @keyframes overdrive-print-expose {
+    from { opacity: .52; clip-path: inset(0 0 13%); }
+    to { opacity: 1; clip-path: inset(0); }
+  }
+}

@@ -14,6 +14,7 @@
   const animations = new Set();
   let failedStill = null;
   let suspended = false;
+  const masks = globalThis.CSS?.supports("clip-path", "inset(0 100% 0 0)");
 
   function isCurrent(panel) {
     return !suspended && player.isConnected && stage.firstElementChild === panel;
@@ -23,12 +24,13 @@
     for (const animation of animations) animation.cancel();
     animations.clear();
     stage.querySelector("[data-spotlight-outgoing]")?.remove();
+    stage.querySelector("[data-overdrive-decoding]")?.removeAttribute("data-overdrive-decoding");
   }
 
-  function play(element, from, duration, delay = 0) {
+  function play(element, from, duration, delay = 0, to = {opacity: 1, transform: "none"}) {
     if (!element?.animate) return null;
     const animation = element.animate(
-      [from, {opacity: 1, transform: "none"}],
+      [from, to],
       {duration, delay, easing, fill: "backwards"},
     );
     animations.add(animation);
@@ -41,6 +43,7 @@
     try {
       await frame.decode();
     } catch {
+      frame.removeAttribute("data-overdrive-decoding");
       outgoing?.remove();
       if (!isCurrent(panel)) return;
       frame.hidden = true;
@@ -48,11 +51,15 @@
       failedStill = {panel, frame, queued: false, attempt: null};
       return;
     }
+    frame.removeAttribute("data-overdrive-decoding");
     if (!isCurrent(panel) || !animate || reduced.matches || document.hidden) {
       outgoing?.remove();
       return;
     }
-    const reveal = play(frame, {opacity: outgoing?.isConnected ? 0 : .65, transform: "scale(1.026)"}, 310);
+    const reveal = masks && outgoing?.isConnected
+      ? play(frame, {clipPath: "inset(0 100% 0 0)", transform: "scale(1.018)"}, 440, 0,
+        {clipPath: "inset(0)", transform: "none"})
+      : play(frame, {opacity: outgoing?.isConnected ? 0 : .65, transform: "scale(1.026)"}, 310);
     if (outgoing) {
       const release = () => outgoing.remove();
       if (reveal) reveal.finished.then(release, release);
@@ -92,7 +99,9 @@
     const current = stage.firstElementChild;
     if (!panels.has(id) || current.dataset.spotlightPanel === id) return;
 
-    const previous = current.querySelector(".cinema-hero-frame img");
+    const previous = current.querySelector(".cinema-hero-frame img:not([data-spotlight-outgoing])");
+    const retained = current.querySelector("[data-spotlight-outgoing]");
+    const visibleFrame = previous?.complete && previous.naturalWidth && !previous.hidden ? previous : retained;
     stopMotion();
     failedStill = null;
     const next = document.importNode(panels.get(id).content.firstElementChild, true);
@@ -113,20 +122,19 @@
 
     const withMotion = animate && !reduced.matches && !document.hidden;
     if (withMotion) {
-      play(next.querySelector(".spotlight-title h1"), {opacity: .84, transform: "translateY(5px)"}, 200);
+      play(next.querySelector(".spotlight-title h1"), {opacity: .65, transform: "translateY(12px)"}, 350);
       play(next.querySelector(".spotlight-title .cinema-metadata"), {opacity: .82, transform: "translateY(3px)"}, 170, 38);
       play(next.querySelector(".spotlight-note .actions"), {opacity: .9, transform: "translateY(2px)"}, 160, 67);
     }
     if (frame) {
       // Retain the last decoded projection while the new image loads.
       // It is decorative, removed on cancellation, and never intercepts input.
-      const outgoing = withMotion && previous?.complete && previous.naturalWidth && !previous.hidden
-        ? previous
-        : null;
+      const outgoing = withMotion ? visibleFrame : null;
       if (outgoing) {
         outgoing.removeAttribute("data-spotlight-entrance");
         outgoing.setAttribute("data-spotlight-outgoing", "");
         outgoing.setAttribute("aria-hidden", "true");
+        frame.setAttribute("data-overdrive-decoding", "");
         frame.before(outgoing);
       }
       void showStill(next, frame, outgoing, withMotion);

@@ -11,8 +11,9 @@
 {%- endmacro %}
 {% block title %}{{ 'Inventaire' if management_view else 'Le catalogue' }} · CineVault{% endblock %}
 {% block content %}
+{% if not management_view %}<div class="overdrive-gallery">{% endif %}
 <section class="catalogue-intro section-heading">
-  <div><h1>{{ 'Inventaire' if management_view else 'Le catalogue' }}</h1></div>
+  <div><h1>{% if management_view %}Inventaire{% else %}<span class="overdrive-gallery-article">Le</span> catalogue{% endif %}</h1></div>
   {% if management_view %}<div class="inventory-heading-actions">
     <a class="button secondary" href="{{ url_for('scan.identify', return_to=url_for('pages.catalogue', _anchor='catalogue-results', **query)) }}">Identifier un exemplaire</a>
     <a class="button primary" href="{{ url_for('pages.film_form') }}">Ajouter un film</a></div>{% endif %}
@@ -77,14 +78,22 @@
   <ul class="film-results{{ ' film-results--posters' if poster_grid else '' }}">
     {% for film in films %}
       {% set media = demo_media_for(film) %}
-      <li class="film-result{{ ' film-result--unillustrated' if not film.poster and not (media and media.poster) else '' }}">
+      {% set opening_print = poster_grid and loop.first and films|length > 2 and (film.poster or (media and media.poster)) %}
+      <li class="film-result{{ ' film-result--unillustrated' if not film.poster and not (media and media.poster) else '' }}{{ ' overdrive-gallery-opening' if opening_print else '' }}">
         <div class="result-artwork" data-director-poster="{{ film.id }}">
           {% if poster_grid or (media and media.poster) %}
-            <div class="cinema-poster">{{ poster_image(film, media, eager=poster_grid and loop.index <= 2) }}</div>
+            <div class="cinema-poster">
+              {% if opening_print %}
+                {{ poster_image(film, media, sizes='(max-width: 430px) 104px, (max-width: 750px) 174px, 250px', eager=true) }}
+              {% else %}
+                {{ poster_image(film, media, sizes='(max-width: 750px) 43vw, (max-width: 1079px) 27vw, 21vw', eager=poster_grid and loop.index <= 2) }}
+              {% endif %}
+            </div>
           {% elif film.poster %}{% set poster=film.poster %}{% set poster_title=film.titre %}{% include 'poster.html' %}
           {% else %}{% include '_poster_fallback.html' %}{% endif %}
         </div>
         <div class="result-content">
+          <span class="overdrive-gallery-index" aria-hidden="true">{{ '%02d'|format(offset + loop.index) }}</span>
           {% set result_id = 'catalogue-film-' ~ film.id %}
           <h2><a class="result-title" id="{{ result_id }}" tabindex="0" href="{{ url_for('pages.detail', film_id=film.id, return_to=url_for('pages.catalogue', _anchor=result_id, **query)) }}" aria-label="Voir le film : {{ film.titre }}">{{ film.titre }}</a></h2>
           <p>{{ film.realisateur }} · {{ film.annee }}</p>
@@ -97,4 +106,5 @@
   {% endif %}
 {% else %}<div class="empty"><h2>{{ 'Aucun film trouvé.' if filters_active else 'Le catalogue est encore vide.' }}</h2><p>{{ 'Essayez un autre titre ou assouplissez les filtres.' if filters_active else 'Les films de la vidéothèque apparaîtront ici dès leur ajout.' }}</p>{% if filters_active %}<a href="{{ url_for('pages.catalogue',view='manage') if management_view else url_for('pages.catalogue') }}">Voir tout le catalogue</a>{% endif %}</div>{% endif %}
 {% if offset > 0 or offset+limit < total %}<nav class="actions pagination" aria-label="Pagination du catalogue">{% if offset > 0 %}{% set previous_query=dict(query,offset=[0,offset-limit]|max) %}<a class="button secondary" href="{{ url_for('pages.catalogue',_anchor='catalogue-results' if management_view else none,**previous_query) }}">Précédent</a>{% endif %}{% if offset+limit < total %}{% set next_query=dict(query,offset=offset+limit) %}<a class="button secondary" href="{{ url_for('pages.catalogue',_anchor='catalogue-results' if management_view else none,**next_query) }}">Suivant</a>{% endif %}</nav>{% endif %}
+{% if not management_view %}</div>{% endif %}
 {% endblock %}

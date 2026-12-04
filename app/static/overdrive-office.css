@@ -1,0 +1,293 @@
+/* Editing desk: circulation runs on a dark cue track; the stock and log share the paper ledger. */
+[data-edition="signature"] main:has(> :is(.studio, .collector-dashboard-head, .directory-heading, .catalogue-intro, .scan-workspace, .circulation-filters)) {
+  --office-carbon: #0c0d0e;
+  --office-track: #17191c;
+  --office-track-line: #53545a;
+  --office-signal: #ff624e;
+  --office-paper: #efe9dc;
+  --office-paper-light: #fbf6ed;
+  --office-ink: #1d1b19;
+  --office-muted: #5c5145;
+  --office-rule: #b6a58f;
+  --office-mark: #9c2c22;
+  --office-inset: clamp(.85rem, 3vw, 2.4rem);
+}
+
+[data-edition="signature"].management-context .studio {
+  --studio-ink: var(--office-ink);
+  --studio-paper: var(--office-paper);
+  --studio-tint: #e5dac9;
+  --studio-divider: var(--office-rule);
+  --studio-accent: var(--office-mark);
+  --studio-muted: var(--office-muted);
+  container-name: office-studio;
+  margin-block: clamp(.65rem, 1.8vw, 1.4rem) 2rem;
+  padding: 0;
+  background: var(--office-paper);
+  border: 1px solid var(--office-carbon);
+  color: var(--office-ink);
+}
+
+[data-edition="signature"].management-context .studio .studio-head {
+  align-items: end;
+  gap: .4rem 1rem;
+  margin: 0;
+  padding: clamp(1.2rem, 4vw, 3.2rem) var(--office-inset) clamp(.9rem, 2.4vw, 1.8rem);
+  border-block-end: 1px solid var(--office-track-line);
+  background: var(--office-carbon);
+  color: #fff3e4;
+}
+
+[data-edition="signature"].management-context .studio .studio-head::after {
+  inset-inline: var(--office-inset) auto;
+  width: min(7rem, 40%);
+  border-block-end: 2px solid var(--office-signal);
+}
+
+[data-edition="signature"].management-context .studio .studio-head h1,
+[data-edition="signature"] .collector-dashboard-head h1 {
+  font: 700 clamp(3rem, 8.6vw, 8.2rem)/.84 var(--display);
+  letter-spacing: -.038em;
+  color: inherit;
+  text-wrap: balance;
+}
+
+[data-edition="signature"].management-context .studio .studio-head > a {
+  color: #fff3e4;
+  border-block-end: 1px solid var(--office-signal);
+  text-decoration: none;
+}
+
+[data-edition="signature"].management-context .studio .studio-grid {
+  grid-template: none / minmax(0, 1fr);
+  gap: 0;
+}
+
+[data-edition="signature"].management-context .studio .studio-panel {
+  grid-area: auto;
+  padding: clamp(.95rem, 2.5vw, 1.65rem) var(--office-inset);
+  border: 0;
+  border-block-end: 1px solid var(--office-rule);
+  border-radius: 0;
+}
+
+[data-edition="signature"].management-context .studio .studio-panel h2 {
+  font: 700 clamp(1.8rem, 3.25vw, 3.14rem)/.96 var(--display);
+  letter-spacing: -.022em;
+}
+
+[data-edition="signature"].management-context .studio .studio-circulation {
+  --studio-accent: var(--office-signal);
+  --studio-divider: var(--office-track-line);
+  --studio-tint: #232125;
+  --studio-muted: #d3c7ba;
+  --studio-alert: #ff9a89;
+  grid-column: 1 / -1;
+  padding: 0 var(--office-inset) clamp(.6rem, 2vw, 1.35rem);
+  background: var(--office-track);
+  color: #fff3e4;
+}
+
+[data-edition="signature"].management-context .studio .studio-circulation .studio-panel-heading {
+  padding: clamp(.9rem, 2vw, 1.32rem) 0 .45rem;
+  gap: .4rem 1.1rem;
+  background: none;
+}
+
+[data-edition="signature"].management-context .studio .studio-queues {
+  border: 1px solid var(--office-track-line);
+  border-block-start-color: var(--office-signal);
+}
+
+[data-edition="signature"].management-context .studio .studio-queue {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .25rem .55rem;
+  padding: .65rem .7rem .22rem;
+}
+
+[data-edition="signature"].management-context .studio .studio-queue a { grid-column: 1 / -1; }
+[data-edition="signature"].management-context .studio .studio-queue:first-child { border-block-start: 0; }
+
+[data-edition="signature"].management-context .studio .studio-queue .studio-count {
+  font: 700 clamp(2.15rem, 4.4vw, 4.6rem)/.89 var(--display);
+}
+
+[data-edition="signature"].management-context .studio .studio-queue-overdue {
+  background: #261817;
+  box-shadow: inset 3px 0 var(--office-signal);
+}
+
+@container office-studio (min-width: 39rem) {
+  [data-edition="signature"].management-context .studio .studio-queues {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  [data-edition="signature"].management-context .studio .studio-queue {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    align-content: start;
+    padding: .8rem clamp(.62rem, 1.4vw, 1.15rem) .35rem;
+    border-block-start: 0;
+  }
+  [data-edition="signature"].management-context .studio .studio-queue + .studio-queue {
+    border-inline-start: 1px solid var(--office-track-line);
+  }
+  [data-edition="signature"].management-context .studio .studio-queue .studio-count {
+    align-self: end;
+    margin-block: .4rem;
+  }
+}
+
+@container office-studio (min-width: 53rem) {
+  [data-edition="signature"].management-context .studio .studio-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+  [data-edition="signature"].management-context .studio .studio-grid > :is(.studio-inventory, .studio-history) {
+    grid-area: auto;
+    align-self: stretch;
+  }
+  [data-edition="signature"].management-context .studio .studio-history {
+    border-inline-start: 1px solid var(--office-rule);
+  }
+}
+
+[data-edition="signature"].management-context .studio .studio-stock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: .4rem;
+}
+
+[data-edition="signature"].management-context .studio .studio-stock strong {
+  font: 700 clamp(3.2rem, 7vw, 6.6rem)/.88 var(--display);
+  color: var(--office-ink);
+}
+
+[data-edition="signature"].management-context .studio meter { color-scheme: light; }
+[data-edition="signature"].management-context .studio .studio-stock-counts { gap: 0; border-block-end: 1px solid var(--office-rule); }
+[data-edition="signature"].management-context .studio .studio-stock-counts > div { background: none; padding-inline: .5rem; }
+[data-edition="signature"].management-context .studio .studio-stock-counts > div + div { border-inline-start: 1px solid var(--office-rule); }
+[data-edition="signature"].management-context .studio .studio-history { background: var(--office-paper-light); }
+[data-edition="signature"].management-context .studio .studio-history h2 { margin-block-end: .7rem; }
+
+[data-edition="signature"].management-context .studio :is(.studio-head, .studio-circulation) :focus-visible {
+  outline-color: var(--office-signal);
+}
+
+/* The member's programme uses the same editing desk for the current queue. */
+[data-edition="signature"] .collector-dashboard-head {
+  padding: clamp(1.2rem, 4vw, 3.2rem) var(--office-inset) clamp(.95rem, 2.8vw, 2.15rem);
+  border: solid var(--office-track-line);
+  border-width: 1px 1px 0;
+  background: var(--office-carbon);
+  color: #fff3e4;
+}
+
+[data-edition="signature"] .collector-dashboard-head ~ :is(.workspace-section, .workspace-columns > .workspace-section),
+[data-edition="signature"] .collector-dashboard-head ~ .workspace-columns > .workspace-section {
+  --text: var(--office-ink);
+  --muted: var(--office-muted);
+  --line: var(--office-rule);
+  --accent: var(--office-mark);
+  --surface: var(--office-paper-light);
+  --control-focus: var(--office-mark);
+  padding-inline: var(--office-inset);
+  background: var(--office-paper);
+  color: var(--office-ink);
+}
+
+[data-edition="signature"] .collector-dashboard-head ~ .member-circulation {
+  --text: #fff3e4;
+  --muted: #d3c7ba;
+  --line: var(--office-track-line);
+  --accent: var(--office-signal);
+  --surface: #232125;
+  --control-focus: var(--office-signal);
+  border-block-start-color: var(--office-signal);
+  background: var(--office-track);
+  color: var(--text);
+}
+
+[data-edition="signature"] .collector-dashboard-head ~ .workspace-columns {
+  grid-template-columns: minmax(0, 1fr) minmax(0, .66fr);
+  gap: 1px;
+  margin-block: .8rem;
+  background: var(--office-rule);
+}
+
+[data-edition="signature"] .collector-dashboard-head ~ .member-dashboard-shortcuts {
+  --text: var(--office-ink);
+  --accent: var(--office-mark);
+  --control-focus: var(--office-mark);
+  gap: 0 .9rem;
+  margin: 0;
+  padding: .35rem var(--office-inset);
+  border-block-end: 1px solid var(--office-rule);
+  background: var(--office-paper);
+  color: var(--office-ink);
+}
+
+[data-edition="signature"] .collector-dashboard-head ~ .workspace-section .metric-band {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+[data-edition="signature"] .collector-dashboard-head ~ .workspace-section .metric-band > div {
+  min-width: 0;
+  padding: .65rem .6rem .35rem;
+  background: var(--surface);
+}
+
+[data-edition="signature"] .collector-dashboard-head ~ .workspace-section .metric-band dd {
+  margin: 0;
+  color: var(--text);
+  font: 700 clamp(2.15rem, 5vw, 4.7rem)/.9 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-edition="signature"] .collector-dashboard-head ~ .workspace-section .metric-band dd a { color: var(--accent); }
+[data-edition="signature"] .collector-dashboard-head ~ .workspace-section .metric-band dt { overflow-wrap: anywhere; }
+[data-edition="signature"] .collector-dashboard-head ~ .workspace-section .hint { color: var(--muted); }
+
+@media (max-width: 46rem) {
+  [data-edition="signature"] .collector-dashboard-head ~ .workspace-columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Back-office screens read as ruled records: black binding, ivory filter tray. */
+[data-edition="signature"].management-context main:has(> :is(.directory-heading, .catalogue-intro, .circulation-filters, .scan-workspace)) {
+  --archive-paper: var(--office-paper-light);
+  --archive-shade: var(--office-paper);
+  --archive-stroke: var(--office-rule);
+  --archive-accent: var(--office-mark);
+  --studio-carbon: var(--office-carbon);
+  --studio-cream: #fff3e4;
+}
+
+[data-edition="signature"].management-context main :is(.directory-heading, .catalogue-intro, .scan-workspace > .workspace-head) {
+  margin-block-start: .65rem;
+  padding: 1rem var(--office-inset) .95rem;
+  border-block-end: 2px solid var(--office-signal);
+  background: var(--office-carbon);
+  color: #fff3e4;
+}
+
+[data-edition="signature"].management-context main :is(.directory-heading, .catalogue-intro, .scan-workspace > .workspace-head) h1 {
+  margin-block-end: .25em;
+  color: inherit;
+  font-size: clamp(2.75rem, 6.5vw, 6.2rem);
+}
+
+[data-edition="signature"].management-context main :is(.directory-heading, .catalogue-intro, .scan-workspace > .workspace-head) p { color: #dfd1c3; }
+[data-edition="signature"].management-context main .scan-search { margin-block-start: .7rem; }
+[data-edition="signature"].management-context main .directory-filters { margin-block-start: .7rem; }
+
+@media (forced-colors: active) {
+  [data-edition="signature"].management-context .studio :is(a, summary):focus-visible,
+  [data-edition="signature"] .collector-dashboard-head ~ :is(section, nav, div) :where(a, summary):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}

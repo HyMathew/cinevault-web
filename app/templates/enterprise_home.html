@@ -19,7 +19,7 @@
   </ul>
 {%- endmacro %}
 {% block content %}
-  <section class="director-spotlight" aria-labelledby="cinema-feature-title" data-spotlight>
+  <section class="director-spotlight overdrive-projector{% if spotlight|length > 1 %} overdrive-projector--reel{% endif %}" aria-labelledby="cinema-feature-title" data-spotlight>
     <div data-spotlight-stage>{{ spotlight_panel(featured, initial=true, reel=spotlight) }}</div>
     {% if spotlight|length > 1 %}
       <nav class="spotlight-choices" aria-label="Films à l’affiche">

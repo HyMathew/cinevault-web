@@ -2,12 +2,13 @@
 {% from '_cinema_media.html' import poster_image with context %}
 {% block title %}Atlas du cinéma · CineVault{% endblock %}
 {% block content %}
+<div class="overdrive-atlas">
   <header class="director-explorer-head atlas-header">
-    <div>
-      <h1>Atlas du cinéma</h1>
+    <h1><span>Atlas</span> <em>du cinéma</em></h1>
+    <div class="overdrive-atlas-lede">
       <p>Parcourez le fonds par époque, puis suivez les liens d’un film par ses crédits, son genre ou sa décennie.</p>
+      <a class="button secondary" href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a>
     </div>
-    <a class="button secondary" href="{{ url_for('pages.catalogue') }}">Tout le catalogue</a>
   </header>
   <details class="atlas-filter-panel">
     <summary>Filtres de l’Atlas</summary>
@@ -44,8 +45,10 @@
   {% else %}
   {% if counts %}
     <section class="atlas-map" aria-labelledby="atlas-map-title">
-      <h2 id="atlas-map-title">{{ 'Répartition des films' if overview_complete else 'Répartition sur cette page' }}</h2>
-      <p>{{ filtered_count }} film{{ 's' if filtered_count != 1 }} · {{ periods[0] }}–{{ periods[-1] + 9 }}</p>
+      <header class="overdrive-atlas-index">
+        <h2 id="atlas-map-title">{{ 'Répartition des films' if overview_complete else 'Répartition sur cette page' }}</h2>
+        <p>{{ filtered_count }} film{{ 's' if filtered_count != 1 }} <span>{{ periods[0] }}–{{ periods[-1] + 9 }}</span></p>
+      </header>
       <ul class="atlas-periods">
         {% for period in periods %}
           {% set size = counts[period] %}
@@ -98,4 +101,5 @@
       {% if offset + limit < total %}<a class="button primary" href="{{ url_for('pages.explorer', **dict(query, offset=offset + limit)) }}">Page suivante</a>{% endif %}
     </nav>
   {% endif %}
+</div>
 {% endblock %}

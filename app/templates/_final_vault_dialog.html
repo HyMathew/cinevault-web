@@ -1,4 +1,4 @@
-<dialog class="vault-dialog" aria-labelledby="vault-case-title">
+<dialog class="vault-dialog overdrive-vault" aria-labelledby="vault-case-title">
   <header>
     <div>
       <p class="collector-label">Boîtier de collection</p>
@@ -33,7 +33,9 @@
         <button type="button" class="button secondary" data-vault-side="back" aria-pressed="false">Dos</button>
       </div>
       <p class="vault-face-description" role="status"></p>
+      <p class="overdrive-vault-gesture" hidden>Glisser sur le boîtier pour le tourner.</p>
       <a class="button primary" data-vault-editions href="#contenu">Voir les éditions</a>
     </div>
   </div>
 </dialog>
+<script src="{{ url_for('static', filename='overdrive-vault.js') }}" defer></script>

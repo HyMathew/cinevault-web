@@ -5,20 +5,21 @@
   <div class="spotlight-panel{{ ' spotlight-panel--still' if media and media.backdrop else '' }}" data-spotlight-panel="{{ film.id if film else '' }}"{% if chroma %} data-chroma="{{ chroma }}"{% endif %}>
     {% if media and media.backdrop %}
       <div class="cinema-hero-frame">
-        {{ demo_image(media.backdrop, eager=initial, entrance=initial, sizes="(max-width: 760px) 100vw, 76vw") }}
+        {{ demo_image(media.backdrop, eager=initial, entrance=initial, sizes="(max-width: 760px) 100vw, 82vw") }}
         <p data-spotlight-media-fallback hidden>Photogramme indisponible</p>
       </div>
     {% endif %}
     <div class="spotlight-caption">
       <div class="spotlight-title">
         <p class="spotlight-edition">À l’affiche</p>
-        <h1 id="cinema-feature-title"{% if not film or film.titre|length > 15 %} class="premiere-title--long"{% endif %}>{{ film.titre if film else 'Le cinéma se prête.' }}</h1>
+        <h1 id="cinema-feature-title" class="{{ 'overdrive-title-long' if not film or film.titre|length > 14 else 'overdrive-title-medium' if film.titre|length > 7 else 'overdrive-title-short' }}">{{ film.titre if film else 'Le cinéma se prête.' }}</h1>
+      </div>
+      <div class="spotlight-slate">
         {% if film %}
           <p class="cinema-metadata"><span>{{ film.annee }}</span><span>{{ film.realisateur }}</span>{% if media and media.runtime %}<span>{{ media.runtime }} min (démo)</span>{% endif %}</p>
         {% endif %}
-      </div>
-      <div class="spotlight-note">
-        <p>{{ film.synopsis if film and film.synopsis else 'Découvrez les films de la vidéothèque et empruntez leurs exemplaires physiques.' }}</p>
+        <div class="spotlight-note">
+        <p class="spotlight-synopsis">{{ film.synopsis if film and film.synopsis else 'Découvrez les films de la vidéothèque et empruntez leurs exemplaires physiques.' }}</p>
         {% if film and (film.copy_supports or film.available_count is defined) %}
           <p class="spotlight-stock">
             {% if film.copy_supports %}<span>{% for support in film.copy_supports %}{{ supports.get(support, support) }}{{ ' · ' if not loop.last }}{% endfor %}</span>{% endif %}
@@ -36,6 +37,7 @@
           {% endif %}
         </div>
         {{ credits(media, backdrop=true, reel=reel) }}
+      </div>
       </div>
       {% if film and not (media and media.backdrop) %}
         <div class="cinema-feature-poster">{{ poster_image(film, media, '(max-width: 600px) 120px, 180px') }}</div>

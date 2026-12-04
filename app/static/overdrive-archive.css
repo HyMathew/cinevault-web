@@ -1,0 +1,476 @@
+/* Charged stock, registration rules and cast geometry for Atlas / Vault. */
+[data-edition="signature"] :is(.overdrive-atlas, .collector-room, .collector-dashboard-head, .overdrive-vault) {
+  --od-archive-paper: #efe9dc;
+  --od-archive-ink: #181616;
+  --od-archive-secondary: #544c47;
+  --od-archive-rule: #a3998a;
+  --od-archive-carbon: #0c0d0e;
+  --od-archive-coal: #201e1e;
+  --od-archive-white: #f7ede3;
+  --od-archive-light-rule: #6b6360;
+  --od-archive-red: #ff624e;
+  --od-archive-red-ink: #9e251e;
+  --od-archive-ease: cubic-bezier(.19,.81,.29,.99);
+}
+
+/* Treat time like a readable print: a large type specimen above one shared scale. */
+[data-edition="signature"] .overdrive-atlas .atlas-header {
+  display: grid;
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 27%);
+  align-items: end;
+  gap: 1.15rem clamp(1.25rem, 5vw, 5rem);
+  margin: 0 0 .7rem;
+  padding-block: clamp(1.55rem, 4vw, 4rem) clamp(1.3rem, 2.8vw, 2.5rem);
+  border-block-end: 1px solid var(--od-archive-light-rule);
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-header h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .45rem .28em;
+  font-size: clamp(4.5rem, 11vw, 11rem);
+  line-height: .75;
+  color: var(--od-archive-white);
+  letter-spacing: -.05em;
+  text-wrap: initial;
+}
+
+[data-edition="signature"] .atlas-header h1 > span { text-transform: uppercase; }
+[data-edition="signature"] .atlas-header h1 > em {
+  color: var(--od-archive-white);
+  font: italic 400 .43em/.97 Georgia, serif;
+  letter-spacing: -.075em;
+}
+
+.overdrive-atlas-lede {
+  display: grid;
+  justify-items: start;
+  gap: .65rem;
+  padding-inline-start: .85rem;
+  border-inline-start: 2px solid var(--od-archive-red);
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-header p {
+  margin: 0;
+  color: #d7cac2;
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-header .button {
+  background: transparent;
+  border-color: var(--od-archive-light-rule);
+}
+[data-edition="signature"] .overdrive-atlas .atlas-header .button:hover { background: var(--od-archive-coal); }
+
+[data-edition="signature"] .overdrive-atlas .atlas-filter-panel {
+  background: transparent;
+  padding-inline: 0;
+  border-block-start: 0;
+  border-block-end-color: var(--od-archive-light-rule);
+}
+[data-edition="signature"] .overdrive-atlas .atlas-filter-panel[open] > summary { color: var(--od-archive-red); }
+
+[data-edition="signature"] .overdrive-atlas .atlas-map {
+  --text: var(--od-archive-ink);
+  --muted: var(--od-archive-secondary);
+  --accent: var(--od-archive-red-ink);
+  --control-focus: var(--od-archive-red-ink);
+  margin-block: 1.1rem clamp(1.8rem, 3.4vw, 3.5rem);
+  padding: clamp(.85rem, 2.6vw, 2.5rem);
+  border: 0;
+  border-inline-start: .28rem solid var(--od-archive-red-ink);
+  border-radius: 0;
+  background: var(--od-archive-paper);
+  color: var(--od-archive-ink);
+  color-scheme: light;
+}
+
+.overdrive-atlas-index {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1rem;
+  margin-block-end: .65rem;
+  padding-block-end: .85rem;
+  border-block-end: 1px solid var(--od-archive-rule);
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-map h2 {
+  margin: 0;
+  font: 400 clamp(1.7rem, 4vw, 3.6rem)/.98 Georgia, serif;
+  color: var(--od-archive-ink);
+  overflow-wrap: anywhere;
+  letter-spacing: -.072em;
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-map p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem .8rem;
+  margin: .55rem 0 0;
+  color: var(--od-archive-secondary);
+}
+
+.overdrive-atlas-index p span {
+  color: var(--od-archive-red-ink);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-periods {
+  grid-template-columns: repeat(auto-fit,minmax(min(4.55rem, 100%),1fr));
+  margin-block-start: 0;
+  gap: 0;
+  border-inline-start: 1px solid var(--od-archive-rule);
+  border-block-start: 1px solid var(--od-archive-rule);
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-periods li > :is(a, span) {
+  display: grid;
+  align-content: end;
+  grid-template-rows: minmax(1.85rem, 1fr) auto auto;
+  min-height: clamp(6.6rem, 10.1vw, 10rem);
+  gap: .1rem;
+  padding: .5rem .3rem .5rem .45rem;
+  border: solid var(--od-archive-rule);
+  border-width: 0 1px 1px 0;
+  background: transparent;
+  color: var(--od-archive-ink);
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-periods strong {
+  grid-row: 2;
+  align-self: end;
+  font-size: clamp(1.22rem, 2.45vw, 2.2rem);
+  line-height: 1;
+  letter-spacing: -.025em;
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-periods li > :is(a, span) > span {
+  grid-row: 3;
+  color: var(--od-archive-secondary);
+  font-size: .79rem;
+  line-height: 1.13;
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-periods .atlas-gap > span { color: var(--od-archive-secondary); }
+
+[data-edition="signature"] .overdrive-atlas .atlas-periods meter {
+  grid-row: 1;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  inline-size: 100%;
+  block-size: clamp(.36rem, 1.5vw, .95rem);
+  min-inline-size: 0;
+  margin: 0;
+  align-self: end;
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-periods meter::-webkit-meter-bar {
+  border: 0;
+  border-radius: 0;
+  background: #d8ccbd;
+}
+[data-edition="signature"] .overdrive-atlas .atlas-periods meter::-webkit-meter-optimum-value {
+  border-radius: 0;
+  background: var(--od-archive-red-ink);
+}
+[data-edition="signature"] .overdrive-atlas .atlas-periods meter::-moz-meter-bar { background: var(--od-archive-red-ink); }
+
+[data-edition="signature"] .overdrive-atlas .atlas-periods li > a:is(:hover, [aria-current]) {
+  color: var(--od-archive-ink);
+  background: #f8f2e8;
+  border-color: var(--od-archive-rule);
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-periods a[aria-current] {
+  box-shadow: inset 0 -.22rem var(--od-archive-red-ink);
+}
+[data-edition="signature"] .overdrive-atlas .atlas-periods a[aria-current] strong { color: var(--od-archive-red-ink); }
+[data-edition="signature"] .overdrive-atlas .atlas-periods a:focus-visible {
+  outline: 2px solid var(--od-archive-red-ink);
+  outline-offset: -3px;
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-results {
+  --archive-rule: var(--od-archive-light-rule);
+  --archive-amber: var(--od-archive-red);
+}
+[data-edition="signature"] .overdrive-atlas .atlas-results-head h2 {
+  font: 400 clamp(1.85rem, 4vw, 3.75rem)/.98 Georgia, serif;
+  letter-spacing: -.061em;
+}
+[data-edition="signature"] .overdrive-atlas .atlas-results .director-era {
+  border-color: var(--od-archive-light-rule);
+}
+[data-edition="signature"] .overdrive-atlas .atlas-results .director-era h3 {
+  color: var(--od-archive-red);
+}
+[data-edition="signature"] .overdrive-atlas .atlas-results .atlas-repivot {
+  text-decoration-color: var(--od-archive-red);
+  text-underline-offset: .24em;
+}
+
+/* Relations like annotated frames: a paper pivot beside the charcoal analysis field. */
+[data-edition="signature"] .overdrive-atlas .atlas-network {
+  --archive-paper: var(--od-archive-white);
+  --archive-caption: #d7cac2;
+  --archive-amber: var(--od-archive-red);
+  --archive-carbon: var(--od-archive-carbon);
+  --archive-board: var(--od-archive-coal);
+  --archive-seam: var(--od-archive-light-rule);
+  --archive-rule: var(--od-archive-light-rule);
+  --atlas-field: var(--od-archive-coal);
+  --atlas-edge: var(--od-archive-red);
+  padding: clamp(1rem, 2.7vw, 2.5rem);
+  border-radius: 0;
+  border-inline: 0;
+  border-block: 1px solid var(--od-archive-light-rule);
+  background: var(--od-archive-coal);
+}
+
+[data-edition="signature"] .overdrive-atlas .atlas-network-heading h2 {
+  font: 400 clamp(2.4rem, 6vw, 5.2rem)/.92 Georgia, serif;
+  letter-spacing: -.07em;
+}
+[data-edition="signature"] .overdrive-atlas .atlas-network-heading p { color: #d7cac2; }
+
+[data-edition="signature"] .overdrive-atlas .atlas-pivot {
+  --archive-paper: var(--od-archive-ink);
+  --archive-amber: var(--od-archive-red-ink);
+  --archive-caption: var(--od-archive-secondary);
+  --muted: var(--od-archive-secondary);
+  --text: var(--od-archive-ink);
+  --accent: var(--od-archive-red-ink);
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+  border: 0;
+  border-block-start: .2rem solid var(--od-archive-red);
+  background: var(--od-archive-paper);
+  color: var(--od-archive-ink);
+}
+[data-edition="signature"] .overdrive-atlas .atlas-pivot :is(a, .atlas-pivot-label) { color: var(--od-archive-red-ink); }
+[data-edition="signature"] .overdrive-atlas .atlas-pivot a:focus-visible { outline: 2px solid var(--od-archive-red-ink); }
+[data-edition="signature"] .overdrive-atlas .atlas-pivot .atlas-pivot-poster {
+  aspect-ratio: 2 / 3;
+  outline: 1px solid var(--od-archive-rule);
+}
+[data-edition="signature"] .overdrive-atlas .atlas-neighbors > li {
+  border-radius: 0;
+  border-color: var(--od-archive-light-rule);
+}
+[data-edition="signature"] .overdrive-atlas .atlas-neighbors > li.is-chronology-highlighted {
+  background: #38201f;
+  border-color: var(--od-archive-red);
+}
+
+@media (forced-colors: none) {
+  [data-edition="signature"] .overdrive-atlas .atlas-chronology[open] > summary {
+    background: #302221;
+    border-color: var(--od-archive-light-rule);
+  }
+  [data-edition="signature"] .overdrive-atlas .atlas-chronology > summary:hover {
+    background: #38201f;
+    color: var(--od-archive-red);
+  }
+  [data-edition="signature"] .overdrive-atlas .atlas-chronology-stage { background: #121214; }
+  [data-edition="signature"] .overdrive-atlas .atlas-chronology-readout {
+    background: var(--od-archive-coal);
+    border-inline-start-color: var(--od-archive-red);
+  }
+}
+
+/* The collection adopts the paper label and the case its own overhead work light. */
+[data-edition="signature"] :is(.collector-room, .collector-dashboard-head) {
+  --archive-paper: var(--od-archive-white);
+  --archive-caption: #d7cac2;
+  --archive-amber: var(--od-archive-red);
+  --archive-board: var(--od-archive-coal);
+  --archive-seam: var(--od-archive-light-rule);
+  --archive-rule: var(--od-archive-light-rule);
+}
+[data-edition="signature"] .collector-room .collector-header {
+  --archive-caption: #e5b3aa;
+  min-height: clamp(9rem, 19vw, 15rem);
+  padding: clamp(1rem, 3vw, 2.75rem);
+  align-items: end;
+  border: 1px solid var(--od-archive-light-rule);
+  border-inline-start: .27rem solid var(--od-archive-red);
+  border-radius: 0;
+  background: var(--od-archive-carbon);
+}
+[data-edition="signature"] .collector-room .collector-header h1,
+[data-edition="signature"] .collector-dashboard-head h1 {
+  font-size: clamp(3rem, 7.8vw, 7.6rem);
+  line-height: .79;
+  letter-spacing: -.043em;
+}
+[data-edition="signature"] .collector-room .collector-total {
+  color: #e4d2c8;
+}
+[data-edition="signature"] .collector-room .collector-total strong {
+  color: var(--od-archive-red);
+  font: 700 clamp(1.4rem, 4vw, 3rem)/1 var(--display);
+}
+
+[data-edition="signature"] .collector-room .collector-rack[data-view="shelf"] .collection-entry {
+  /* Raised paper label offset from the line of cases. */
+  background: var(--od-archive-paper);
+  color: var(--od-archive-ink);
+  border-color: var(--od-archive-rule);
+  border-radius: 0;
+}
+[data-edition="signature"] .collector-room .collector-rack[data-view="shelf"] .collection-entry :is(.entry-content, .collector-utility, .collector-remove) {
+  --text: var(--od-archive-ink);
+  --muted: var(--od-archive-secondary);
+  --accent: var(--od-archive-red-ink);
+  --surface: #f9f0e2;
+  --line: var(--od-archive-rule);
+  --control-border: #8a8076;
+  --control-focus: var(--od-archive-red-ink);
+  color: var(--od-archive-ink);
+}
+[data-edition="signature"] .collector-room .collector-rack[data-view="shelf"] .entry-content .entry-kind { color: var(--od-archive-red-ink); }
+[data-edition="signature"] .collector-room .collector-rack[data-view="shelf"] .collector-utility .vault-case-trigger:not([hidden]) {
+  color: var(--od-archive-red-ink);
+}
+[data-edition="signature"] .collector-room .collector-case { box-shadow: .24rem .35rem .7rem #23191444; }
+
+[data-edition="signature"] .vault-dialog.overdrive-vault {
+  --archive-board: var(--od-archive-carbon);
+  --archive-rule: var(--od-archive-light-rule);
+  --rack-edge: var(--od-archive-light-rule);
+  --rack-text: var(--od-archive-white);
+  --archive-caption: #e3cfc5;
+  width: min(58rem, calc(100% - 1rem));
+  padding: clamp(.8rem,2.1vw,1.35rem);
+  border-radius: 0;
+  border-block-start: .23rem solid var(--od-archive-red);
+}
+[data-edition="signature"] .overdrive-vault h2 {
+  font-size: clamp(2.15rem,5vw,4.35rem);
+  line-height: .82;
+  letter-spacing: -.045em;
+}
+.overdrive-vault .vault-dialog-body { gap: clamp(.55rem,2vw,1.5rem); }
+
+[data-edition="signature"] .overdrive-vault .vault-stage {
+  /* Depth comes from the work light and cast shadow, with static geometry when idle. */
+  --od-stage: #b7aa97;
+  --od-stage-line: #8f8272;
+  border: 1px solid #b5a590;
+  border-radius: 0;
+  perspective: 530px;
+  background:
+    linear-gradient(#8e2b2399,#8e2b2399) left 13px top 13px / 1.5rem 1px no-repeat,
+    linear-gradient(#8e2b2399,#8e2b2399) left 13px top 13px / 1px 1.5rem no-repeat,
+    linear-gradient(#8e2b2399,#8e2b2399) right 13px bottom 13px / 1.5rem 1px no-repeat,
+    linear-gradient(#8e2b2399,#8e2b2399) right 13px bottom 13px / 1px 1.5rem no-repeat,
+    radial-gradient(ellipse at 42% 33%,#f8f0db,var(--od-stage) 72%);
+  box-shadow: inset 0 0 1.45rem #21191355;
+  position: relative;
+}
+
+[data-edition="signature"] .overdrive-vault .vault-stage::before {
+  content: "";
+  position: absolute;
+  inset: auto 13% 11% 13%;
+  height: 12%;
+  background: radial-gradient(ellipse, #36281e85 7%, transparent 70%);
+  pointer-events: none;
+}
+
+[data-edition="signature"] .overdrive-vault .vault-object {
+  transform: rotateY(-12deg) rotateX(3deg);
+  --case-thickness: 1.45rem;
+  transition: transform 390ms var(--od-archive-ease);
+  user-select: none;
+}
+[data-edition="signature"] .overdrive-vault .vault-object[data-vault-face="spine"] { transform: rotateY(90deg); }
+[data-edition="signature"] .overdrive-vault .vault-object[data-vault-face="back"] { transform: rotateY(174deg) rotateX(3deg); }
+[data-edition="signature"] .overdrive-vault .vault-stage[data-overdrive-drag="ready"] {
+  cursor: grab;
+  touch-action: pan-y;
+}
+[data-edition="signature"] .overdrive-vault .vault-stage[data-overdrive-drag="active"] {
+  cursor: grabbing;
+  touch-action: pan-y;
+}
+[data-edition="signature"] .overdrive-vault .vault-stage[data-overdrive-drag="active"] .vault-object {
+  transition: none;
+}
+[data-edition="signature"] .overdrive-vault .vault-front { box-shadow: 0 .45rem 1rem #29211955; }
+[data-edition="signature"] .overdrive-vault .vault-front img { -webkit-user-drag: none; }
+
+[data-edition="signature"] .overdrive-vault .vault-object .vault-back {
+  background: #f4e9d8;
+  border-color: #775743;
+  color: var(--od-archive-ink);
+  box-shadow: .2rem .5rem .9rem #30231965;
+}
+[data-edition="signature"] .overdrive-vault .vault-back > strong { border-color: #a58d75; }
+[data-edition="signature"] .overdrive-vault .vault-back :is(p, > div) { color: #473b35; border-color: #a58d75; }
+[data-edition="signature"] .overdrive-vault .vault-back > span,
+[data-edition="signature"] .overdrive-vault .vault-back div span { color: #8a2c25; }
+[data-edition="signature"] .overdrive-vault .vault-object .vault-spine { background: #252221; }
+
+[data-edition="signature"] .overdrive-vault .vault-face-options {
+  width: 100%;
+  gap: .2rem;
+  padding-block-end: .35rem;
+  border-block-end: 1px solid var(--od-archive-light-rule);
+}
+[data-edition="signature"] .overdrive-vault .vault-face-options .button.secondary {
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  padding-inline: .5rem;
+  border-radius: 0;
+  background: #1c1b1b;
+  color: var(--od-archive-white);
+  border-color: var(--od-archive-light-rule);
+}
+[data-edition="signature"] .overdrive-vault .vault-face-options .button.secondary[aria-pressed="true"] {
+  background: var(--od-archive-red);
+  border-color: var(--od-archive-red);
+  color: var(--od-archive-carbon);
+}
+[data-edition="signature"] .overdrive-vault .vault-face-options .button.secondary:not([aria-pressed="true"]):hover {
+  background: #342624;
+  border-color: var(--od-archive-red);
+}
+.overdrive-vault .overdrive-vault-gesture {
+  margin: 0;
+  color: #d3bcb0;
+  font-size: .82rem;
+}
+[data-edition="signature"] .overdrive-vault [data-vault-editions] { justify-self: start; }
+
+@media (max-width: 770px) {
+  [data-edition="signature"] .overdrive-atlas .atlas-header { grid-template-columns: minmax(0, 1fr); }
+  [data-edition="signature"] .overdrive-atlas .atlas-header h1 { font-size: clamp(4rem, 13vw, 7rem); }
+  [data-edition="signature"] .overdrive-atlas .atlas-periods { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  [data-edition="signature"] .overdrive-atlas .atlas-pivot { grid-template-columns: minmax(4.5rem, 26%) minmax(0, 1fr); }
+}
+
+@media (max-width: 500px) {
+  [data-edition="signature"] .overdrive-vault .vault-dialog-body { gap: .6rem; }
+  [data-edition="signature"] .overdrive-vault .vault-dialog-controls { gap: .35rem; }
+  [data-edition="signature"] .overdrive-vault .vault-face-description { min-height: 2lh; }
+  [data-edition="signature"] .overdrive-vault .vault-stage { height: clamp(12rem, 40dvh, 20rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-edition="signature"] .overdrive-vault .vault-object { transition: none; }
+}
+@media (forced-colors: active) {
+  [data-edition="signature"] .overdrive-atlas .atlas-periods a[aria-current],
+  [data-edition="signature"] .overdrive-vault .vault-face-options .button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
+.overdrive-vault .vault-stage[data-overdrive-grab] { cursor: grab; touch-action: pan-y; }
+.overdrive-vault .vault-stage[data-overdrive-handling] { cursor: grabbing; }

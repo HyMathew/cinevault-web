@@ -1,0 +1,119 @@
+/* Overdrive shared chrome. The theatre is black; work surfaces use paper. */
+body[data-edition="signature"] {
+  --od-black: #0c0d0e;
+  --od-coal: #18191c;
+  --od-paper: #efe9dc;
+  --od-ink: #1b1817;
+  --od-red: #ff6b58;
+  --od-red-ink: #9d2922;
+  --od-rule: #555156;
+  --od-ease: cubic-bezier(.2,.82,.22,1);
+}
+
+body[data-edition="signature"]:not(.management-context) {
+  --bg: var(--od-black);
+  --surface: var(--od-coal);
+  --line: var(--od-rule);
+  --control-border: #8a8588;
+  --text: var(--od-paper);
+  --muted: #c5bdb8;
+  --accent: var(--od-red);
+  --accent-ink: #1e100e;
+  --control-focus: #ffb1a7;
+  --control-radius: .12rem;
+}
+
+body[data-edition="signature"].management-context {
+  --bg: #ded8cd;
+  --surface: #f9f4e9;
+  --line: #b7ad9f;
+  --control-border: #7e7169;
+  --text: var(--od-ink);
+  --muted: #514842;
+  --manage-tint: #e7ded2;
+  --manage-rail: var(--od-black);
+  --manage-rail-selection: #2b2426;
+  --manage-mark: var(--od-red);
+}
+
+[data-edition="signature"] .header {
+  background: var(--od-black);
+  color: var(--od-paper);
+  border-color: var(--od-rule);
+}
+
+[data-edition="signature"] .header .brand {
+  color: var(--od-paper);
+  font: 700 2rem/.8 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -.025em;
+}
+
+[data-edition="signature"] .header .brand-second { font-weight: inherit; }
+[data-edition="signature"] .header .brand-aperture {
+  transform: none;
+  color: var(--od-red);
+  border-width: 0 2px 2px 0;
+  inline-size: .64em;
+  block-size: .46em;
+}
+
+[data-edition="signature"] .header .brand-aperture::after {
+  border-width: 1.5px 0 0 1.5px;
+  inset: -.07em .12em .12em -.07em;
+}
+
+[data-edition="signature"] .header .primary-nav a { color: var(--od-paper); }
+[data-edition="signature"] .header .primary-nav a[aria-current="page"] { color: var(--od-red); }
+
+[data-edition="signature"] .header .quick-search-trigger,
+[data-edition="signature"] .header .shell-menu > .shell-menu-trigger {
+  color: var(--od-paper);
+  background: var(--od-coal);
+  border-color: #726b71;
+  border-radius: .12rem;
+}
+
+[data-edition="signature"] .header .shell-menu {
+  --shell-bg: #171719;
+  --shell-raised: #2d2527;
+  --shell-text: var(--od-paper);
+  --shell-muted: #c5bdb8;
+  --shell-stroke: #726b71;
+  --shell-light: var(--od-red);
+}
+
+[data-edition="signature"] .header .shell-menu-panel { border-radius: .12rem; }
+[data-edition="signature"] .header .quick-search-trigger:hover,
+[data-edition="signature"] .header .shell-menu > .shell-menu-trigger:hover,
+[data-edition="signature"] .header .shell-menu[open] > .shell-menu-trigger { background: #2d2527; }
+
+[data-edition="signature"] .header :is(a, button, summary):focus-visible {
+  outline: 2px solid #ffb1a7;
+  outline-offset: 3px;
+}
+
+[data-edition="signature"] .demo-banner {
+  background: #202024;
+  color: #ddd5ca;
+  border-color: var(--od-rule);
+}
+
+[data-edition="signature"]:not(.management-context) .button.primary:hover {
+  background: #ff9587;
+  color: var(--accent-ink);
+}
+
+[data-edition="signature"] .footer {
+  border-color: var(--line);
+}
+
+[data-edition="signature"] .footer-brand {
+  font: 700 1.7rem/.85 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -.015em;
+}
+
+@media (max-width: 760px) {
+  [data-edition="signature"] .header .brand { font-size: clamp(1.38rem, 5.3vw, 1.72rem); }
+}

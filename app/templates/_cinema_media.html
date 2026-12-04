@@ -1,11 +1,11 @@
 {% from '_control_icons.html' import control_icon %}
-{% macro demo_image(media, alt='', eager=false, sizes='(max-width: 600px) 46vw, 200px') -%}
+{% macro demo_image(media, alt='', eager=false, sizes='(max-width: 600px) 46vw, 200px', entrance=false) -%}
   {% set variants = media.variants %}
   {% set largest = variants[-1] %}
   <img src="{{ url_for('demo_asset', filename=variants[0].path) }}"
        srcset="{% for asset in variants %}{{ url_for('demo_asset', filename=asset.path) }} {{ asset.width }}w{{ ', ' if not loop.last }}{% endfor %}"
        sizes="{{ sizes }}" width="{{ largest.width }}" height="{{ largest.height }}" alt="{{ alt }}"
-       {% if eager %}fetchpriority="high"{% else %}loading="lazy" fetchpriority="low" decoding="async"{% endif %}>
+       {% if entrance %}data-spotlight-entrance {% endif %}{% if eager %}fetchpriority="high"{% else %}loading="lazy" fetchpriority="low" decoding="async"{% endif %}>
 {%- endmacro %}
 
 {% macro poster_image(film, media, sizes='(max-width: 700px) calc((100vw - 44px) / 2), 200px', alt='', eager=false) -%}

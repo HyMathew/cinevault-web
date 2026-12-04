@@ -1,0 +1,266 @@
+/* Back-office surfaces use the warm Premiere palette without restyling the navigation rail. */
+[data-edition="signature"].management-context main {
+  --studio-carbon: #15100e;
+  --studio-cream: #f7e9d8;
+  --studio-amber: #ffb268;
+  --archive-paper: #fff7eb;
+  --archive-shade: #f3e7d8;
+  --archive-stroke: #c4aa90;
+  --archive-accent: #764324;
+}
+
+[data-edition="signature"].management-context .studio {
+  --studio-ink: var(--studio-cream);
+  --studio-accent: var(--studio-amber);
+  --studio-alert: #ffab9c;
+  --studio-paper: #241a15;
+  --studio-tint: #36261d;
+  --studio-divider: #644a39;
+  --studio-muted: #d7bdab;
+  --text: var(--studio-ink);
+  --muted: var(--studio-muted);
+  --surface: var(--studio-paper);
+  --line: var(--studio-divider);
+  --accent: var(--studio-accent);
+  --control-border: #8d6a53;
+  --studio-inset: clamp(.85rem, 2.2vw, 2rem);
+  margin-block: clamp(.7rem, 1.6vw, 1.4rem) 2rem;
+  padding: var(--studio-inset);
+  border: 1px solid var(--studio-divider);
+  background: var(--studio-carbon);
+}
+
+[data-edition="signature"].management-context .studio .studio-head {
+  position: relative;
+  padding-block: .2rem clamp(.8rem, 2vw, 1.4rem);
+  border-block-end: 1px solid var(--studio-divider);
+  margin-block-end: clamp(.85rem, 1.8vw, 1.4rem);
+}
+
+[data-edition="signature"].management-context .studio-head::after {
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline-start: 0;
+  inline-size: min(12rem, 45%);
+  border-block-end: 2px solid var(--studio-accent);
+  content: "";
+}
+
+[data-edition="signature"].management-context .studio .studio-head h1 {
+  font-size: clamp(2.4rem, 6vw, 5.45rem);
+  line-height: .96;
+  letter-spacing: -.025em;
+  color: var(--studio-ink);
+}
+
+[data-edition="signature"].management-context .studio .studio-grid {
+  gap: clamp(.8rem, 1.8vw, 1.25rem);
+}
+
+[data-edition="signature"].management-context .studio .studio-panel {
+  border-radius: .2rem;
+}
+
+[data-edition="signature"].management-context .studio :is(.studio-panel h2, .studio-history > h2) {
+  font: 700 clamp(1.55rem, 3vw, 2.15rem)/1.07 var(--display);
+  letter-spacing: -.012em;
+}
+
+[data-edition="signature"].management-context .studio .studio-circulation .studio-panel-heading {
+  gap: .1rem .75rem;
+  padding: .8rem 1rem;
+  border-radius: 0;
+}
+
+[data-edition="signature"].management-context .studio .studio-queue {
+  padding-inline: 1rem;
+}
+
+[data-edition="signature"].management-context .studio .studio-queue-overdue {
+  box-shadow: inset 3px 0 var(--studio-alert);
+}
+
+[data-edition="signature"].management-context .studio .studio-count {
+  color: var(--studio-accent);
+  font: 700 clamp(1.35rem, 2.5vw, 1.9rem)/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-edition="signature"].management-context .studio .studio-queue-overdue .studio-count {
+  color: var(--studio-alert);
+}
+
+[data-edition="signature"].management-context .studio .studio-inventory > .studio-panel-heading {
+  gap: .1rem .65rem;
+}
+
+[data-edition="signature"].management-context .studio .studio-stock {
+  color: var(--studio-muted);
+}
+
+@media (min-width: 370px) {
+  [data-edition="signature"].management-context .studio .studio-stock-counts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+[data-edition="signature"].management-context .studio .studio-stock-counts dt {
+  overflow-wrap: anywhere;
+}
+
+[data-edition="signature"].management-context .studio .studio-stock strong {
+  margin-inline-end: .12em;
+  font: 700 clamp(2.2rem, 5vw, 3.65rem)/.95 var(--display);
+}
+
+[data-edition="signature"].management-context .studio meter {
+  color-scheme: dark;
+  block-size: .72rem;
+}
+
+[data-edition="signature"].management-context .studio :is(.studio-stock-counts, .studio-support-states) > div {
+  padding-block: .55rem;
+  border-radius: 0;
+  border-block-start: 1px solid var(--studio-divider);
+}
+
+[data-edition="signature"].management-context .studio .studio-breakdown > summary {
+  width: fit-content;
+  max-width: 100%;
+  margin-block-start: .45rem;
+  padding: .5rem .65rem;
+  border: 1px solid var(--studio-divider);
+  border-radius: .2rem;
+  text-underline-offset: .23em;
+}
+
+[data-edition="signature"].management-context .studio .studio-breakdown[open] > summary {
+  margin-block-end: .75rem;
+  background: var(--studio-tint);
+}
+
+[data-edition="signature"].management-context .studio :is(a, summary):focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: 3px;
+}
+
+@container (min-width: 55rem) {
+  /* Let the two ledgers stack independently of the taller inventory. */
+  [data-edition="signature"].management-context .studio .studio-grid:has(.studio-history) {
+    grid-template-rows: auto 1fr;
+  }
+
+  [data-edition="signature"].management-context .studio .studio-grid:has(.studio-history) .studio-inventory {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* Paper ledgers keep native controls and carry the same warm framing as the Studio. */
+[data-edition="signature"].management-context main:has(
+  > :is(.directory-heading, .catalogue-intro, .circulation-filters, .management-page, .transfer-columns)
+) {
+  --line: var(--archive-stroke);
+  --surface: var(--archive-paper);
+  --manage-tint: var(--archive-shade);
+  --accent: var(--archive-accent);
+  --manage-action-hover: #5b2f17;
+  --manage-focus: #7a461d;
+  --control-focus: #7a461d;
+  --control-border: #8d715b;
+  --text: #2a1c15;
+  --muted: #66503f;
+  color: var(--text);
+}
+
+[data-edition="signature"].management-context main
+  :is(.directory-heading, .catalogue-intro, .workspace-head:has(+ .circulation-filters), .scan-workspace > .workspace-head) h1 {
+  font-family: var(--display);
+  font-size: clamp(2.55rem, 5.5vw, 4.65rem);
+  line-height: .94;
+  letter-spacing: -.02em;
+}
+
+[data-edition="signature"].management-context main
+  :is(.directory-filters, .catalogue-search, .circulation-filters, .scan-search) {
+  border-radius: .28rem;
+  border-block-start: 2px solid var(--archive-accent);
+  background-color: var(--archive-paper);
+}
+
+[data-edition="signature"].management-context .scan-workspace .scan-search {
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--archive-stroke);
+  border-block-start: 2px solid var(--archive-accent);
+}
+
+[data-edition="signature"].management-context .director-directory,
+[data-edition="signature"].management-context .table-scroll:has(.inventory-table) {
+  border-radius: .3rem;
+}
+
+[data-edition="signature"].management-context .director-directory-columns,
+[data-edition="signature"].management-context .inventory-table thead {
+  border-radius: 0;
+  background: var(--studio-carbon);
+  color: var(--studio-cream);
+}
+
+[data-edition="signature"].management-context .inventory-table thead th {
+  color: inherit;
+}
+
+[data-edition="signature"].management-context :is(.director-directory .member-admin-row, .inventory-table tbody tr):nth-of-type(even) {
+  background: var(--archive-shade);
+}
+
+[data-edition="signature"].management-context .director-directory .member-admin-row:has(option:checked:not([selected])),
+[data-edition="signature"].management-context .director-directory .member-admin-row[open] > .directory-summary,
+[data-edition="signature"].management-context .director-directory .directory-summary:hover,
+[data-edition="signature"].management-context .inventory-table tbody tr:hover {
+  background: #ebdac8;
+}
+
+[data-edition="signature"].management-context .director-directory .directory-edit {
+  color: var(--archive-accent);
+}
+
+[data-edition="signature"].management-context .director-directory .directory-summary:focus-visible {
+  outline: 2px solid var(--manage-focus);
+  outline-offset: -3px;
+}
+
+[data-edition="signature"].management-context .circulation-entry,
+[data-edition="signature"].management-context .scan-workspace .scan-record {
+  border-radius: .28rem;
+  border-inline-start: 3px solid var(--archive-accent);
+}
+
+[data-edition="signature"].management-context .scan-record .scan-state {
+  padding: .18rem .48rem;
+  border: 1px solid currentColor;
+  border-radius: .2rem;
+  background: var(--archive-paper);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-edition="signature"].management-context .studio :is(.studio-queue, .studio-support summary),
+  [data-edition="signature"].management-context .director-directory .directory-summary {
+    transition: background-color 140ms ease-out;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-edition="signature"].management-context .studio :is(a, summary):focus-visible,
+  [data-edition="signature"].management-context .director-directory .directory-summary:focus-visible {
+    outline-color: Highlight;
+  }
+
+  [data-edition="signature"].management-context .studio .studio-queue-overdue {
+    border-inline-start: 3px solid MarkText;
+  }
+
+  [data-edition="signature"].management-context .studio .studio-support summary:focus-visible {
+    outline-offset: -2px;
+  }
+}

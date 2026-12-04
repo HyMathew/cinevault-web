@@ -5,14 +5,14 @@
   <div class="spotlight-panel{{ ' spotlight-panel--still' if media and media.backdrop else '' }}" data-spotlight-panel="{{ film.id if film else '' }}"{% if chroma %} data-chroma="{{ chroma }}"{% endif %}>
     {% if media and media.backdrop %}
       <div class="cinema-hero-frame">
-        {{ demo_image(media.backdrop, eager=initial, sizes="(max-width: 760px) 100vw, 62vw") }}
+        {{ demo_image(media.backdrop, eager=initial, entrance=initial, sizes="(max-width: 760px) 100vw, 76vw") }}
         <p data-spotlight-media-fallback hidden>Photogramme indisponible</p>
       </div>
     {% endif %}
     <div class="spotlight-caption">
       <div class="spotlight-title">
         <p class="spotlight-edition">À l’affiche</p>
-        <h1 id="cinema-feature-title">{{ film.titre if film else 'Le cinéma se prête.' }}</h1>
+        <h1 id="cinema-feature-title"{% if not film or film.titre|length > 15 %} class="premiere-title--long"{% endif %}>{{ film.titre if film else 'Le cinéma se prête.' }}</h1>
         {% if film %}
           <p class="cinema-metadata"><span>{{ film.annee }}</span><span>{{ film.realisateur }}</span>{% if media and media.runtime %}<span>{{ media.runtime }} min (démo)</span>{% endif %}</p>
         {% endif %}

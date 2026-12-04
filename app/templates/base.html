@@ -53,11 +53,17 @@
       <script src="{{ url_for('static', filename='directors-transition.js') }}" defer></script>
     {% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='control-craft.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='premiere.css') }}">
+    {% if management %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='premiere-studio.css') }}">
+    {% elif request.endpoint in ['pages.explorer', 'pages.detail', 'personal.collection_list', 'personal.collection_shelves', 'insights.dashboard'] %}
+      <link rel="stylesheet" href="{{ url_for('static', filename='premiere-collection.css') }}">
+    {% endif %}
     <script src="{{ url_for('static', filename='shell-menu.js') }}" defer></script>
     {% if request.endpoint == 'pages.home' %}<script src="{{ url_for('static', filename='directors-spotlight.js') }}" defer></script>{% endif %}
   {% endif %}
   {% if config.ENTERPRISE_ENABLED %}
-    <meta name="theme-color" content="#0e1723">
+    <meta name="theme-color" content="#130f0d">
     <link rel="icon" href="{{ url_for('static', filename='favicon-overdrive.png') }}" type="image/png" sizes="64x64">
   {% else %}
     <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">

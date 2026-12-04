@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-{% from '_cinema_media.html' import credits, poster_image with context %}
+{% from '_cinema_media.html' import demo_image, poster_image with context %}
+{% from '_control_icons.html' import control_icon %}
 {% from '_directors_spotlight.html' import spotlight_panel with context %}
 {% block title %}Accueil · CineVault{% endblock %}
 {% macro film_rail(items, label, show_stock=false) -%}
@@ -24,11 +25,30 @@
       <nav class="spotlight-choices" aria-label="Films à l’affiche">
         {% for film in spotlight %}
           <a href="{{ url_for('pages.home', spotlight=film.id) }}" data-spotlight-choice="{{ film.id }}" tabindex="0"{% if featured.id == film.id %} aria-current="true"{% endif %}>
-            <span class="spotlight-number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
-            <span>{{ film.titre }}</span>
+            {% set media = demo_media_for(film) %}
+            {% if media and media.backdrop %}
+              <span class="premiere-rail-frame" aria-hidden="true">{{ demo_image(media.backdrop, sizes="(max-width: 760px) 57px, 88px") }}</span>
+            {% else %}
+              <span class="premiere-rail-frame premiere-rail-frame--empty" aria-hidden="true">{{ control_icon('credits') }}</span>
+            {% endif %}
+            <span class="premiere-rail-copy"><span class="spotlight-number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span><span>{{ film.titre }}</span></span>
           </a>
         {% endfor %}
       </nav>
+      {% if config.CINEVAULT_DEMO_MEDIA %}
+        <details class="premiere-rail-credits">
+          <summary>Crédits des photogrammes de la bande</summary>
+          <ul>
+            {% for film in spotlight %}
+              {% set media = demo_media_for(film) %}
+              {% if media and media.backdrop %}
+                {% set attribution = media.backdrop.attribution %}
+                <li><a href="{{ attribution.sourceUrl }}">{{ film.titre }}</a> · {{ attribution.artist }} · {% if attribution.licenseUrl %}<a href="{{ attribution.licenseUrl }}">{{ attribution.license }}</a>{% else %}{{ attribution.license }}{% endif %} · Redimensionné en WebP.</li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </details>
+      {% endif %}
       <p class="visually-hidden" role="status" data-spotlight-status></p>
       {% for film in spotlight %}
         <template data-spotlight-template="{{ film.id }}">{{ spotlight_panel(film) }}</template>

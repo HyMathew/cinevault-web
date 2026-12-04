@@ -1,0 +1,230 @@
+/* A cinematheque index and an inspection table share the same warm stock. */
+[data-edition="signature"] :is(.atlas-header, .atlas-map, .atlas-network, .atlas-results, .atlas-filter-panel, .atlas-active-filters, .collector-room, .collector-dashboard-head) {
+  --archive-paper: #f7e9d8;
+  --archive-caption: #ceb9a7;
+  --archive-amber: #ffb268;
+  --archive-carbon: #15100e;
+  --archive-board: #211915;
+  --archive-seam: #6f5444;
+  --archive-rule: #a68671;
+}
+
+[data-edition="signature"] .atlas-header {
+  align-items: baseline;
+  padding-block: clamp(1.6rem, 5vw, 4.7rem) clamp(1.1rem, 3vw, 2rem);
+}
+
+[data-edition="signature"] .atlas-header h1 {
+  color: var(--archive-paper);
+  font-size: clamp(3rem, 8.5vw, 8.1rem);
+  line-height: .88;
+}
+
+[data-edition="signature"] .atlas-header p {
+  color: var(--archive-caption);
+  margin-block-start: .9rem;
+}
+
+[data-edition="signature"] .atlas-filter-panel {
+  background: var(--archive-carbon);
+  border-color: var(--archive-rule);
+}
+
+[data-edition="signature"] :is(.atlas-filter-panel[open] > summary, .atlas-active-filters a) {
+  color: var(--archive-amber);
+}
+
+[data-edition="signature"] .atlas-map {
+  background: var(--archive-board);
+  border-color: var(--archive-seam);
+  border-block-start-color: var(--archive-amber);
+}
+
+[data-edition="signature"] .atlas-map h2 {
+  color: var(--archive-paper);
+  font-size: clamp(2rem, 4vw, 3.75rem);
+}
+
+[data-edition="signature"] .atlas-map p { color: var(--archive-caption); }
+
+[data-edition="signature"] .atlas-periods { gap: .22rem; }
+
+[data-edition="signature"] .atlas-periods li > :is(a, span) {
+  align-content: space-between;
+  min-block-size: 5.55rem;
+  padding: .55rem;
+  border-color: var(--archive-seam);
+  background: var(--archive-carbon);
+  color: var(--archive-paper);
+}
+
+[data-edition="signature"] .atlas-periods strong {
+  font-size: clamp(1.5rem, 2.25vw, 2.15rem);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-edition="signature"] .atlas-periods li > a:is(:hover, [aria-current]) {
+  border-color: var(--archive-amber);
+  background: #39281d;
+}
+
+[data-edition="signature"] .atlas-periods a[aria-current] strong {
+  color: var(--archive-amber);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+[data-edition="signature"] .atlas-periods .atlas-gap > span { color: var(--archive-caption); }
+[data-edition="signature"] .atlas-periods meter::-webkit-meter-bar { background: #3e2e25; }
+[data-edition="signature"] .atlas-periods meter::-webkit-meter-optimum-value { background: var(--archive-amber); }
+[data-edition="signature"] .atlas-periods meter::-moz-meter-bar { background: var(--archive-amber); }
+
+[data-edition="signature"] .atlas-results-head {
+  border-block-end: 1px solid var(--archive-rule);
+  padding-block-end: .65rem;
+}
+
+[data-edition="signature"] .atlas-results .director-era h3 {
+  color: var(--archive-amber);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-edition="signature"] .atlas-results .cinema-poster {
+  border: 1px solid var(--archive-seam);
+}
+
+[data-edition="signature"] .atlas-network {
+  --atlas-field: var(--archive-board);
+  --atlas-edge: var(--archive-rule);
+  border-color: var(--archive-seam);
+}
+
+[data-edition="signature"] :is(.atlas-network-heading h2, .atlas-pivot h3, .atlas-neighbor-main h4 a) {
+  color: var(--archive-paper);
+}
+
+[data-edition="signature"] .atlas-pivot {
+  background: var(--archive-carbon);
+  border-color: var(--archive-rule);
+}
+
+[data-edition="signature"] .atlas-pivot-poster {
+  outline: 1px solid var(--archive-seam);
+  outline-offset: -.01rem;
+}
+
+[data-edition="signature"] :is(.atlas-pivot-label, .atlas-branch-title span, .atlas-neighbor-main .atlas-neighbor-reason) {
+  color: var(--archive-amber);
+}
+
+[data-edition="signature"] .atlas-neighbors > li {
+  background: var(--archive-carbon);
+  border-color: var(--archive-seam);
+}
+
+[data-edition="signature"] .atlas-neighbors > li.is-chronology-highlighted {
+  background: #39281d;
+  border-color: var(--archive-amber);
+}
+
+@media (forced-colors: none) {
+  [data-edition="signature"] .atlas-chronology {
+    background: var(--archive-carbon);
+    border-color: var(--archive-rule);
+  }
+
+  [data-edition="signature"] .atlas-chronology[open] > summary {
+    background: #32241b;
+    border-color: var(--archive-seam);
+  }
+
+  [data-edition="signature"] .atlas-chronology > summary:hover {
+    background: #39281d;
+    color: var(--archive-amber);
+  }
+
+  [data-edition="signature"] .atlas-chronology > summary::after { color: var(--archive-amber); }
+  [data-edition="signature"] .atlas-chronology-stage { background: #100d0b; border-color: var(--archive-seam); }
+  [data-edition="signature"] .atlas-chrono-mark { stroke: #100d0b; }
+  [data-edition="signature"] .atlas-chrono-tick-label { fill: var(--archive-caption); }
+  [data-edition="signature"] .atlas-chrono-tick.is-pivot-year .atlas-chrono-tick-label { fill: var(--archive-amber); }
+  [data-edition="signature"] :is(.atlas-chrono-baseline, .atlas-chrono-tick-mark) { stroke: var(--archive-rule); }
+  [data-edition="signature"] .atlas-chronology-readout {
+    background: var(--archive-board);
+    border-block-color: var(--archive-seam);
+    border-inline-end-color: var(--archive-seam);
+  }
+}
+
+[data-edition="signature"] .collector-room {
+  --rack-edge: var(--archive-rule);
+  --rack-wood: var(--archive-seam);
+  --rack-surface: var(--archive-board);
+  --rack-text: var(--archive-paper);
+}
+
+[data-edition="signature"] :is(.collector-header, .collector-dashboard-head) {
+  background: var(--archive-board);
+  border-color: var(--archive-rule);
+}
+
+[data-edition="signature"] :is(.collector-label, .collector-total) { color: var(--archive-caption); }
+
+[data-edition="signature"] .collector-rack .collection-entry {
+  background: var(--archive-board);
+  border-color: var(--archive-seam);
+}
+
+[data-edition="signature"] .collector-case {
+  border-inline-start-width: .24rem;
+  box-shadow: .2rem .36rem .9rem #0d0906a8;
+}
+
+[data-edition="signature"] .collector-case .cinema-poster { background: #100d0b; }
+
+[data-edition="signature"] .collector-utility .vault-case-trigger:not([hidden]) {
+  color: var(--archive-amber);
+  text-decoration-thickness: .12em;
+}
+
+[data-edition="signature"] .collector-view a[aria-current="page"] {
+  background: var(--archive-amber);
+  color: var(--archive-carbon);
+}
+
+[data-edition="signature"] .vault-dialog {
+  background: var(--archive-board);
+  border-color: var(--archive-rule);
+  border-radius: .2rem;
+  box-shadow: 0 1.6rem 5rem #0009;
+}
+
+[data-edition="signature"] .vault-dialog::backdrop { background: #0c0907e8; }
+
+[data-edition="signature"] .vault-stage {
+  /* Single overhead light and a matte frame make the jacket the only focal point. */
+  background:
+    linear-gradient(var(--archive-seam), var(--archive-seam)) top 8px left 8px / 1.25rem 1px no-repeat,
+    linear-gradient(var(--archive-seam), var(--archive-seam)) top 8px left 8px / 1px 1.25rem no-repeat,
+    linear-gradient(var(--archive-seam), var(--archive-seam)) bottom 8px right 8px / 1.25rem 1px no-repeat,
+    linear-gradient(var(--archive-seam), var(--archive-seam)) bottom 8px right 8px / 1px 1.25rem no-repeat,
+    radial-gradient(ellipse at 50% 35%, #4b372a, #231b16 68%, #15100e);
+  border: 1px solid var(--archive-seam);
+  box-shadow: inset 0 0 1.5rem #100d0b88;
+}
+
+[data-edition="signature"] .vault-dialog .vault-face-options .button.secondary[aria-pressed="true"] {
+  background: var(--archive-amber);
+  border-color: var(--archive-amber);
+  color: var(--archive-carbon);
+}
+
+[data-edition="signature"] .vault-face-description { color: var(--archive-caption); }
+
+@media (forced-colors: active) {
+  [data-edition="signature"] :is(.atlas-periods [aria-current], .collector-view [aria-current], .atlas-neighbors > li.is-chronology-highlighted) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  [data-edition="signature"] .vault-stage { border-color: CanvasText; }
+}

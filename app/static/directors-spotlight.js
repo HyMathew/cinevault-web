@@ -41,18 +41,18 @@
     try {
       await frame.decode();
     } catch {
+      outgoing?.remove();
       if (!isCurrent(panel)) return;
       frame.hidden = true;
       panel.querySelector("[data-spotlight-media-fallback]").hidden = false;
       failedStill = {panel, frame, queued: false, attempt: null};
       return;
     }
-    if (!isCurrent(panel) || !animate || reduced.matches || document.hidden) return;
-    if (outgoing) {
-      outgoing.setAttribute("data-spotlight-outgoing", "");
-      frame.before(outgoing);
+    if (!isCurrent(panel) || !animate || reduced.matches || document.hidden) {
+      outgoing?.remove();
+      return;
     }
-    const reveal = play(frame, {opacity: outgoing ? 0 : .55, transform: "scale(1.035)"}, 265);
+    const reveal = play(frame, {opacity: outgoing?.isConnected ? 0 : .65, transform: "scale(1.026)"}, 310);
     if (outgoing) {
       const release = () => outgoing.remove();
       if (reveal) reveal.finished.then(release, release);
@@ -118,9 +118,17 @@
       play(next.querySelector(".spotlight-note .actions"), {opacity: .9, transform: "translateY(2px)"}, 160, 67);
     }
     if (frame) {
-      const outgoing = frame.complete && frame.naturalWidth && previous?.complete && previous.naturalWidth
+      // Retain the last decoded projection while the new image loads.
+      // It is decorative, removed on cancellation, and never intercepts input.
+      const outgoing = withMotion && previous?.complete && previous.naturalWidth && !previous.hidden
         ? previous
         : null;
+      if (outgoing) {
+        outgoing.removeAttribute("data-spotlight-entrance");
+        outgoing.setAttribute("data-spotlight-outgoing", "");
+        outgoing.setAttribute("aria-hidden", "true");
+        frame.before(outgoing);
+      }
       void showStill(next, frame, outgoing, withMotion);
     }
   }

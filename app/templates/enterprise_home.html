@@ -23,7 +23,7 @@
     {% if spotlight|length > 1 %}
       <nav class="spotlight-choices" aria-label="Films à l’affiche">
         {% for film in spotlight %}
-          <a href="{{ url_for('pages.home', spotlight=film.id) }}" data-spotlight-choice="{{ film.id }}"{% if featured.id == film.id %} aria-current="true"{% endif %}>
+          <a href="{{ url_for('pages.home', spotlight=film.id) }}" data-spotlight-choice="{{ film.id }}" tabindex="0"{% if featured.id == film.id %} aria-current="true"{% endif %}>
             <span class="spotlight-number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
             <span>{{ film.titre }}</span>
           </a>

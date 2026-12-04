@@ -86,7 +86,7 @@ def test_detail_inventory_read_entry_enforces_visitor_member_manager_boundary(ac
     visitor_page = client.get("/films/film-id", query_string=inventory_query)
     assert visitor_page.status_code == 200
     assert 'class="member-context"' in visitor_page.text
-    assert '<div class="back"><a href="/films">' in visitor_page.text
+    assert '<div class="back"><a href="/films" tabindex="0">' in visitor_page.text
     assert "/films/film-id/modifier" not in visitor_page.text
     assert inspect_link not in visitor_page.text
     api.inventory_work.assert_not_called()
@@ -100,7 +100,7 @@ def test_detail_inventory_read_entry_enforces_visitor_member_manager_boundary(ac
     assert member_page.status_code == 200
     assert member_page.headers["Cache-Control"] == "no-store"
     assert 'class="member-context"' in member_page.text
-    assert '<div class="back"><a href="/films">' in member_page.text
+    assert '<div class="back"><a href="/films" tabindex="0">' in member_page.text
     assert "/films/film-id/modifier" not in member_page.text
     assert inspect_link not in member_page.text
     api.inventory_work.assert_not_called()

@@ -148,7 +148,7 @@ def test_film_can_return_to_its_title_in_a_filtered_catalogue(accounts):
     client, api = accounts
     setup_catalogue(api)
     catalogue = client.get("/films?q=Dune&display=posters")
-    assert 'id="catalogue-film-film-id"' in catalogue.text
+    assert 'id="catalogue-film-film-id" tabindex="0"' in catalogue.text
     assert "%23catalogue-film-film-id" in catalogue.text
 
     return_to = "/films?q=Dune&display=posters#catalogue-film-film-id"
@@ -157,7 +157,7 @@ def test_film_can_return_to_its_title_in_a_filtered_catalogue(accounts):
 
     other_title = return_to.replace("#catalogue-film-film-id", "#catalogue-film-another-id")
     detail = client.get("/films/film-id", query_string={"return_to": other_title})
-    assert '<a href="/films">← Retour au catalogue</a>' in detail.text
+    assert '<a href="/films" tabindex="0">← Retour au catalogue</a>' in detail.text
 
 
 def test_detail_distinguishes_editions_on_the_same_support_and_legacy_stock(accounts):

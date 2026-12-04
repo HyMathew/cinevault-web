@@ -3,7 +3,7 @@
 {% block content %}
 {% set media = demo_media_for(film) %}
 {% set has_poster = (media and media.poster) or film.poster %}
-<div class="back"><a href="{{ return_to }}">← {{ return_label }}</a></div>
+<div class="back"><a href="{{ return_to }}" tabindex="0">← {{ return_label }}</a></div>
 {% set chroma = chroma_key(media, still=true) %}
 <article class="member-detail" data-poster="{{ 'available' if has_poster else 'missing' }}"{% if chroma %} data-chroma="{{ chroma }}"{% endif %}>
   {% if media and media.backdrop %}<div class="film-scene">{{ demo_image(media.backdrop, eager=true, sizes="100vw") }}</div>{% endif %}

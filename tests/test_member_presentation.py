@@ -178,7 +178,7 @@ def test_filtered_catalogue_return_stays_local(accounts):
         "/films?view=external",
     ):
         returned = client.get("/films/film-id", query_string={"return_to": external})
-        assert b'<div class="back"><a href="/films">' in returned.data
+        assert b'<div class="back"><a href="/films" tabindex="0">' in returned.data
     returned = client.get(
         "/films/film-id", query_string={"return_to": '/films?q="><script>alert(1)</script>'}
     )
@@ -192,7 +192,7 @@ def test_film_back_uses_inventory_context_only_for_management_roles(accounts):
     query = {"return_to": "/films?view=manage&year=2024"}
 
     public_page = client.get("/films/film-id", query_string=query).text
-    assert '<div class="back"><a href="/films">' in public_page
+    assert '<div class="back"><a href="/films" tabindex="0">' in public_page
     assert 'class="member-context"' in public_page
 
     client.set_cookie("cinevault_auth", TOKEN)

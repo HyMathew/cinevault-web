@@ -216,6 +216,7 @@
 
 .atlas-chrono-hit {
   fill: transparent;
+  pointer-events: fill;
 }
 
 .atlas-chrono-ring {
@@ -324,5 +325,36 @@
   .atlas-chrono-ring,
   .atlas-neighbors > li {
     transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .atlas-chrono-label,
+  .atlas-chrono-tick-label,
+  .atlas-chrono-tick.is-pivot-year .atlas-chrono-tick-label {
+    fill: CanvasText;
+  }
+
+  .atlas-chrono-pivot-rule,
+  .atlas-chrono-baseline,
+  .atlas-chrono-tick-mark,
+  .atlas-chrono-gap {
+    stroke: CanvasText;
+    opacity: 1;
+  }
+
+  .atlas-chrono-node .atlas-chrono-mark {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .atlas-chrono-node--same .atlas-chrono-ring,
+  .atlas-chrono-node.is-active .atlas-chrono-ring {
+    stroke: CanvasText;
+  }
+
+  .atlas-chrono-node:focus-visible .atlas-chrono-ring {
+    stroke: Highlight;
+    stroke-width: 4;
   }
 }

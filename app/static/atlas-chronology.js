@@ -12,6 +12,7 @@
   const reducedMotion = globalThis.matchMedia
     ? globalThis.matchMedia("(prefers-reduced-motion: reduce)")
     : { matches: false };
+  const coarsePointer = globalThis.matchMedia("(any-pointer: coarse)");
 
   let d3Promise;
   let loadedD3 = null;
@@ -171,7 +172,7 @@
       readout.dataset.activeCategory = node.category;
       readout.dataset.activeKey = node.key;
       readout.textContent = node.role === "pivot"
-        ? `${formatCue(node)} · ${node.title} (${node.year}) — Entrée : fiche du film.`
+        ? `${formatCue(node)} · ${node.title} (${node.year}) — Entrée : carte du film de départ.`
         : `${formatCue(node)} · ${node.title} (${node.year}) — ${formatDeltaLong(node.delta, model.pivot.year)}. Entrée : carte du film.`;
     }
   }
@@ -271,16 +272,25 @@
   }
 
   function buildCaption(visible, total) {
-    const hint = "Flèches ←/→ ou toucher un repère : lire son titre puis rejoindre sa carte.";
+    const hint = "Flèches ←/→ pour lire un repère. Entrée ou toucher pour rejoindre sa carte.";
     return visible < total
       ? `Libellés affichés sur le graphique : ${visible}/${total}. ${hint}`
       : hint;
   }
 
+  function stageWidth() {
+    const style = getComputedStyle(stage);
+    return Math.max(120, Math.floor(
+      stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+    ));
+  }
+
   function render(d3) {
     if (!model) return;
-    const width = Math.max(248, Math.floor(stage.clientWidth || 320));
+    const width = stageWidth();
     lastWidth = width;
+    const touch = coarsePointer.matches;
+    const hitSize = touch ? 44 : 26;
 
     const { pivot, neighbors } = model;
     const sorted = [...neighbors].sort((a, b) => (a.year - b.year) || (a.index - b.index));
@@ -317,8 +327,9 @@
     }
 
     const firstLaneY = pivotY + 46;
-    const laneStep = 28;
-    const minDotGap = width < 420 ? 24 : 28;
+    // Keep neighboring touch targets distinct, even when years share an axis position.
+    const laneStep = touch ? hitSize + 2 : 28;
+    const minDotGap = touch ? laneStep : width < 420 ? 24 : 28;
     const laneLastX = [];
     const positionedNeighbors = sorted.map((item, idx) => {
       const x = xScale(item.year);
@@ -520,7 +531,7 @@
       .join(enter => {
         const g = enter.append("g").attr("role", "button");
         g.append("title");
-        g.append("circle").attr("class", "atlas-chrono-hit").attr("r", 13);
+        g.append("rect").attr("class", "atlas-chrono-hit");
         g.append("circle").attr("class", "atlas-chrono-ring").attr("r", 9);
         g.append("path").attr("class", "atlas-chrono-mark");
         return g;
@@ -537,6 +548,13 @@
           : `${d.title}, ${d.year}, ${formatDeltaLong(d.delta, pivot.year)}`
       ));
 
+    nodeGroups.select(".atlas-chrono-hit")
+      .attr("x", -hitSize / 2)
+      .attr("y", -hitSize / 2)
+      .attr("width", hitSize)
+      .attr("height", hitSize)
+      .attr("rx", touch ? 0 : hitSize / 2);
+
     nodeGroups.select("title").text(d => (
       d.role === "pivot"
         ? `Départ · ${d.title} (${d.year})`
@@ -552,7 +570,7 @@
           : "M0,-5.5 A5.5,5.5 0 1,0 0,5.5 A5.5,5.5 0 1,0 0,-5.5 Z"
     ));
 
-    // Keyboard & click only — mouse hover never moves active selection or readout
+    // Click covers mouse and touch. Hover does not move the selection.
     nodeGroups
       .on("focus", (_event, d) => highlightNode(d, true))
       .on("click", (_event, d) => jumpToNode(d))
@@ -601,8 +619,8 @@
     if (!resizeObserver && typeof globalThis.ResizeObserver === "function") {
       resizeObserver = new ResizeObserver(() => {
         if (!details.open || !loadedD3) return;
-        const nextWidth = Math.floor(stage.clientWidth || 0);
-        if (nextWidth > 0 && Math.abs(nextWidth - lastWidth) > 4) {
+        const nextWidth = stageWidth();
+        if (nextWidth !== lastWidth) {
           render(loadedD3);
         }
       });
@@ -660,6 +678,10 @@
       resizeObserver?.disconnect();
       resizeObserver = null;
     }
+  });
+
+  coarsePointer.addEventListener("change", () => {
+    if (details.open && loadedD3) render(loadedD3);
   });
 
   if (details.open) {

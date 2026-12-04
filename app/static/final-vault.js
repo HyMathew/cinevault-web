@@ -52,6 +52,9 @@
     image.hidden = !hasPoster;
     if (hasPoster) image.src = source.href;
     showFace("front");
+    // The native dialog restores the previously focused element. Touch activation
+    // in WebKit can leave the opener unfocused.
+    opener.focus({ preventScroll: true });
     dialog.showModal();
   });
 

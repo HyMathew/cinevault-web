@@ -225,7 +225,11 @@
 .vault-dialog-controls { display: grid; gap: .7rem; justify-items: start; }
 .vault-face-options { display: flex; flex-wrap: wrap; gap: .4rem; }
 .vault-face-options .button { padding-inline: .75rem; transition-property: none; }
-[data-edition="signature"] .vault-face-options .button[aria-pressed="true"] { background: #efbd9d; border-color: #efbd9d; color: #24151b; }
+[data-edition="signature"] .vault-face-options .button.secondary[aria-pressed="true"] {
+  background: #efbd9d;
+  border-color: #efbd9d;
+  color: #24151b;
+}
 @media (forced-colors: active) {
   .vault-face-options .button[aria-pressed="true"] {
     text-decoration: underline;
@@ -343,6 +347,11 @@
   .vault-dialog-body { grid-template-columns: minmax(0, 1fr); }
   .vault-dialog-controls { grid-row: 1; gap: .45rem; }
   .vault-stage { height: clamp(12rem, 38dvh, 20rem); }
+}
+@media (min-width: 501px) and (max-height: 450px) {
+  .vault-dialog:not(.edition-case-dialog) .vault-stage {
+    height: clamp(10rem, 58dvh, 16rem);
+  }
 }
 @media (max-width: 365px) {
   [data-edition="signature"] .collector-rack[data-view="shelf"] { grid-template-columns: minmax(0, 1fr); }

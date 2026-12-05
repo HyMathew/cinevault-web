@@ -89,9 +89,7 @@ def test_recommendation_reasons_are_escaped_and_manager_scope_explicit(accounts)
     operations = client.get("/mon-espace?scope=all")
     assert operations.status_code == 200
     headings = re.findall(r"<h1(?:\s[^>]*)?>(.*?)</h1>", operations.text, re.DOTALL)
-    assert [re.sub(r"<[^>]+>", "", heading).strip() for heading in headings] == [
-        "CineVault Studio"
-    ]
+    assert [re.sub(r"<[^>]+>", "", heading).strip() for heading in headings] == ["CineVault Studio"]
     assert "Statistiques de la vidéothèque" in operations.text
     assert "Circulation des exemplaires" in operations.text
     assert "Inclus dans les prêts actifs." in operations.text
@@ -99,7 +97,9 @@ def test_recommendation_reasons_are_escaped_and_manager_scope_explicit(accounts)
     assert 'href="/reservations?scope=all&amp;status=waiting"' in operations.text
     assert 'href="/films?view=manage"' in operations.text
     assert '<meter min="0" max="1" value="1"' in operations.text
-    studio = re.split(r'<div\b[^>]*class="(?:[^"]*\s)?studio(?:\s[^"]*)?"[^>]*>', operations.text, maxsplit=1)[1].split("</main>", 1)[0]
+    studio = re.split(
+        r'<div\b[^>]*class="(?:[^"]*\s)?studio(?:\s[^"]*)?"[^>]*>', operations.text, maxsplit=1
+    )[1].split("</main>", 1)[0]
     assert "<form" not in studio
     assert "Vos emprunts et réservations" not in operations.text
     api.statistics.assert_called_once_with(TOKEN, "all")

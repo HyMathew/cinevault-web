@@ -4,16 +4,16 @@
 
 **Explorer le cinéma, organiser ses collections et gérer la circulation des œuvres.** Service de présentation Flask/Jinja de CineVault, réalisé dans le cadre du module RT0705, Master Réseaux et Télécommunications.
 
-[Portail documentaire](https://hymathew.github.io/cinevault-infra-report/) · [Dépôt API](https://github.com/HyMathew/cinevault-api) · [Infrastructure](https://github.com/HyMathew/cinevault-infra-report) · [Reproduire le projet](#démarrage-local)
+[Guide évaluateur RT0705](https://hymathew.github.io/cinevault-infra-report/guides/evaluation-rt0705/) · [Portail documentaire](https://hymathew.github.io/cinevault-infra-report/) · [Reproduire le projet](#démarrage-local)
 
 <!-- DELIVERY:START -->
 
-- **Livraison en service** — [RC4 Auteur](https://github.com/HyMathew/cinevault-web/releases/tag/v2.1.0-rt0705.rc4) · [API](https://github.com/HyMathew/cinevault-api/releases/tag/v2.1.0-rt0705.rc4) · [Infrastructure](https://github.com/HyMathew/cinevault-infra-report/releases/tag/v2.1.0-rt0705.rc4) · [Manifeste](https://github.com/HyMathew/cinevault-infra-report/releases/download/v2.1.0-rt0705.rc4/delivery-manifest.json)
-- **Image Web attestée** — [Tests, image, scan et provenance](https://github.com/HyMathew/cinevault-web/actions/runs/47453410838)
+- **Livraison universitaire Auteur v2.1.0** · [Release Web](https://github.com/HyMathew/cinevault-web/releases/tag/v2.1.0) · [Sources Web `af94160`](https://github.com/HyMathew/cinevault-web/tree/v2.1.0) · [Manifeste commun](https://github.com/HyMathew/cinevault-infra-report/releases/download/v2.1.0/delivery-manifest.json)
+- **Dépôts associés** · [API v2.1.0](https://github.com/HyMathew/cinevault-api/releases/tag/v2.1.0) · [Infrastructure v2.1.0](https://github.com/HyMathew/cinevault-infra-report/releases/tag/v2.1.0)
 
 <!-- DELIVERY:END -->
 
-La branche par défaut reste la vitrine documentaire du socle historique [v1.0.0](https://github.com/HyMathew/cinevault-web/releases/tag/v1.0.0). Les sources de l’édition Auteur et les instructions de reproduction sont rattachées ci-dessous à leurs révisions exactes. L’accès à RemoteLabz depuis le poste de l’évaluateur dépend de ses droits et du routage OpenVPN.
+La branche `main` présente la livraison et contient le code du socle [v1.0.0](https://github.com/HyMathew/cinevault-web/releases/tag/v1.0.0). Le tag `v2.1.0` désigne le code Auteur qualifié sous RC4 et servi sur RemoteLabz par le digest attesté. L’accès de l’évaluateur dépend de ses autorisations et de son VPN. [Qualification de l’image Web RC4](https://github.com/HyMathew/cinevault-web/actions/runs/47453410838)
 
 [Crédits des visuels d’Auteur](docs/flagship/CREDITS.md)
 
@@ -72,19 +72,16 @@ Le mode par défaut réunit les trois exercices, derrière le même client HTTP 
 | B | `GET/POST /films/nouveau` | Formulaire et transmission du film à l'API |
 | C | `GET /films/<id>` | Consultation des données persistées via l'API |
 
-Les fonctionnalités Enterprise étendent ce socle pédagogique. Pour l'évaluation, consulter [le guide RT0705](https://github.com/HyMathew/cinevault-infra-report/blob/30f424431443ca8063c6b29f83a2885a14b0967c/docs/evaluation-rt0705.md), la [matrice des 28 exigences](https://github.com/HyMathew/cinevault-infra-report/blob/30f424431443ca8063c6b29f83a2885a14b0967c/docs/requirements/TRACEABILITY.md) et les preuves de la livraison référencée dans le manifeste.
+Les fonctionnalités Enterprise étendent ce socle pédagogique. Le guide RT0705 relie les exercices et les preuves de livraison à la matrice des 28 exigences. [Guide d’évaluation](https://hymathew.github.io/cinevault-infra-report/guides/evaluation-rt0705/) · [Matrice des exigences](https://github.com/HyMathew/cinevault-infra-report/blob/30f424431443ca8063c6b29f83a2885a14b0967c/docs/requirements/TRACEABILITY.md)
 
 ## Démarrage local
 
-Prérequis : Git, Docker Engine ou Docker Desktop avec Compose v2 et Python 3 pour générer une clé aléatoire. Depuis un répertoire de travail vide, utiliser le **tuple de sources Auteur** avec les dépôts frères attendus par Compose. Ces références immuables permettent d’isoler la reproduction du contenu de la branche par défaut.
+Prérequis de la procédure POSIX ci-dessous : Git, Docker Engine ou Docker Desktop avec Compose v2 et Python 3. Depuis un répertoire vide, cloner le tag **v2.1.0** des trois dépôts frères. Le manifeste donne les commits exacts à comparer à `git rev-parse HEAD`.
 
 ```sh
-git clone https://github.com/HyMathew/cinevault-web.git
-git clone https://github.com/HyMathew/cinevault-api.git
-git clone https://github.com/HyMathew/cinevault-infra-report.git
-git -C cinevault-web checkout --detach af94160b8faa03cbdecd89212e0570609e1d9253
-git -C cinevault-api checkout --detach 5208001a2f2169e394828481d640fc03e823f68c
-git -C cinevault-infra-report checkout --detach 30f424431443ca8063c6b29f83a2885a14b0967c
+git clone --branch v2.1.0 https://github.com/HyMathew/cinevault-web.git
+git clone --branch v2.1.0 https://github.com/HyMathew/cinevault-api.git
+git clone --branch v2.1.0 https://github.com/HyMathew/cinevault-infra-report.git
 cd cinevault-infra-report
 export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
 docker compose -f compose.yaml config --quiet
@@ -126,7 +123,6 @@ La sonde Web `GET /health` est une sonde locale du processus. Il faut contrôler
 
 ## Qualité, exploitation et licences
 
-- [Tests et audit du candidat Auteur](https://github.com/HyMathew/cinevault-web/actions/runs/47453410838).
 - [Dépendances, construction et contrôles](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/runtime.md) et [guide qualité](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/quality.md).
 - [Sécurité et exploitation RemoteLabz](https://hymathew.github.io/cinevault-infra-report/). L'accès évaluateur reste conditionnel à son poste et à ses autorisations.
-- [Licence MIT](LICENSE) pour le code et la documentation originale, [provenances et licences des médias](docs/flagship/CREDITS.md), [reproduction des visuels](docs/flagship/VISUALS.md).
+- Le code et la documentation originale sont sous licence MIT. Les polices, les bibliothèques et les médias tiers suivent leurs licences respectives. [Licence du dépôt](LICENSE) · [Polices et bibliothèques](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/design/ASSET_PROVENANCE.md) · [Crédits des médias](docs/flagship/CREDITS.md) · [Reproduction des visuels](docs/flagship/VISUALS.md)

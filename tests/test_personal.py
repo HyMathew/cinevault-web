@@ -1,3 +1,4 @@
+import re
 from urllib.parse import parse_qs, urlsplit
 
 from test_accounts import TOKEN, csrf
@@ -101,7 +102,8 @@ def test_private_vault_renders_case_and_direct_actions_only_for_eligible_entries
     assert response.status_code == 200
     assert response.headers["Cache-Control"] == "no-store"
     assert b"data-vault-open hidden" in response.data
-    assert response.data.count(b'class="vault-dialog"') == 1
+    dialogs = re.findall(rb'<dialog\b[^>]*\bclass="([^"]+)"', response.data)
+    assert sum(b"vault-dialog" in classes.split() for classes in dialogs) == 1
     assert b"/films/film-id#editions" in response.data
     assert b"/ma-collection/entry-id/modifier" in response.data
     assert b"/ma-collection/entry-id/retirer" in response.data

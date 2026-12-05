@@ -1,0 +1,63 @@
+{
+  "web_artistic_commit": "b9f5fe37dff1f11b0e5f7523a26e8b692a6d74c7",
+  "web_qualification_commit": "af94160b8faa03cbdecd89212e0570609e1d9253",
+  "api_commit": "5208001a2f2169e394828481d640fc03e823f68c",
+  "browser": "156.0.8078.4",
+  "recorded_utc": "2026-12-04T23:33:06.344041+00:00",
+  "corpus": {
+    "films": 62,
+    "posters": 60,
+    "backdrops": 10,
+    "corpus_sha256": "eb7964d317d16b64f14425d0e522ddf3d54eb4943a895a8e7f47fba77e7d118d",
+    "rights_sha256": "8d62048e0beec0eee36ab2a15a43dc63c6ae96620f74ded5e469806cc1b40421"
+  },
+  "captures": {
+    "accueil.jpg": {
+      "original": "home-1440.png",
+      "original_sha256": "74a6a32e5c122d79f68ac930dfccf47dac9a807b8d907a3e3ed3cf6f156e62d5",
+      "published_sha256": "a001412ec24fb5e99171b7cadbc89ed37d690e6f5fe766f0fef492419e00bd50"
+    },
+    "accueil-mobile.jpg": {
+      "original": "home-390.png",
+      "original_sha256": "bc275b0a68db482a72aa6c3bcc7a72644bca302c0e4f2addb8f1439b1b76a430",
+      "published_sha256": "f35242b52b223ebd722a89dda8037a574b413ae37913a800901ac02b8534a70e"
+    },
+    "galerie.jpg": {
+      "original": "catalogue_full-1440.png",
+      "original_sha256": "ed439974e2c3e080a1e1c5e93e0f6922ab3edd090d1fa92c4975a36ec7b091d6",
+      "published_sha256": "3b6186da038c222431bd92661482a747d3733a5649d50a54e224522900cebe27"
+    },
+    "atlas.jpg": {
+      "original": "atlas-1440.png",
+      "original_sha256": "421212c1eaf56c451adefdddd1eec6594d1b2797fd41b3876e2299a16b7f648a",
+      "published_sha256": "25b779671f86f4f0cedad3727b29714f19cf2980e4aaf21c020103a5b9e17c5a"
+    },
+    "vault.jpg": {
+      "original": "vault-1440.png",
+      "original_sha256": "daddeb438152f4837772dd8b4509b0eb1095c3271bdfced071f3d101ef0155e4",
+      "published_sha256": "ddfe21c3126bc199c794fb61ce72e92255be808ff97dc9ce7017bf40c4de7809"
+    },
+    "studio.jpg": {
+      "original": "studio-1440.png",
+      "original_sha256": "3891e48f9f5055bcd55a04b79336882f0c38c4cbb561dd4607663a2962c4ce27",
+      "published_sha256": "47c1c1c5ba3680c0b8cbf379a16532fdc28f8c2f5ff55e7569426010c698a04b"
+    },
+    "boitier.webm": {
+      "original": "03-boitier.webm",
+      "original_sha256": "199e3d9db6266d66bdae7f5d7dce39741ec0b8c085d57d11d84a7a666598502f",
+      "published_sha256": "199e3d9db6266d66bdae7f5d7dce39741ec0b8c085d57d11d84a7a666598502f"
+    }
+  },
+  "banner": {
+    "size": [
+      1280,
+      640
+    ],
+    "sources": [
+      "accueil.jpg",
+      "accueil-mobile.jpg"
+    ],
+    "sha256": "57d5908965d06c2800c1f4e3d53fae9ece786a11fcb0a5e8bbe764dfce1ef0fe"
+  },
+  "scope": "Synthetic disposable review, no production data; JPEG conversion and resizing only. Composite banner with separate captures."
+}

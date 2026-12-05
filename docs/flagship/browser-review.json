@@ -1,0 +1,109 @@
+{
+  "web": "b9f5fe37dff1f11b0e5f7523a26e8b692a6d74c7",
+  "api": "5208001a2f2169e394828481d640fc03e823f68c",
+  "edition": "auteur",
+  "observed_utc": "2026-12-04T23:33:06.344041+00:00",
+  "counts": {
+    "films": 62,
+    "posters": 60,
+    "backdrops": 10,
+    "corpus_sha256": "eb7964d317d16b64f14425d0e522ddf3d54eb4943a895a8e7f47fba77e7d118d",
+    "rights_sha256": "8d62048e0beec0eee36ab2a15a43dc63c6ae96620f74ded5e469806cc1b40421"
+  },
+  "served_assets_sha256": {
+    "auteur-archive.css": "23891dca68b92d3ad68ab6578e68a97932ddcbd9e03e55fdc1cc34a5b9984666",
+    "auteur-gallery.css": "0cff9e4a5d6a2b56d1bd5eae68f6fcdbfc081521c613585e6f19bd240e1ab76c",
+    "auteur-gallery.js": "3023cb65718416f8f937e4df9586819dba03b344c465fc7e710a2187dcd37f9c",
+    "auteur-projector.css": "e950dee5b92f087be6899ac605f5535d552379ef1c36de2ff5c619132b6c7461",
+    "auteur-shell.css": "8b4146e3f8de6003eb7948ba206d0bc71259c4be3bdb0a0f70a31c9763ba192d",
+    "auteur-studio.css": "96cece5abdf5ea92ce60a305cc328c3d0357959742ec0efa044e9c68b1c41053",
+    "directors-spotlight.js": "c6e4ae357ea407461bc399e0b0a45bd4f1fbe61f60a15d3d9bd4b9466dd07b1d",
+    "directors-transition.js": "0fbd6d5020ce6ad4bf82310815cfa23e0586524cf44e414ccf5e257967a2fc19"
+  },
+  "chromium_version": "156.0.8078.4",
+  "checks": {
+    "spotlight_attribution_labels": [
+      "Photogramme",
+      "Affiche · Charge",
+      "Affiche · Sprite Fright",
+      "Affiche · Cosmos Laundromat",
+      "Affiche · Le Voyage dans la Lune"
+    ],
+    "forced_colors_320_reduced_motion_keyboard": true,
+    "catalogue_search_and_list_fallback": true,
+    "home_and_catalogue_without_javascript": true,
+    "interrupted_projection_cut": true,
+    "axe_home": [],
+    "axe_catalogue_full": [],
+    "axe_record": [],
+    "firefox_768": "157.0",
+    "gallery": {
+      "keyboard": true,
+      "touch": true,
+      "muted_on_load_and_selection": true,
+      "audio_events_after_opt_in": 2,
+      "silent_after_toggle_off": true
+    }
+  },
+  "video": [
+    {
+      "file": "01-projecteur.webm",
+      "bytes": 1511227,
+      "observed": [
+        {
+          "title": "Sprite Fright",
+          "mask": {
+            "duration": 620,
+            "progress": 0.32127146701030046,
+            "clip_path": "inset(0px 32.579%)"
+          }
+        },
+        {
+          "title": "Le Voyage dans la Lune",
+          "mask": {
+            "duration": 620,
+            "progress": 0.3211691500259671,
+            "clip_path": "inset(0px 32.5839%)"
+          }
+        }
+      ]
+    },
+    {
+      "file": "02-affiche-et-fiche.webm",
+      "bytes": 1236140,
+      "observed": {
+        "title": "Charge",
+        "transition_outgoing": true,
+        "transition_incoming": true,
+        "gallery_mask": {
+          "duration": 430,
+          "progress": 0.29657560044595865,
+          "clip_path": "polygon(32.3575% 28.8404%, 67.6425% 28.8404%, 71.1596% 32.3575%, 71.1596% 67.6425%, 67.6425% 71.1596%, 32.3575% 71.1596%, 28.8404% 67.6425%, 28.8404% 32.3575%)"
+        }
+      }
+    },
+    {
+      "file": "03-boitier.webm",
+      "bytes": 766833,
+      "observed": {
+        "dragged": "Tranche",
+        "turned": "Dos",
+        "focus_restored": true
+      }
+    }
+  ],
+  "home_resource_bytes": {
+    "1440": {
+      "images": 322156,
+      "scripts": 5307,
+      "styles": 93973
+    },
+    "390": {
+      "images": 140160,
+      "scripts": 5307,
+      "styles": 93973
+    }
+  },
+  "web_qualification": "af94160b8faa03cbdecd89212e0570609e1d9253 (tests-only changes since artistic revision)",
+  "scope": "Local disposable review on synthetic data, not deployment; no addresses or account details."
+}

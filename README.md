@@ -1,49 +1,133 @@
+![CineVault Auteur Edition — interface de vidéothèque sur ordinateur et mobile](docs/flagship/banner.png)
+
 # CineVault Web
 
-> [!IMPORTANT]
-> **Livraison RT0705 RC3 publiée et déployée** — le 4 décembre 2026, la préversion `v2.1.0-rt0705.rc3` a été publiée sur les trois dépôts et qualifiée sur RemoteLabz (`cvdemo`, accès privé OpenVPN). Les preuves et la configuration de livraison sont rattachées aux révisions exactes.
->
-> [Web RC3](https://github.com/HyMathew/cinevault-web/releases/tag/v2.1.0-rt0705.rc3) · [API RC3](https://github.com/HyMathew/cinevault-api/releases/tag/v2.1.0-rt0705.rc3) · [Infrastructure RC3](https://github.com/HyMathew/cinevault-infra-report/releases/tag/v2.1.0-rt0705.rc3) · [Manifeste de livraison](https://github.com/HyMathew/cinevault-infra-report/releases/download/v2.1.0-rt0705.rc3/delivery-manifest.json) · [Portail documentaire](https://hymathew.github.io/cinevault-infra-report/)
->
-> La version stable historique [v1.0.0](https://github.com/HyMathew/cinevault-web/releases/tag/v1.0.0) est préservée. Les instructions ci-dessous décrivent le socle de cette branche par défaut (v1) ; pour reproduire RC3, partir des trois tags et des guides du portail. L'accès du professeur depuis son propre VPN n'a pas été vérifié indépendamment.
+**Explorer le cinéma, organiser ses collections et gérer la circulation des œuvres.** Service de présentation Flask/Jinja de CineVault, réalisé dans le cadre du module RT0705, Master Réseaux et Télécommunications.
 
-Service de présentation Flask/Jinja de CineVault. Il appelle une API HTTP séparée et n'écrit jamais le fichier JSON. Le mode pédagogique legacy est actif par défaut ; `ENTERPRISE_ENABLED=true` active comptes, catalogue partagé, exemplaires, collections privées, prêts et réservations, lorsque le backend est configuré au même mode. La terminaison TLS de RC3 est assurée par le reverse proxy de l'infrastructure.
+[Portail documentaire](https://hymathew.github.io/cinevault-infra-report/) · [Dépôt API](https://github.com/HyMathew/cinevault-api) · [Infrastructure](https://github.com/HyMathew/cinevault-infra-report) · [Reproduire le projet](#démarrage-local)
 
-Documentation : [comptes et transmission de l'identité](docs/accounts.md), [collections privées](docs/collections.md), [prêts et retours](docs/loans.md), [réservations](docs/reservations.md), [import/export](docs/transfer.md), [tableau de bord et découverte](docs/insights.md), [recherche externe et affiches](docs/metadata.md). L'API demeure l'autorité pour les permissions et les règles métier ; le frontend ne transmet aucun rôle ou propriétaire comme preuve d'identité.
+<!-- DELIVERY:START -->
 
-## Configuration
+- **Livraison en service** — [RC3](https://github.com/HyMathew/cinevault-web/releases/tag/v2.1.0-rt0705.rc3) · [API](https://github.com/HyMathew/cinevault-api/releases/tag/v2.1.0-rt0705.rc3) · [Infrastructure](https://github.com/HyMathew/cinevault-infra-report/releases/tag/v2.1.0-rt0705.rc3) · [Manifeste](https://github.com/HyMathew/cinevault-infra-report/releases/download/v2.1.0-rt0705.rc3/delivery-manifest.json)
+- **Candidat RC4 Auteur** — [`af94160`](https://github.com/HyMathew/cinevault-web/tree/af94160b8faa03cbdecd89212e0570609e1d9253) — présentation approuvée, qualification CI réussie, promotion opérationnelle en attente
+- **CI du candidat** — [Tests, image, scan et provenance](https://github.com/HyMathew/cinevault-web/actions/runs/47453410838)
 
-- `SECRET_KEY` : obligatoire, valeur aléatoire persistante et confidentielle ; ne jamais la versionner.
-- `SECRET_KEY_FILE` : fichier privé d'au moins 32 octets, prioritaire sur `SECRET_KEY` ; utilisé par le mode Compose de test Enterprise.
-- `ENTERPRISE_ENABLED=true` : active les routes et écrans Enterprise ; configurer aussi le backend avant activation.
-- `API_URL` : URL interne de l'API, `http://cinevault-api:8000` par défaut ; ajuster selon le DNS de la stack.
-- `COOKIE_SECURE=true` : à activer lorsque le navigateur accède au service par HTTPS.
-- `CLIENT_CONTEXT_KEY_FILE` : clé dédiée partagée avec l'API pour [signer la source du visiteur](docs/client-context.md) ; au moins 32 octets, hors dépôt. L'API exige ce contexte en déploiement avec `CLIENT_CONTEXT_REQUIRED=true`.
+<!-- DELIVERY:END -->
 
-Le point `GET /health` vérifie uniquement que le processus web répond ; il ne prouve pas la disponibilité de l'API.
+La branche par défaut reste la vitrine documentaire du socle historique [v1.0.0](https://github.com/HyMathew/cinevault-web/releases/tag/v1.0.0). Les sources de l’édition Auteur et les instructions de reproduction sont rattachées ci-dessous à leurs révisions exactes. L’accès à RemoteLabz depuis le poste de l’évaluateur dépend de ses droits et du routage OpenVPN.
 
-## Développement et tests
+[Crédits des visuels d’Auteur](docs/flagship/CREDITS.md)
 
-Créer un environnement virtuel Python 3.13, installer `requirements-dev.txt`, puis définir `SECRET_KEY` et `API_URL`. Lancer `flask --app 'app:create_app()' run --port 5000`. Les tests s'exécutent avec `python -m pytest -q` ; ils utilisent un faux client API pour isoler le service web. Les vérifications interservices et navigateur sont distinctes.
+## Une vidéothèque, trois espaces
 
-Les formulaires utilisent un jeton CSRF en session et conservent la saisie en cas d'erreur. Les champs sont validés côté interface et revérifiés par l'API, qui reste la source de vérité. Les mutations ne sont pas rejouées automatiquement après un délai dépassé : leur résultat peut être incertain et doit être vérifié avant une nouvelle tentative.
+![Galerie du catalogue avec la table lumineuse et les filtres](docs/flagship/galerie.jpg)
 
-Le concept visuel `concept.png` est une maquette générée ; ses données fictives ne sont pas chargées dans l'application.
+**Découvrir.** L’accueil Spotlight met les œuvres en scène dans une salle de projection. La galerie d'affiches alterne les films en lumière et les fiches détaillées, tout en conservant les filtres et l’affichage en liste. Atlas relie les films à travers les crédits et les époques, tandis que Séance propose une sélection.
 
-## Exercices du sujet
+![Atlas — départ Charlot patine et chemin chronologique par interprète](docs/flagship/atlas.jpg)
 
-- A : `GET /page-simple`, route `app/routes.py`, template `app/templates/simple.html`.
-- B : `GET` et `POST /films/nouveau`, validation `app/forms.py`, templates `form.html` et `detail.html` ; le traitement transmet les données à l'API.
-- C : `GET /films/<id>`, client `app/api_client.py`, template `detail.html`. Les données viennent du fichier JSON **via l'API** ; le serveur web n'accède pas au fichier.
+**Collectionner.** L'espace membre rassemble les œuvres possédées, les favoris, les listes personnelles et les éditions physiques. Dans Vault, le boîtier tourne au glisser et reste pilotable au clavier. Emprunts, réservations et suivi des disponibilités restent synchronisés avec l'API.
 
-`tests/test_exercices_pedagogiques.py` teste séparément les trois rendus avec un client API simulé pour B et C. Une vérification interservices avec fichier réel doit être exécutée avec les deux services ; celle de RC3 a validé les exercices A/B/C et la persistance après recréation de l'API (voir le manifeste de livraison). Les anciens journaux privés de développement ne constituent pas une preuve publique. Les données des tests sont fictives. Le déploiement complet nécessite aussi le projet d'infrastructure CineVault, qui fournit les configurations Compose et Swarm.
+![Vault — visualisation de l'édition physique avec commandes recto, tranche et dos](docs/flagship/vault.jpg)
 
-## Qualité et CI
+[Voir le boîtier au glisser (WebM, 3,4 s)](docs/flagship/boitier.webm)
 
-Voir les [commandes, contrôles et limites](docs/quality.md). Les configurations de CI ne constituent pas une preuve d’exécution distante ; aucun badge de succès n’est ajouté avant un résultat GitHub réel.
+**Gérer.** Studio offre aux gestionnaires des vues de circulation, d'inventaire et de statistiques, et aux administrateurs les fonctions autorisées de gestion des comptes. Les rôles et transitions métier sont vérifiés dans l'API.
 
-Le [socle d’exécution spécialisé et ses limites de reconstruction](docs/runtime.md) décrit les deux étapes de construction et les composants conservés.
+![Studio — tableau de bord des prêts et du fonds physique](docs/flagship/studio.jpg)
 
-## Licence et ressources
+Les visuels proviennent du banc local Auteur avec 62 œuvres de démonstration. Aucune donnée de production ni compte évaluateur réel n'y figure. Les captures [desktop](docs/flagship/accueil.jpg) et [mobile](docs/flagship/accueil-mobile.jpg), ainsi que [les crédits des médias](docs/flagship/CREDITS.md) et [leurs empreintes](docs/flagship/capture-provenance.json), permettent d’identifier cette démonstration.
 
-Le code original et sa documentation sont sous [licence MIT](LICENSE). Les dépendances tierces et les médias référencés conservent leurs propres licences. `concept.png` est une illustration générée pour la conception, avec des contenus fictifs ; elle n'est ni chargée par l'application, ni présentée comme une capture de fonctionnement. Les affiches externes, lorsqu'elles sont activées, affichent leur provenance et leurs conditions séparément.
+## Une architecture de présentation indépendante
+
+```mermaid
+flowchart LR
+  B["Navigateur"] -->|"HTML / HTTPS"| W["Web · Flask + Jinja"]
+  W -->|"HTTP / JSON privé"| API["API Flask"]
+  API --> S["JSON ou MongoDB"]
+  style W fill:#cab7ff,color:#100d18,stroke:#cab7ff
+```
+
+Le Web n'accède jamais au fichier JSON métier ou à MongoDB. Il appelle le service API via `app/api_client.py` et sélectionne le contrat pédagogique ou Enterprise avec `ENTERPRISE_ENABLED`. La terminaison TLS de la démonstration est assurée par l'infrastructure.
+
+| Domaine | Réalisation et référence |
+| --- | --- |
+| Présentation | Flask, Jinja, HTML rendu serveur et CSS responsive. [Architecture Web](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/architecture.md) |
+| Creative development | Transitions de plan par masques, raccord galerie/fiche par View Transition, son synthétique opt-in, boîtier manipulable au clavier et au glisser. GSAP pour les éditions physiques, D3 pour la chronologie Atlas. [Système de design](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/design/DESIGN_SYSTEM.md), [GSAP](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/quality/EDITION_GSAP_UPSTREAM.json) et [D3](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/quality/ATLAS_D3_PROVENANCE.json) |
+| Contrats | [Comptes](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/accounts.md), [collections](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/collections.md), [prêts](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/loans.md), [réservations](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/reservations.md), [import/export](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/transfer.md), [découverte](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/insights.md), [métadonnées](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/metadata.md) |
+| Défense | Cookies HttpOnly et SameSite, Secure sous HTTPS, jetons CSRF, contexte client signé, validation côté interface et côté API. [Contrôles](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/quality/DELIVERY_SECURITY_CHECKS.md) |
+
+### Mouvement et accessibilité
+
+Les parcours publics sans JavaScript, le clavier et le tactile, les couleurs forcées à 320 px et la réduction des mouvements ont été testés pour Auteur, avec Chromium et Firefox. L’accueil, la galerie et la fiche n’ont présenté aucune violation axe lors de la revue ciblée. Ce périmètre ne vaut pas attestation de conformité WCAG complète.
+
+Sur le banc Chromium de revue, les ressources encodées de l’accueil représentaient environ 421 Ko à 1440 px (images, scripts et styles), contre 239 Ko à 390 px. Ces mesures ne sont pas un audit de latence ni une mesure de tout le site. Les médias et la galerie restent utilisables avec des replis sans animation. [Reçu de revue expurgé](docs/flagship/browser-review.json).
+
+## RT0705 — le socle pédagogique
+
+Le mode par défaut réunit les trois exercices, derrière le même client HTTP et avec persistance JSON côté API.
+
+| Exercice | Route Web | Principe |
+| --- | --- | --- |
+| A | `GET /page-simple` | Page HTML rendue par Jinja |
+| B | `GET/POST /films/nouveau` | Formulaire et transmission du film à l'API |
+| C | `GET /films/<id>` | Consultation des données persistées via l'API |
+
+Les fonctionnalités Enterprise étendent ce socle pédagogique. Pour l'évaluation, consulter [le guide RT0705](https://github.com/HyMathew/cinevault-infra-report/blob/30f424431443ca8063c6b29f83a2885a14b0967c/docs/evaluation-rt0705.md), la [matrice des 28 exigences](https://github.com/HyMathew/cinevault-infra-report/blob/30f424431443ca8063c6b29f83a2885a14b0967c/docs/requirements/TRACEABILITY.md) et les preuves de la livraison référencée dans le manifeste.
+
+## Démarrage local
+
+Prérequis : Git, Docker Engine ou Docker Desktop avec Compose v2 et Python 3 pour générer une clé aléatoire. Depuis un répertoire de travail vide, utiliser le **tuple de sources Auteur** avec les dépôts frères attendus par Compose. Ces références immuables permettent d’isoler la reproduction du contenu de la branche par défaut.
+
+```sh
+git clone https://github.com/HyMathew/cinevault-web.git
+git clone https://github.com/HyMathew/cinevault-api.git
+git clone https://github.com/HyMathew/cinevault-infra-report.git
+git -C cinevault-web checkout --detach af94160b8faa03cbdecd89212e0570609e1d9253
+git -C cinevault-api checkout --detach 5208001a2f2169e394828481d640fc03e823f68c
+git -C cinevault-infra-report checkout --detach 30f424431443ca8063c6b29f83a2885a14b0967c
+cd cinevault-infra-report
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
+docker compose -f compose.yaml config --quiet
+docker compose -f compose.yaml up --build --wait --wait-timeout 90
+```
+
+Ouvrir [`http://127.0.0.1:8080/`](http://127.0.0.1:8080/), tester `/page-simple`, créer un film puis rouvrir sa fiche. L'API n'est pas publiée sur le poste. Le profil développeur utilise des montages de code en lecture seule. Conserver la clé de session hors Git si elle doit survivre aux redémarrages.
+
+```sh
+docker compose -f compose.yaml ps
+docker compose -f compose.yaml down
+```
+
+La commande `down` conserve le volume. Pour le profil Enterprise JSON, les secrets par fichiers et l'initialisation interactive, suivre [le guide de déploiement](https://github.com/HyMathew/cinevault-infra-report/blob/30f424431443ca8063c6b29f83a2885a14b0967c/docs/deploiement.md). Les profils MongoDB et Swarm, dont la démonstration privée, ont leurs [procédures d'exploitation et limites](https://github.com/HyMathew/cinevault-infra-report/blob/30f424431443ca8063c6b29f83a2885a14b0967c/docs/deployment-profiles.md). Le corpus de médias de démonstration est optionnel et géré séparément des sources.
+
+### Développement et configuration
+
+Depuis le clone **Web** à la révision épinglée, créer un environnement Python 3.13 et l'activer :
+
+```sh
+python -m venv .venv
+# POSIX
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+Sous PowerShell, activer l’environnement par `& .venv/Scripts/Activate.ps1`. Si l'API est démarrée séparément et disponible, définir `API_URL` vers son endpoint et `SECRET_KEY` aléatoire, puis lancer `flask --app 'app:create_app()' run --port 5000`.
+
+| Variable | Usage |
+| --- | --- |
+| `SECRET_KEY`, `SECRET_KEY_FILE` | Clé privée aléatoire de session, le fichier est prioritaire |
+| `API_URL` | Service HTTP interne, par défaut `http://cinevault-api:8000` |
+| `ENTERPRISE_ENABLED` | Activation concordante avec le backend |
+| `COOKIE_SECURE=true` | Cookies sécurisés en HTTPS |
+| `CLIENT_CONTEXT_KEY_FILE` | Clé partagée privée pour le contexte client signé |
+
+La sonde Web `GET /health` est une sonde locale du processus. Il faut contrôler séparément les appels du client HTTP et les parcours interservices. En cas de mutation dont la réponse est incertaine, vérifier l'état côté API avant toute nouvelle tentative.
+
+## Qualité, exploitation et licences
+
+- [Tests et audit du candidat Auteur](https://github.com/HyMathew/cinevault-web/actions/runs/47453410838).
+- [Dépendances, construction et contrôles](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/runtime.md) et [guide qualité](https://github.com/HyMathew/cinevault-web/blob/af94160b8faa03cbdecd89212e0570609e1d9253/docs/quality.md).
+- [Sécurité et exploitation RemoteLabz](https://hymathew.github.io/cinevault-infra-report/). L'accès évaluateur reste conditionnel à son poste et à ses autorisations.
+- [Licence MIT](LICENSE) pour le code et la documentation originale, [provenances et licences des médias](docs/flagship/CREDITS.md), [reproduction des visuels](docs/flagship/VISUALS.md).

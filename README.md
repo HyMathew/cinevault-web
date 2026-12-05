@@ -8,9 +8,8 @@
 
 <!-- DELIVERY:START -->
 
-- **Livraison en service** — [RC3](https://github.com/HyMathew/cinevault-web/releases/tag/v2.1.0-rt0705.rc3) · [API](https://github.com/HyMathew/cinevault-api/releases/tag/v2.1.0-rt0705.rc3) · [Infrastructure](https://github.com/HyMathew/cinevault-infra-report/releases/tag/v2.1.0-rt0705.rc3) · [Manifeste](https://github.com/HyMathew/cinevault-infra-report/releases/download/v2.1.0-rt0705.rc3/delivery-manifest.json)
-- **Candidat RC4 Auteur** — [`af94160`](https://github.com/HyMathew/cinevault-web/tree/af94160b8faa03cbdecd89212e0570609e1d9253) — présentation approuvée, qualification CI réussie, promotion opérationnelle en attente
-- **CI du candidat** — [Tests, image, scan et provenance](https://github.com/HyMathew/cinevault-web/actions/runs/47453410838)
+- **Livraison en service** — [RC4 Auteur](https://github.com/HyMathew/cinevault-web/releases/tag/v2.1.0-rt0705.rc4) · [API](https://github.com/HyMathew/cinevault-api/releases/tag/v2.1.0-rt0705.rc4) · [Infrastructure](https://github.com/HyMathew/cinevault-infra-report/releases/tag/v2.1.0-rt0705.rc4) · [Manifeste](https://github.com/HyMathew/cinevault-infra-report/releases/download/v2.1.0-rt0705.rc4/delivery-manifest.json)
+- **Image Web attestée** — [Tests, image, scan et provenance](https://github.com/HyMathew/cinevault-web/actions/runs/47453410838)
 
 <!-- DELIVERY:END -->
 
